@@ -11,7 +11,8 @@
 | Affected resource | `/tmp/shared-team.txt` |
 | Associated group | `support` |
 | Recorded completion date | August 31, 2026 |
-| Incident classification | Controlled homelab troubleshooting |
+| Incident classification | Independent Homelab Troubleshooting |
+| Completion method | Independently completed |
 | Immediate technical cause | Missing group write permission |
 | Resolution | Targeted group permission modification |
 | Final status | Resolved |
@@ -24,9 +25,13 @@ The user `junior1` could access Ubuntu-Server01 but could not append content to 
 /tmp/shared-team.txt
 ```
 
-The objective was to reproduce the reported failure, investigate the affected user's identity and group memberships, inspect the file's ownership and permissions, restore the required access, and verify successful modification as the affected user.
+The objective was to independently reproduce the reported failure, investigate the affected user's identity and group memberships, inspect the file's ownership and permissions, restore the required access, and verify successful modification as the affected user.
 
-This incident represents a simulated infrastructure support ticket completed within a controlled Linux homelab environment rather than an actual customer or production incident.
+This incident represents an independently completed infrastructure support ticket within a controlled Linux homelab environment.
+
+The reported incident was simulated, while the investigation, diagnosis, corrective action, and functional verification were performed independently on the lab system.
+
+It is distinct from the guided practice exercises and is not presented as an actual customer or production incident.
 
 ## Lab Environment
 
@@ -47,7 +52,7 @@ This incident represents a simulated infrastructure support ticket completed wit
 
 The numeric permission modes are derived from the symbolic permissions described in the incident record.
 
-The `support` group and `/tmp/shared-team.txt` resource belong to this specific troubleshooting ticket.
+The `support` group and `/tmp/shared-team.txt` resource belong to this specific independently completed troubleshooting ticket.
 
 They are distinct from the `linuxsupport` group and `/srv/linuxsupport` shared directory used in the separate guided user and group administration exercise.
 
@@ -83,7 +88,9 @@ These findings indicated that the failure concerned access to a specific filesys
 
 ## Troubleshooting Methodology
 
-The investigation followed a structured access-control troubleshooting sequence:
+The investigation was conducted independently using a structured access-control troubleshooting methodology.
+
+The diagnostic sequence consisted of:
 
 1. Reproduce the failure as the affected user.
 2. Identify the reported error.
@@ -96,6 +103,8 @@ The investigation followed a structured access-control troubleshooting sequence:
 9. Verify the resulting file content.
 
 The objective was to restore the required access without unnecessarily changing ownership, group membership, or permissions for unrelated users.
+
+The diagnostic decisions, corrective action, and verification procedures were independently completed within the documented homelab environment.
 
 ## Investigation & Evidence
 
@@ -333,7 +342,7 @@ The missing group write permission was restored using:
 sudo chmod g+w /tmp/shared-team.txt
 ```
 
-This was the corrective action described in the incident record.
+This was the independently selected corrective action described in the incident record.
 
 The command requires an execution context authorized to modify the affected file's permission bits.
 
@@ -392,7 +401,7 @@ No extended ACL inspection or modification is established as part of this incide
 
 ### Corrective Action Rationale
 
-The investigation established that the affected user already belonged to the intended group and that the file was already associated with that group.
+The independent investigation established that the affected user already belonged to the intended group and that the file was already associated with that group.
 
 The missing permission was group write access.
 
@@ -528,7 +537,7 @@ stat /tmp/shared-team.txt
 tail -n 5 /tmp/shared-team.txt
 ```
 
-The first command displays file metadata, while the second displays the final five lines of the file.
+The first command displays file metadata, while the second displays up to the final five lines of the file.
 
 These are supplementary verification techniques rather than additional procedures claimed as completed during INC-002.
 
@@ -558,10 +567,11 @@ No parent-directory permission change was required by the reported correction.
 
 ## Shared File vs. Shared Directory Administration
 
-This ticket is distinct from the separate guided shared-directory administration exercise.
+This independently completed ticket is distinct from the separate guided shared-directory administration exercise.
 
 | Attribute | INC-002 | Guided Shared-Directory Exercise |
 |---|---|---|
+| Completion method | Independent troubleshooting | Guided practice |
 | Resource | `/tmp/shared-team.txt` | `/srv/linuxsupport` |
 | Resource type | Regular file | Directory |
 | Associated group | `support` | `linuxsupport` |
@@ -576,13 +586,17 @@ It does not independently grant group write permission to an existing file.
 
 The setgid directory configuration demonstrated elsewhere in Homelab 1 is not presented as a completed activity within INC-002.
 
+The guided exercise developed foundational user, group, ownership, and shared-directory administration skills.
+
+INC-002 demonstrates the independent application of Linux access-control troubleshooting techniques to a separate reported incident.
+
 Additional user, group, ownership, and shared-directory concepts are documented in the Users, Groups & Permissions technical file.
 
 ## Temporary Directory Considerations
 
 The affected file was located under `/tmp`.
 
-This location was used for the controlled troubleshooting exercise rather than a permanent organizational shared-storage implementation.
+This location was used for the controlled troubleshooting ticket rather than a permanent organizational shared-storage implementation.
 
 Depending on system configuration, files under `/tmp` may be removed during:
 
@@ -623,7 +637,7 @@ No temporary-file vulnerability, symbolic-link attack, race condition, or tempor
 
 ## Troubleshooting Decision Tree
 
-The following workflow provides supplementary troubleshooting methodology derived from the incident.
+The following workflow provides supplementary troubleshooting methodology derived from the independently completed incident.
 
 ```mermaid
 flowchart TD
@@ -670,9 +684,9 @@ flowchart TD
     Q -->|Yes| R
 ```
 
-The reported incident followed the path involving correct group membership, correct group ownership, and missing group write permission.
+The independently completed incident followed the path involving correct group membership, correct group ownership, and missing group write permission.
 
-Other branches represent supplementary diagnostic possibilities rather than additional failures reproduced during the exercise.
+Other branches represent supplementary diagnostic possibilities rather than additional failures reproduced during this ticket.
 
 An investigation should not proceed directly to a permission modification unless the relevant fault and authorized access requirements have been established.
 
@@ -848,7 +862,7 @@ The primary security consideration was controlled modification of a shared resou
 
 The original permission configuration prevented the intended group-based write operation.
 
-The targeted correction restored the required write permission without adding ordinary permissions to the other class.
+The independently selected correction restored the required write permission without adding ordinary permissions to the other class.
 
 Relevant operational practices include:
 
@@ -961,15 +975,22 @@ No rollback operation is claimed as completed during this incident.
 - Shell append redirection
 - File content inspection
 
-### Troubleshooting
+### Troubleshooting & Incident Handling
 
+- Independent incident investigation
+- Independent technical decision-making
 - Reproduction of permission-related failures
 - Diagnostic error interpretation
 - Access-control fault isolation
+- Structured diagnostic sequencing
 - User and file metadata correlation
 - Identification of the applicable permission class
+- Root cause analysis
+- Independent corrective action selection
 - Targeted corrective action
 - Functional verification as the affected user
+- Documentation of recovery boundaries
+- Structured incident documentation
 
 ### Security & Operational Awareness
 
@@ -982,13 +1003,15 @@ No rollback operation is claimed as completed during this incident.
 
 ## Professional Relevance
 
-This incident demonstrates troubleshooting techniques relevant to Linux administration, technical support, application support, and infrastructure operations.
+This independently completed ticket demonstrates troubleshooting techniques relevant to Linux administration, technical support, application support, and infrastructure operations.
 
 Permission-related failures can prevent users, applications, and automated tasks from accessing or modifying required resources even when the underlying system remains operational.
 
 The investigation emphasizes distinguishing authentication, active group membership, ownership, and permission-related failures before implementing corrective changes.
 
 It also demonstrates the importance of restoring the required access without applying excessive permissions as a general troubleshooting shortcut.
+
+INC-002 demonstrates the ability to independently reproduce a reported access-control failure, correlate user identity with filesystem metadata, identify the applicable permission fault, select a targeted corrective action, and verify recovery from the affected user's context.
 
 These techniques are applicable to responsibilities commonly associated with:
 
@@ -1011,17 +1034,38 @@ This incident report is based on the written Homelab 1 troubleshooting portfolio
 |---|---|
 | Source document | `(DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.docx` |
 | Incident reference | Ticket #002 |
-| Incident subject | Shared file permission failure |
+| Incident subject | Shared File Permission Failure |
 | Recorded completion date | August 31, 2026 |
+| Completion method | Independent practical troubleshooting |
 | Evidence type | Written troubleshooting record |
+
+This incident belongs to the independently completed Homelab 1 troubleshooting ticket collection.
+
+It is separate from the guided practice exercises documented elsewhere in the repository.
+
+### Reported Practical Evidence
+
+The incident documentation describes:
+
+- Switching to the affected user's environment.
+- Reproduction of the file modification failure.
+- Observation of the `Permission denied` error.
+- Inspection of the affected user's identity and group membership.
+- Confirmation of membership in the `support` group.
+- Inspection of the affected file's ownership and permissions.
+- Identification of the missing group write permission.
+- Execution of the targeted `chmod g+w` corrective action.
+- Verification of the updated file permission configuration.
+- Successful repetition of the original append operation as `junior1`.
+- Verification of the resulting file content.
 
 ### Evidence Attribution
 
 The incident report distinguishes between:
 
-- Reported practical troubleshooting activities.
+- Independently completed practical troubleshooting activities.
 - Reported diagnostic findings.
-- The reported corrective action.
+- The documented corrective action.
 - Reported functional verification.
 - Derived numeric permission modes.
 - Abbreviated file metadata examples.
@@ -1039,9 +1083,9 @@ The original incident record remains the supporting reference for exact command 
 
 ## Incident Scope & Limitations
 
-This incident was completed within a controlled Linux homelab environment.
+This ticket was completed independently within a controlled Linux homelab environment.
 
-The reported practical scope included:
+The independently completed practical scope included:
 
 - User-context switching.
 - Reproduction of a file modification failure.
@@ -1071,14 +1115,19 @@ The following activities are not claimed as completed within this incident:
 - Permission rollback testing.
 - Identification of the underlying event that caused the original permission configuration.
 
-The exact fault-injection procedure is not established in this Markdown.
+The exact fault-injection procedure is not established in the incident record.
 
-The incident is classified as controlled homelab troubleshooting without making an unsupported claim of independent completion.
+The investigation, diagnosis, corrective action, and documented verification activities were completed independently within a controlled homelab environment.
+
+The incident is distinct from the guided practice scenarios and does not represent a customer or production incident.
+
+Independent completion does not change the documented technical verification boundaries.
 
 ## Final Incident Status
 
 | Resolution Attribute | Final Result |
 |---|---|
+| Completion classification | Independent practical troubleshooting |
 | Immediate technical cause | Missing group write permission |
 | Affected file | `/tmp/shared-team.txt` |
 | Affected user | `junior1` |
@@ -1091,11 +1140,19 @@ The incident is classified as controlled homelab troubleshooting without making 
 | Underlying cause | Undetermined |
 | Final incident status | Resolved |
 
-The missing group write permission was identified and restored.
+The independently conducted investigation identified missing group write permission as the immediate technical cause of the reported file modification failure.
+
+The missing permission was restored through a targeted modification of the existing group permission class.
 
 The original file modification operation was reported as successful when repeated under the affected user's context.
 
 The correction preserved the reported file ownership and unrelated ordinary permission bits while restoring the required group-based write access.
+
+The independently completed ticket demonstrates structured access-control troubleshooting, technical decision-making, least-privilege remediation, and functional verification.
+
+**Completion classification: Independently completed homelab troubleshooting ticket.**
+
+**Final status: Resolved.**
 
 The resolution applies to the tested file modification operation rather than a comprehensive shared-storage security assessment.
 
