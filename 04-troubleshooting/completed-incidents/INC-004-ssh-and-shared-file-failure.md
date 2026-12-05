@@ -12,7 +12,8 @@
 | SSH verification account | `labadmin` |
 | Affected file | `/tmp/shared-team.txt` |
 | Recorded completion date | September 1, 2026 |
-| Incident classification | Controlled homelab troubleshooting |
+| Incident classification | Independent Homelab Troubleshooting |
+| Completion method | Independently completed |
 | SSH fault | Inactive SSH service and socket |
 | File access fault | Missing group read and write permissions |
 | Final status | Resolved within tested scope |
@@ -26,9 +27,13 @@ The user `junior1` reported two problems affecting Ubuntu-Server01:
 
 The simulated incident description indicated that both functions had previously worked.
 
-The objective was to investigate each reported problem independently, identify the respective technical faults, implement targeted corrective actions, and verify the affected functionality.
+The objective was to independently investigate each reported problem, identify the respective technical faults, implement targeted corrective actions, and verify the affected functionality.
 
-This incident represents a simulated infrastructure support ticket completed within a controlled Linux homelab environment rather than an actual customer or production incident.
+This incident represents an independently completed infrastructure support ticket within a controlled Linux homelab environment.
+
+The reported incident was simulated, while the investigation, diagnosis, corrective actions, and functional verification were performed independently on the lab system.
+
+It is distinct from the guided practice exercises and is not presented as an actual customer or production incident.
 
 ## Lab Environment
 
@@ -100,13 +105,17 @@ The numeric permission mode is derived from the symbolic permissions recorded in
 
 ## Troubleshooting Methodology
 
-The investigation separated the reported symptoms into two troubleshooting paths.
+The investigation was conducted independently using a structured, multi-fault troubleshooting methodology.
+
+The reported symptoms were separated into two troubleshooting paths.
 
 The SSH failure concerned remote connectivity and application availability.
 
 The shared file failure concerned authorization to modify a local filesystem resource.
 
 Although both symptoms affected the same server, their simultaneous occurrence did not establish a shared root cause.
+
+Each fault was independently investigated, diagnosed, corrected, and tested within the documented verification scope.
 
 ### Multi-Fault Investigation Strategy
 
@@ -806,7 +815,7 @@ These considerations represent supplementary technical context rather than addit
 
 ## Investigation Summary & Root Cause Analysis
 
-The investigation identified two distinct technical faults.
+The independent investigation identified two distinct technical faults.
 
 | Diagnostic Area | SSH Failure | Shared File Failure |
 |---|---|---|
@@ -854,7 +863,7 @@ The expected final permission mode is derived rather than independently captured
 
 ## Troubleshooting Decision Tree
 
-The following workflow extends the multi-fault troubleshooting methodology demonstrated during the incident.
+The following workflow extends the independent multi-fault troubleshooting methodology demonstrated during the incident.
 
 ```mermaid
 flowchart TD
@@ -935,12 +944,13 @@ The workflow is supplementary and does not represent additional failures reprodu
 
 INC-004 incorporates concepts demonstrated separately in earlier Homelab 1 activities.
 
-However, the incident introduces a distinct multi-fault troubleshooting requirement.
+However, the incident introduces a distinct, independently completed multi-fault troubleshooting requirement.
 
 ### Comparison with INC-002
 
 | Attribute | INC-002 | INC-004 |
 |---|---|---|
+| Completion method | Independent | Independent |
 | Affected file | `/tmp/shared-team.txt` | `/tmp/shared-team.txt` |
 | Affected user | `junior1` | `junior1` |
 | Initial ownership | `root:support` | `root:support` |
@@ -956,6 +966,8 @@ INC-002 focused on restoring missing group write permission.
 
 INC-004 addressed missing group read and write permissions alongside a separate SSH availability failure.
 
+Both troubleshooting tickets were completed independently.
+
 The exact fault-injection procedures used to establish these separate initial conditions are not retained.
 
 ### Relationship to SSH Administration
@@ -968,7 +980,7 @@ The foundational SSH administration exercise demonstrated:
 - SSH session verification.
 - Controlled service management.
 
-INC-004 applies related concepts within a multi-fault troubleshooting scenario.
+INC-004 independently applies related concepts within a multi-fault troubleshooting scenario.
 
 It specifically includes investigation and restoration of both the SSH service and socket.
 
@@ -1406,10 +1418,15 @@ These considerations represent supplementary operational guidance rather than ad
 
 ### Troubleshooting & Incident Handling
 
+- Independent incident investigation
+- Independent technical decision-making
 - Multi-fault symptom separation
 - Structured diagnostic sequencing
+- Technical fault isolation
+- Root cause analysis
 - Evidence correlation
-- Targeted corrective action
+- Independent corrective action selection
+- Targeted remediation
 - Functional verification
 - Identification of verification boundaries
 - Structured incident documentation
@@ -1425,11 +1442,13 @@ These considerations represent supplementary operational guidance rather than ad
 
 ## Professional Relevance
 
-This incident demonstrates troubleshooting techniques relevant to Linux administration, technical support, application support, and infrastructure operations.
+This independently completed ticket demonstrates troubleshooting techniques relevant to Linux administration, technical support, application support, and infrastructure operations.
 
 Infrastructure support tickets may contain multiple symptoms that affect the same system without sharing a single technical cause.
 
 Treating every symptom as part of one failure can lead to unnecessary configuration changes, incorrect root cause conclusions, and premature incident closure.
+
+INC-004 demonstrates the ability to independently investigate multiple infrastructure failures, isolate separate technical faults, select appropriate corrective actions, and verify restored functionality within the documented testing scope.
 
 The investigation demonstrates the importance of separating remote connectivity, service availability, authentication, and filesystem authorization.
 
@@ -1455,7 +1474,12 @@ These techniques are applicable to responsibilities commonly associated with:
 | Incident reference | Ticket #004 |
 | Original incident title | Multi-Fault SSH + Shared File Incident |
 | Recorded completion date | September 1, 2026 |
+| Completion method | Independent practical troubleshooting |
 | Evidence type | Written troubleshooting record |
+
+This incident belongs to the independently completed Homelab 1 troubleshooting ticket collection.
+
+It is separate from the guided practice exercises documented elsewhere in the repository.
 
 ### Documented SSH Evidence
 
@@ -1490,7 +1514,7 @@ The incident record describes:
 
 The incident report distinguishes between:
 
-- Documented practical troubleshooting activities.
+- Independently completed practical troubleshooting activities.
 - Recorded diagnostic findings.
 - Documented corrective commands.
 - Reported functional verification.
@@ -1512,9 +1536,9 @@ Complete raw terminal transcripts and dedicated screenshots are not reproduced i
 
 ## Incident Scope & Limitations
 
-This incident was completed within a controlled Linux homelab environment.
+This ticket was completed independently within a controlled Linux homelab environment.
 
-The documented practical scope included:
+The independently completed practical scope included:
 
 - Investigation of two simultaneous infrastructure failures.
 - SSH service and socket troubleshooting.
@@ -1558,7 +1582,11 @@ The following activities or outcomes are not claimed as completed or established
 
 The exact fault-injection procedures are not established in the incident record.
 
-The incident is classified as controlled homelab troubleshooting without making an unsupported claim of independent completion.
+The investigation, diagnosis, corrective actions, and documented verification activities were completed independently within a controlled homelab environment.
+
+The incident is distinct from the guided practice scenarios and does not represent a customer or production incident.
+
+Independent completion does not change the documented technical verification boundaries.
 
 ## Final Incident Status
 
@@ -1598,13 +1626,17 @@ The incident is classified as controlled homelab troubleshooting without making 
 
 ### Overall Resolution
 
+The independently conducted investigation identified and addressed two distinct infrastructure faults affecting remote administration and shared-file modification.
+
 Both investigated technical faults received targeted corrective actions.
 
 The affected SSH components were started, followed by successful remote login as `labadmin`.
 
 The shared file's group read and write permissions were corrected, followed by successful modification as `junior1`.
 
-The incident demonstrates separate troubleshooting and functional verification of multiple simultaneous failures.
+The independently completed ticket demonstrates separate troubleshooting, technical decision-making, targeted remediation, and functional verification of multiple simultaneous failures.
+
+**Completion classification: Independently completed homelab troubleshooting ticket.**
 
 **Final status: Resolved within tested scope — SSH login as `labadmin` and file modification as `junior1` restored.**
 
