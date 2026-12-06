@@ -1,41 +1,34 @@
+
 # Linux System Baseline & Resource Verification
 
 ## Overview
 
-A hands-on Linux system administration exercise focused on establishing
-a functional system baseline for an Ubuntu Server virtual machine
-operating within Oracle VirtualBox.
+A hands-on Linux system administration exercise focused on establishing a functional system baseline for an Ubuntu Server virtual machine operating within Oracle VirtualBox.
 
-Following successful server deployment and network configuration,
-system identification, CPU resources, memory utilization, storage
-allocation, process activity, and system performance were inspected.
+Following server deployment and network configuration, system identity, CPU resources, memory utilization, storage allocation, process activity, and system performance were inspected.
 
-The baseline provided a reference for subsequent Linux administration
-and troubleshooting activities.
+The baseline provided a reference for subsequent Linux administration, resource investigation, service management, and troubleshooting activities.
 
-The exercise emphasized collecting and interpreting system information
-before making configuration changes or implementing corrective actions.
+The exercise emphasized collecting and interpreting system information before implementing configuration changes or corrective actions.
 
-The resulting documentation represents a configuration and inspection
-baseline rather than a quantitative performance benchmark.
+The resulting documentation represents a configuration and inspection baseline rather than a quantitative performance benchmark.
 
 ## Configuration Objectives
 
 - Verify system identity and operating system information.
-- Inspect the guest operating system architecture.
-- Verify CPU architecture and available processing units.
-- Inspect memory allocation and utilization.
-- Evaluate available memory and swap usage.
+- Inspect CPU architecture and available processing units.
+- Inspect memory allocation, available memory, and swap utilization.
 - Identify block devices, partitions, and mount points.
 - Inspect filesystem capacity and utilization.
 - Identify LVM physical volumes, volume groups, and logical volumes.
-- Distinguish filesystem free space from unallocated LVM capacity.
+- Distinguish filesystem available space from unallocated LVM capacity.
 - Monitor system resource utilization and process activity.
 - Interpret CPU idle percentage and system load averages.
+- Identify running, sleeping, stopped, and zombie processes.
 - Identify processes consuming CPU or memory resources.
-- Establish a reference for subsequent troubleshooting activities.
+- Establish a repeatable performance troubleshooting methodology.
 
-## Lab Environment
+## 1. Lab Environment
 
 | Component | Configuration |
 |---|---|
@@ -50,16 +43,19 @@ baseline rather than a quantitative performance benchmark.
 | Storage management | LVM |
 | Network adapter mode | NAT |
 | Primary network interface | `enp0s3` |
-| IPv4 address | `10.0.2.15/24` |
+| Address assignment | DHCP |
+| Observed IPv4 address | `10.0.2.15/24` |
 | Default gateway | `10.0.2.2` |
-| Exercise classification | Guided implementation and administration |
+| Exercise classification | Foundational guided implementation and administration |
+| Lab period | August–September 2026 |
 
 The environment represents the final documented server configuration.
 
-Configured virtual hardware allocations are distinguished from the
-resources reported as available within the guest operating system.
+Configured virtual hardware allocations are distinguished from the resources reported as available within the guest operating system.
 
-## Technologies & Tools
+Ubuntu Server 24.04 LTS is used throughout this documentation because the original lab records contain inconsistent point-release references.
+
+## 2. Technologies & Tools
 
 | Technology or Tool | Application |
 |---|---|
@@ -77,7 +73,37 @@ resources reported as available within the guest operating system.
 | `uptime` | System uptime and load-average inspection |
 | `ps` | Process enumeration and resource-based sorting |
 
-## System Identification
+## 3. System Baseline Architecture
+
+The baseline investigation covered several complementary areas of the Linux operating system.
+
+```mermaid
+flowchart TD
+    A["Ubuntu-Server01"]
+    B["System Identity"]
+    C["CPU Resources"]
+    D["Memory and Swap"]
+    E["Storage and Filesystems"]
+    F["Performance and Processes"]
+
+    A --> B
+    A --> C
+    A --> D
+    A --> E
+    A --> F
+
+    B --> G["hostnamectl"]
+    C --> H["lscpu / nproc"]
+    D --> I["free -h"]
+    E --> J["lsblk / df / LVM Utilities"]
+    F --> K["top / uptime / ps"]
+```
+
+Each inspection area provides a different view of system configuration or runtime behavior.
+
+Collecting information across these areas helps establish context before investigating a reported infrastructure problem.
+
+## 4. System Identification
 
 ### Hostname and Operating System Verification
 
@@ -87,7 +113,7 @@ The following command was executed to inspect system identity:
 hostnamectl
 ```
 
-The command provides system identification information that can include:
+Depending on the operating system and configuration, the command can display:
 
 - Static hostname.
 - Operating system and release information.
@@ -108,11 +134,9 @@ The virtual machine name configured in VirtualBox was:
 Ubuntu-Server01
 ```
 
-The VirtualBox display name and Linux hostname represent separate
-configuration values.
+The VirtualBox display name and Linux hostname represent separate configuration values.
 
-System identification helped confirm that administrative activities
-were being performed against the intended server.
+System identification helped establish that administrative activities were being performed against the intended server.
 
 ### Documented System Identity
 
@@ -125,13 +149,11 @@ were being performed against the intended server.
 | Exact kernel version | Not retained |
 | Exact architecture output | Not retained |
 
-The original written documentation records the use of `hostnamectl`
-but does not reproduce its complete terminal output.
+The original written documentation records the use of `hostnamectl` but does not reproduce its complete terminal output.
 
-No specific kernel version, machine identifier, boot identifier,
-or architecture output is presented as captured evidence.
+No specific kernel version, machine identifier, boot identifier, or architecture output is presented as captured evidence.
 
-## CPU Resource Verification
+## 5. CPU Resource Verification
 
 ### CPU Architecture Inspection
 
@@ -141,8 +163,7 @@ The following command was executed:
 lscpu
 ```
 
-The command provides information about CPU architecture and the
-processor topology visible to the guest operating system.
+The command provides information about CPU architecture and processor topology visible to the guest operating system.
 
 Relevant information can include:
 
@@ -154,20 +175,15 @@ Relevant information can include:
 - CPU vendor information.
 - Virtualization-related information.
 
-The command was used to inspect the processors visible to Ubuntu
-and establish a CPU resource baseline.
+The command was used to inspect the processors visible to Ubuntu and establish a CPU resource baseline.
 
-Virtual CPU topology reported inside a guest operating system does
-not necessarily represent the physical processor topology of the
-Windows host.
+Virtual CPU topology reported inside a guest operating system does not necessarily represent the physical processor topology of the Windows host.
 
-The complete original `lscpu` output is not retained in the relevant
-written documentation.
+The complete original `lscpu` output is not retained.
 
 ### Available Processing Units
 
-Following remediation of the VirtualBox multi-vCPU boot failure,
-the following command was executed:
+Following remediation of the VirtualBox multi-vCPU boot failure, the following command was executed:
 
 ```bash
 nproc
@@ -179,14 +195,9 @@ Documented result:
 2
 ```
 
-The result established that two processing units were available
-to the calling process.
+The result established that two processing units were available to the calling process, consistent with the intended two-vCPU configuration assigned to Ubuntu-Server01.
 
-This was consistent with the intended two-vCPU configuration
-assigned to Ubuntu-Server01.
-
-The verification occurred following the virtualization recovery
-procedure documented separately in this repository.
+This verification occurred during the virtualization recovery procedure documented separately in [Virtualization Troubleshooting](virtualization-troubleshooting.md).
 
 ### CPU Configuration Summary
 
@@ -200,12 +211,11 @@ procedure documented separately in this repository.
 | Successful guest startup | Confirmed |
 | CPU stress testing | Not documented |
 
-The successful `nproc` result verifies processing-unit availability.
+The successful `nproc` result establishes processing-unit availability.
 
-It does not independently establish physical core allocation,
-comprehensive CPU performance, or long-term stability.
+It does not independently establish physical core allocation, comprehensive CPU performance, or long-term stability.
 
-## Memory & Swap Inspection
+## 6. Memory & Swap Inspection
 
 ### Memory Utilization
 
@@ -215,16 +225,13 @@ The following command was executed:
 free -h
 ```
 
-The command displays memory and swap information in human-readable
-units.
+The command displays memory and swap information in human-readable units.
 
 The virtual machine was configured with 3 GB of RAM.
 
-The configured memory allocation is not necessarily identical to
-the total usable memory reported by the guest operating system.
+Configured memory allocation is not necessarily identical to the total usable memory reported by the guest operating system.
 
-Kernel reservations and other system requirements can affect
-the reported usable memory capacity.
+Kernel reservations and other system requirements can affect reported usable memory capacity.
 
 ### Memory Field Interpretation
 
@@ -235,26 +242,19 @@ the reported usable memory capacity.
 | `free` | Currently unused memory |
 | `shared` | Memory primarily associated with tmpfs and shared memory |
 | `buff/cache` | Memory associated with buffers and caches |
-| `available` | Estimated memory available without additional swapping |
+| `available` | Estimated memory available for new workloads without additional swapping |
 
-Modern versions of the `free` utility calculate used physical
-memory as total memory minus available memory.
+Modern versions of the `free` utility calculate used physical memory as total memory minus available memory.
 
-The exact calculation and displayed fields can vary between
-utility versions.
+Displayed fields and calculations can vary between utility versions.
 
-Particular attention was given to available memory rather than
-interpreting the free column in isolation.
+Particular attention was given to available memory rather than interpreting the free-memory column in isolation.
 
-Linux uses otherwise available memory for caching to improve
-system performance.
+Linux uses memory for caching to improve system performance.
 
-A low free-memory value does not independently establish memory
-exhaustion because portions of cached memory may be reclaimable.
+A low free-memory value does not independently establish memory exhaustion because portions of cached memory may be reclaimable.
 
-The available-memory estimate provides a more useful starting
-point when evaluating whether additional workloads can be
-accommodated without additional swapping.
+Available memory provides a more useful starting point when evaluating whether additional workloads can be accommodated without additional swapping.
 
 ### Swap Inspection
 
@@ -266,39 +266,32 @@ Relevant swap information includes:
 - Currently used swap.
 - Remaining unused swap capacity.
 
-Swap usage was reviewed alongside available memory and overall
-system activity.
+Swap utilization was reviewed alongside available memory and overall system activity.
 
-Existing swap usage does not independently establish an active
-memory-pressure condition.
+Existing swap usage does not independently establish an active memory-pressure condition.
 
-Memory pages can remain in swap even after the conditions that
-initially caused swapping have subsided.
+Previously swapped pages can remain in swap even after memory pressure has decreased.
 
-Additional investigation may be required to determine whether
-the system is actively moving memory pages between RAM and swap.
+Evaluating current memory pressure may require additional observations of available memory, swap activity, workload behavior, and system responsiveness.
 
 ### Documented Memory Baseline
 
-| Verification Area | Documented Outcome |
+| Verification Area | Result |
 |---|---|
-| Configured RAM allocation | 3 GB |
-| Memory utilization inspection | Completed |
-| Available memory inspection | Completed |
-| Swap utilization inspection | Completed |
-| Exact guest-reported memory total | Not retained |
-| Exact available-memory value | Not retained |
-| Exact swap capacity and usage | Not retained |
+| Configured RAM | 3 GB |
+| Memory inspection | Completed |
+| Available memory | Reviewed |
+| Swap utilization | Reviewed |
+| Exact guest-reported usable memory | Not retained |
+| Exact available memory | Not retained |
+| Exact swap capacity and utilization | Not retained |
+| Memory stress testing | Not documented |
 
-The original documentation establishes that memory and swap were
-inspected but does not retain the numerical utilization measurements.
+The exercise established practical memory inspection and interpretation skills rather than a quantitative memory performance benchmark.
 
-No specific memory-pressure condition or swap-related performance
-problem is claimed as part of this baseline exercise.
+## 7. Storage & Filesystem Inspection
 
-## Storage & Filesystem Inspection
-
-### Block-Device Inspection
+### Block Device Inspection
 
 The following command was executed:
 
@@ -306,55 +299,18 @@ The following command was executed:
 lsblk
 ```
 
-The command provides a hierarchical view of block devices and
-their relationships.
+The command provides a hierarchical view of block devices and their relationships.
 
-The inspection was used to identify:
+Relevant information can include:
 
-- Virtual disk devices.
+- Virtual disks.
 - Disk partitions.
-- Logical storage devices.
-- Device sizes.
-- Filesystem mount-point relationships.
+- Logical volumes.
+- Device capacities.
+- Device types.
+- Associated mount points.
 
-The virtual machine was configured with a 30 GB virtual disk.
-
-Ubuntu Server used Logical Volume Manager (LVM) for storage
-allocation.
-
-### Documented Storage Architecture
-
-The original lab documentation records the following approximate
-storage relationship:
-
-```mermaid
-flowchart TD
-    A["30 GB Virtual Disk"]
-    B["/dev/sda3 - Approx. 28 GB"]
-    C["LVM Physical Volume"]
-    D["ubuntu-vg - Approx. 28 GB"]
-    E["ubuntu-lv - Approx. 14 GB"]
-    F["Unallocated VG Capacity - Approx. 14 GB"]
-    G["Root Filesystem /"]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    D --> F
-    E --> G
-```
-
-The diagram represents the documented LVM storage relationship.
-
-It does not reproduce the complete partition table or every
-filesystem and mount point created during installation.
-
-Storage capacities preserve the approximate GB terminology
-used in the original written documentation.
-
-They are not presented as exact byte counts or independently
-verified GiB measurements.
+The command was used to inspect the relationship between the virtual disk, partitions, LVM storage, and mounted filesystems.
 
 ### Filesystem Capacity Inspection
 
@@ -364,268 +320,176 @@ The following command was executed:
 df -h
 ```
 
-The command displays capacity and utilization information for
-mounted filesystems in human-readable units.
-
-Relevant information includes:
-
-- Filesystem identifier.
-- Filesystem capacity.
-- Used filesystem space.
-- Available filesystem space.
-- Utilization percentage.
-- Mount point.
-
-The command was used to inspect filesystem capacity independently
-of the underlying block-device structure.
-
-### Block Devices vs. Filesystems
-
-| Command | Inspection Scope |
-|---|---|
-| `lsblk` | Block devices and logical storage relationships |
-| `df -h` | Capacity and utilization of mounted filesystems |
-
-A virtual disk can contain multiple partitions, logical volumes,
-and filesystems.
-
-The total virtual disk capacity therefore does not necessarily
-equal the capacity available within the root filesystem.
-
-Likewise, the size of a logical volume does not necessarily
-equal the usable filesystem capacity reported by `df -h`.
-
-Filesystem metadata, reserved space, and other filesystem-specific
-conditions can affect reported capacity and availability.
-
-## Logical Volume Manager Inspection
-
-The LVM configuration was investigated using the following commands:
-
-```bash
-sudo pvs
-sudo vgs
-sudo lvs
-```
-
-These commands were used to identify the relationships between
-physical volumes, volume groups, and logical volumes.
-
-| Command | Inspection Scope |
-|---|---|
-| `sudo pvs` | LVM physical volumes and associated volume groups |
-| `sudo vgs` | Volume group capacity and unallocated space |
-| `sudo lvs` | Logical volume configuration and capacity |
-
-### Physical Volume Inspection
-
-The `pvs` command provides information about LVM physical volumes.
-
-Relevant information can include:
-
-- Physical volume device.
-- Associated volume group.
-- Physical volume capacity.
-- Unallocated physical volume space.
-
-The documented LVM backing partition was:
-
-```text
-/dev/sda3
-```
-
-The partition was approximately 28 GB and formed the basis
-of the documented LVM storage configuration.
-
-### Volume Group Inspection
-
-The `vgs` command provides information about LVM volume groups.
-
-Relevant information can include:
-
-- Volume group name.
-- Number of physical volumes.
-- Number of logical volumes.
-- Total volume group capacity.
-- Unallocated volume group capacity.
-
-The documented volume group was:
-
-```text
-ubuntu-vg
-```
-
-Its approximate capacity was 28 GB.
-
-Approximately 14 GB remained unallocated within the volume group
-according to the original written storage description.
-
-### Logical Volume Inspection
-
-The `lvs` command provides information about LVM logical volumes.
-
-Relevant information can include:
-
-- Logical volume name.
-- Associated volume group.
-- Logical volume attributes.
-- Logical volume capacity.
-
-The documented logical volume was:
-
-```text
-ubuntu-lv
-```
-
-The logical volume was approximately 14 GB and supported the
-root filesystem.
-
-### Documented LVM Configuration
-
-| Storage Component | Documented Configuration |
-|---|---|
-| Virtual disk | 30 GB |
-| LVM backing partition | `/dev/sda3` |
-| Approximate backing partition capacity | 28 GB |
-| Volume group | `ubuntu-vg` |
-| Approximate volume group capacity | 28 GB |
-| Logical volume | `ubuntu-lv` |
-| Approximate logical volume capacity | 14 GB |
-| Approximate unallocated VG capacity | 14 GB |
-| Root filesystem mount point | `/` |
-
-### Storage Capacity Interpretation
-
-The documented storage configuration demonstrates that storage
-capacity exists at multiple infrastructure layers.
-
-| Capacity Type | Interpretation |
-|---|---|
-| Virtual disk capacity | Capacity assigned to the virtual disk |
-| Partition capacity | Space assigned to a disk partition |
-| Volume group capacity | Storage managed by an LVM volume group |
-| Logical volume capacity | Storage allocated to a logical volume |
-| Unallocated VG capacity | Space not assigned to logical volumes |
-| Filesystem available space | Available space within a mounted filesystem |
-
-Unallocated volume group capacity is not automatically available
-for ordinary file creation within the root filesystem.
-
-Making additional LVM capacity available to an existing filesystem
-can require logical volume extension and filesystem resizing.
-
-No logical volume extension or filesystem resizing is documented
-as part of this system baseline exercise.
-
-The storage configuration was inspected rather than expanded.
-
-## System Performance Monitoring
-
-### System Activity Inspection
-
-The following command was executed:
-
-```bash
-top
-```
-
-The command provides a periodically refreshed view of system
-resource utilization and process activity.
-
-It is commonly used for interactive performance monitoring,
-but its displayed values are based on sampled or calculated
-measurements rather than continuous instantaneous observation.
-
-The documented inspection incorporated:
-
-- CPU idle percentage.
-- Available memory.
-- Swap utilization.
-- System load averages.
-- Running and sleeping process categories.
-- Stopped and zombie process categories.
-- Processes consuming CPU or memory resources.
-
-The purpose was to establish familiarity with normal system
-activity before investigating potential performance problems.
-
-Inspection of a process-state category does not establish
-that processes in that category were present.
-
-### CPU Utilization Interpretation
-
-The CPU summary displayed by `top` can include:
+The command displays filesystem capacity and utilization in human-readable units.
 
 | Field | Interpretation |
 |---|---|
-| `us` | CPU time executing non-niced user-space workloads |
-| `sy` | CPU time executing kernel workloads |
-| `ni` | CPU time executing niced user-space workloads |
-| `id` | CPU idle time |
-| `wa` | CPU time accounted as waiting for I/O |
-| `hi` | Hardware interrupt processing |
-| `si` | Software interrupt processing |
-| `st` | Virtual CPU time unavailable while the hypervisor services other work |
+| `Filesystem` | Filesystem or associated device |
+| `Size` | Reported filesystem capacity |
+| `Used` | Used filesystem space |
+| `Avail` | Space available to unprivileged users |
+| `Use%` | Reported filesystem utilization percentage |
+| `Mounted on` | Filesystem mount point |
 
-CPU idle percentage was specifically reviewed during the
-documented performance inspection.
+Filesystem metadata, reserved blocks, and rounding can affect the displayed values.
 
-A low idle percentage can indicate substantial non-idle CPU
-activity, but it does not independently establish the cause
-of a performance problem.
+The reported utilization percentage is not necessarily calculated by simply dividing the displayed used capacity by the displayed total capacity.
 
-I/O wait represents CPU accounting information associated
-with outstanding I/O conditions.
+### Block Devices vs. Filesystems
 
-It is not a direct measurement of disk utilization, disk
-throughput, or storage latency.
-
-Steal time represents time during which a virtual CPU is
-waiting for execution while the hypervisor services other work.
-
-Elevated steal time can provide a starting point for investigating
-host-side CPU resource contention in virtualized environments.
-
-These additional CPU fields are included as supplementary
-interpretation guidance rather than separately documented
-measurements from the original exercise.
-
-### Process-State Inspection
-
-The `top` interface also provided visibility into process states.
-
-Common Linux process states include:
-
-| State | Interpretation |
+| Command | Primary Purpose |
 |---|---|
-| `R` | Running or runnable |
-| `S` | Interruptible sleep |
-| `D` | Uninterruptible sleep |
-| `T` | Stopped |
-| `Z` | Zombie |
+| `lsblk` | Inspect block-device topology and storage allocation |
+| `df -h` | Inspect mounted filesystem capacity and utilization |
 
-A process in a sleeping state is not necessarily experiencing
-a fault.
+A block device can exist without containing a mounted filesystem.
 
-Sleeping processes commonly wait for events or resources before
-continuing execution.
+A logical volume can also have a different capacity from the filesystem residing within it.
 
-A zombie process has terminated but retains a process-table
-entry until its termination status is collected.
+The two commands provide complementary rather than interchangeable storage views.
 
-Process states must be interpreted alongside workload behavior,
-resource utilization, and the affected service.
+## 8. Logical Volume Manager Inspection
 
-The original documentation records process-state inspection
-but does not establish that abnormal process states were
-encountered during baseline creation.
+Ubuntu Server was installed using Logical Volume Manager.
 
-Process signals, termination, job control, and service
-management are separate administration activities.
+LVM provides an abstraction between underlying block devices and logical storage allocations.
 
-## System Uptime & Load Average
+### Documented Storage Layout
 
-### Uptime Inspection
+| Storage Component | Approximate Capacity |
+|---|---|
+| Virtual disk | 30 GB |
+| LVM partition (`/dev/sda3`) | 28 GB |
+| Volume group (`ubuntu-vg`) | 28 GB |
+| Logical volume (`ubuntu-lv`) | 14 GB |
+| Unallocated volume group capacity | 14 GB |
+| Root filesystem mount point | `/` |
+
+The capacities are approximate values retained in the original written documentation.
+
+They are not exact measurements reconstructed from complete raw terminal output.
+
+### LVM Storage Architecture
+
+```mermaid
+flowchart TD
+    A["Virtual Disk - 30 GB"]
+    B["/dev/sda3 - Approx. 28 GB"]
+    C["LVM Physical Volume"]
+    D["ubuntu-vg - Approx. 28 GB"]
+    E["ubuntu-lv - Approx. 14 GB"]
+    F["Unallocated VG Capacity - Approx. 14 GB"]
+    G["Root Filesystem /"]
+
+    A --> B --> C --> D
+    D --> E --> G
+    D --> F
+```
+
+The diagram represents the documented LVM allocation rather than a complete disk partition inventory.
+
+### Physical Volume Inspection
+
+```bash
+sudo pvs
+```
+
+Used to inspect LVM physical volumes and their associated storage information.
+
+### Volume Group Inspection
+
+```bash
+sudo vgs
+```
+
+Used to inspect volume groups, allocated capacity, and remaining unallocated capacity.
+
+### Logical Volume Inspection
+
+```bash
+sudo lvs
+```
+
+Used to inspect logical volumes and their allocated capacity.
+
+### Storage Allocation Distinctions
+
+| Storage Layer | Meaning |
+|---|---|
+| Virtual disk capacity | Storage capacity presented to the guest |
+| Physical volume | Block storage initialized for LVM |
+| Volume group | Storage pool assembled from physical volumes |
+| Logical volume | Storage allocated from a volume group |
+| Filesystem capacity | Capacity managed by the filesystem |
+| Filesystem available space | Space available for additional filesystem data |
+| Unallocated VG capacity | Storage not currently assigned to logical volumes |
+
+Unallocated volume group capacity is not immediately available as free space inside the root filesystem.
+
+Using that capacity may require extending an appropriate logical volume and growing its filesystem using supported procedures.
+
+No logical volume extension or filesystem resizing was performed as part of the documented baseline exercise.
+
+The virtual disk capacity also does not independently establish the amount of physical storage consumed on the Windows host.
+
+Detailed storage concepts and administration procedures are available in [Storage and Filesystem Management](../02-system-administration/storage-and-filesystem-management.md).
+
+## 9. System Performance Monitoring
+
+The original lab established a performance inspection baseline using:
+
+```bash
+top
+uptime
+```
+
+These commands were used to inspect system activity, resource utilization, and workload behavior.
+
+### Performance Monitoring Areas
+
+| Metric | Investigation Purpose |
+|---|---|
+| Load averages | Evaluate recent system workload |
+| CPU idle percentage | Inspect CPU utilization |
+| Available memory | Evaluate memory availability |
+| Swap utilization | Identify swap consumption |
+| Process states | Inspect running, sleeping, stopped, and zombie processes |
+| Process resource utilization | Identify CPU- or memory-consuming processes |
+
+All six monitoring areas were reviewed during the foundational lab.
+
+Exact numerical performance measurements are not retained in the relevant written documentation.
+
+### CPU Utilization
+
+The `top` utility displays CPU activity across several categories.
+
+Common categories include:
+
+| Field | Interpretation |
+|---|---|
+| `us` | CPU time executing user-space processes |
+| `sy` | CPU time executing kernel-space activity |
+| `ni` | CPU time executing niced user-space processes |
+| `id` | Idle CPU time |
+| `wa` | CPU time accounted as waiting for I/O |
+| `hi` | CPU time servicing hardware interrupts |
+| `si` | CPU time servicing software interrupts |
+| `st` | CPU time taken by the hypervisor for other virtual workloads |
+
+CPU idle percentage was specifically reviewed during the original exercise.
+
+The remaining fields are included as supplementary interpretation guidance.
+
+A low CPU idle percentage can indicate substantial CPU activity.
+
+However, CPU utilization should be interpreted alongside workload requirements, load averages, process activity, and system responsiveness.
+
+I/O wait is not a direct measurement of storage-device utilization.
+
+Likewise, steal time can provide virtualization-related diagnostic context but does not independently establish the cause of a performance problem.
+
+### System Load Averages
 
 The following command was executed:
 
@@ -633,644 +497,495 @@ The following command was executed:
 uptime
 ```
 
-The command provides a concise view of information that can include:
+The command displays information that can include:
 
 - Current system time.
-- Time elapsed since system startup.
-- Number of recorded user login sessions.
-- System load averages.
+- System uptime.
+- Number of logged-in users.
+- One-minute load average.
+- Five-minute load average.
+- Fifteen-minute load average.
 
-The reported user count reflects recorded login sessions
-rather than necessarily representing unique individual users.
+Linux load averages represent exponentially averaged counts of tasks that are runnable or in uninterruptible sleep.
 
-Multiple sessions associated with the same user can affect
-the displayed count.
+Runnable tasks include those executing on a CPU and those waiting for CPU execution.
 
-The command was used alongside `top` to establish a system
-performance reference.
+Tasks in uninterruptible sleep can contribute to load even when CPU utilization is not high.
 
-### Load Average Interpretation
+Load averages are therefore not equivalent to CPU utilization percentages.
 
-Linux load averages represent exponentially weighted averages
-of tasks that are runnable or in uninterruptible sleep.
+### Load Interpretation Example
 
-The reported values correspond to three conventional time
-periods.
+For a system with two available processing units:
 
-| Time Period | Interpretation |
+| Example Load | Possible Interpretation |
 |---|---|
-| 1 minute | Recent workload trend |
-| 5 minutes | Intermediate workload trend |
-| 15 minutes | Longer-term workload trend |
+| 0.50 | Relatively light runnable workload if uninterruptible tasks are negligible |
+| 2.00 | Workload potentially approaching available CPU capacity |
+| 4.00 | Possible CPU contention or accumulation of uninterruptible tasks |
 
-These values are exponentially weighted measurements rather
-than simple arithmetic averages over fixed time windows.
+These values are hypothetical teaching examples, not measurements captured from Ubuntu-Server01.
 
-Load average is not a direct CPU utilization percentage.
+Comparing load averages with available processing units can provide useful context for CPU-bound workloads.
 
-Runnable tasks and tasks in uninterruptible sleep can both
-contribute to Linux load averages.
+However, load averages alone do not establish CPU saturation because uninterruptible tasks also contribute.
 
-Consequently, elevated load averages can reflect CPU demand,
-resource contention, or tasks waiting in uninterruptible states.
+The one-, five-, and fifteen-minute values can help identify whether workload demand is increasing, decreasing, or remaining relatively stable.
 
-### Load Average Relative to CPU Capacity
+### Memory and Swap Monitoring
 
-The final documented virtual machine configuration contained
-two operational virtual CPUs.
+The `top` utility was also used to inspect available memory and swap consumption.
 
-Available CPU capacity provides useful context when interpreting
-system load averages.
+These observations complement the information provided by:
 
-For a sustained, primarily CPU-bound workload, a load average
-near `2.00` on a two-vCPU system can indicate demand approaching
-the available CPU capacity.
+```bash
+free -h
+```
 
-A sustained load above that level may indicate additional
-runnable work waiting for CPU resources.
+Memory and swap measurements should be interpreted alongside workload behavior rather than treating an isolated value as conclusive evidence of resource exhaustion.
 
-These interpretations depend on workload characteristics,
-CPU scheduling, and the availability of processing resources.
+## 10. Process Activity & Resource Investigation
 
-Tasks in uninterruptible sleep can increase load averages
-without producing equivalent CPU utilization.
+### Process State Inspection
 
-Load averages should therefore be evaluated alongside CPU
-activity, I/O conditions, memory availability, and process states.
+The original lab included inspection of running, sleeping, stopped, and zombie processes.
 
-The numerical examples are supplementary interpretation guidance.
+Common Linux process-state indicators include:
 
-They do not represent measured load-average values from the
-original lab.
-
-### Workload Trend Interpretation
-
-| Load Pattern | Possible Interpretation |
+| State | Interpretation |
 |---|---|
-| Recent load higher than longer-term load | Increasing workload |
-| Recent load lower than longer-term load | Decreasing workload |
-| Similar values across all periods | Relatively consistent workload |
+| `R` | Running or runnable |
+| `S` | Interruptible sleep |
+| `D` | Uninterruptible sleep |
+| `T` | Stopped by a signal |
+| `t` | Stopped during tracing |
+| `Z` | Zombie process awaiting collection of its exit status |
+| `I` | Idle kernel thread |
 
-These patterns provide investigation context rather than
-definitive conclusions about system health.
+The table provides technical interpretation of common process-state indicators.
 
-The exact original uptime duration and load-average values
-are not retained in the written lab documentation.
+It does not establish that every listed process state was individually observed during the original baseline.
 
-## Process Resource Inspection
+Sleeping processes are normal on a functioning Linux system.
 
-The broader performance-monitoring exercise included identifying
-processes consuming CPU and memory resources.
+A zombie process has already terminated but retains a process-table entry until its exit status is collected.
 
-### CPU-Based Process Sorting
+Sending a termination signal to a zombie does not resolve the underlying issue because the process has already exited.
 
-The following command was executed:
+Investigation may instead involve the parent process and its handling of child-process termination.
+
+### Process Enumeration
+
+The following command was practiced during the subsequent foundational process administration exercise:
+
+```bash
+ps aux
+```
+
+The command provides a snapshot of process information.
+
+Relevant fields include:
+
+| Field | Interpretation |
+|---|---|
+| `USER` | Process user |
+| `PID` | Process identifier |
+| `%CPU` | CPU utilization measurement |
+| `%MEM` | Percentage of physical memory represented by resident memory |
+| `VSZ` | Virtual memory size |
+| `RSS` | Resident memory size |
+| `STAT` | Process state and additional flags |
+| `COMMAND` | Associated command information |
+
+### CPU Resource Investigation
+
+The following command was practiced during the performance monitoring exercise:
 
 ```bash
 ps aux --sort=-%cpu | head
 ```
 
-The command displays process information sorted by descending
-reported CPU utilization.
+The command sorts process information by descending CPU utilization and displays the first lines of the resulting output.
 
-The `head` utility displays the first ten lines by default.
+Because the default output includes a header, `head` normally displays the header and up to nine process entries.
 
-With the normal process-list header present, this produces
-the header and up to nine process entries.
+The `%CPU` value reported by `ps` generally represents CPU time relative to elapsed process lifetime.
 
-The resulting view helps identify processes with relatively
-high reported CPU utilization.
+It differs from the interval-based CPU utilization measurements commonly displayed by `top`.
 
-The `%CPU` value reported by `ps` is generally calculated
-using accumulated CPU time relative to the process lifetime.
+### Memory Resource Investigation
 
-It should not be treated as identical to the interval-based
-CPU activity displayed by `top`.
-
-### Memory-Based Process Sorting
-
-The following command was executed:
+The following command was also practiced:
 
 ```bash
 ps aux --sort=-%mem | head
 ```
 
-The command displays process information sorted by descending
-reported memory utilization.
+The command sorts process information by descending memory utilization.
 
-The `%MEM` field represents resident memory usage relative
-to physical memory as reported by the utility.
+This provides a practical starting point for identifying processes with substantial resident memory consumption.
 
-The resulting view helps identify processes with relatively
-high resident memory consumption.
+Resident memory can include shared pages.
 
-Shared memory can affect interpretation when comparing
-memory utilization across multiple processes.
+Summing RSS values across multiple processes can therefore double-count shared memory.
 
-Summing resident memory values across processes can count
-shared memory more than once.
+### Monitoring Tool Comparison
 
-The process list was used for investigation rather than
-automatically treating high resource consumption as a fault.
-
-### Process Inspection Summary
-
-| Command | Diagnostic Purpose |
+| Tool | Primary Use |
 |---|---|
-| `top` | Inspect periodically refreshed system and process activity |
-| `uptime` | Inspect system uptime and load averages |
-| `ps aux --sort=-%cpu` | Sort processes by reported CPU utilization |
-| `ps aux --sort=-%mem` | Sort processes by reported memory utilization |
+| `top` | Periodically refreshed system and process activity |
+| `uptime` | System uptime and load averages |
+| `free -h` | Memory and swap inspection |
+| `ps aux` | Process information snapshot |
+| `ps aux --sort=-%cpu` | CPU-based process sorting |
+| `ps aux --sort=-%mem` | Memory-based process sorting |
 
-The exercise reinforced that resource-consuming processes
-should be identified and investigated before corrective
-actions are considered.
+These commands provide complementary information for performance troubleshooting.
 
-No process was identified as malicious or defective solely
-because of its resource consumption during this exercise.
+A process consuming substantial CPU or memory is not automatically malfunctioning.
 
-## Performance Troubleshooting Methodology
+Resource consumption should be evaluated against the process's purpose, expected workload, service dependencies, and observed system impact.
 
-The baseline inspection activities provide a foundation
-for structured performance troubleshooting.
+Detailed process identification, shell job control, process termination, and service administration are documented in [Process and Service Management](../02-system-administration/process-and-service-management.md).
+
+## 11. Structured Performance Troubleshooting Methodology
+
+The original Primary Lab Document establishes a diagnostic sequence for investigating a reported slow server.
 
 ```mermaid
 flowchart TD
-    A["Reported Performance Problem"]
+    A["Server Reported Slow"]
     B["Inspect top and uptime"]
-    C["Evaluate CPU and Load"]
-    D["Evaluate Memory and Swap"]
-    E["Identify Resource-Consuming Processes"]
-    F["Inspect Specific Processes"]
-    G["Determine Appropriate Next Action"]
+    C["Evaluate CPU, Load, Memory and Swap"]
+    D["Identify Suspicious Resource Consumption"]
+    E["Inspect Processes Sorted by CPU or Memory"]
+    F["Investigate the Specific Process"]
 
-    A --> B
-    B --> C
-    B --> D
-    C --> E
-    D --> E
-    E --> F
-    F --> G
+    A --> B --> C --> D --> E --> F
 ```
 
-The diagram represents a consolidated diagnostic methodology
-derived from the documented system inspection activities.
+The workflow represents the performance investigation methodology documented during the foundational lab.
 
-It does not represent a separately completed performance
-incident or an exact timestamped command sequence.
+It is not presented as a separately completed slow-server troubleshooting incident.
 
-### Diagnostic Interpretation
+### Supplementary Diagnostic Decision Guide
 
-| Observed Condition | Investigation Focus |
+| Observation | Investigation Focus |
 |---|---|
-| Low CPU idle percentage | CPU activity and other non-idle CPU states |
-| Elevated load average | Runnable tasks and uninterruptible waits |
-| Low available memory | Memory pressure and process consumption |
-| Significant swap usage | Memory history and active paging behavior |
-| High I/O wait | Storage and other I/O-related conditions |
-| Elevated steal time | Potential host-side CPU contention |
-| High filesystem utilization | Filesystem capacity and storage consumption |
-| High process CPU usage | Process purpose and workload behavior |
-| High process memory usage | Application memory requirements |
+| High CPU utilization | Identify CPU-consuming processes and expected workload |
+| High load with low CPU idle | Investigate CPU demand and runnable tasks |
+| High load with substantial CPU idle | Investigate uninterruptible tasks, I/O, and other workload conditions |
+| Low available memory | Investigate memory-consuming processes and memory pressure |
+| Existing swap usage | Evaluate available memory and current swap activity |
+| High filesystem utilization | Inspect filesystem capacity and storage consumption |
+| Unexpected process states | Investigate affected processes and their dependencies |
+| Significant CPU steal time | Investigate virtualization scheduling and host contention |
 
-These relationships provide investigation starting points.
+These observations provide starting points for further investigation rather than definitive root cause determinations.
 
-No individual resource measurement independently establishes
-the complete root cause of a performance problem.
+### Safe Troubleshooting Principles
 
-## Supplementary Diagnostic Commands
+1. Identify the reported symptom.
+2. Inspect system identity and relevant resources.
+3. Compare current behavior with the established baseline.
+4. Identify the affected resource or process.
+5. Investigate the process and associated service dependencies.
+6. Determine whether corrective action is necessary.
+7. Apply an appropriate and authorized corrective action.
+8. Verify system behavior following the change.
 
-The following commands provide additional inspection options
-for similar Linux system baseline investigations.
+The original exercise reinforced that resource consumption should be investigated before terminating processes.
 
-Unless explicitly identified elsewhere, these commands are
-supplementary examples rather than additional procedures
-confirmed as executed during the original baseline exercise.
+Corrective actions should be based on evidence rather than isolated resource measurements.
 
-### System Information
+Additional diagnostic workflows are documented in [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md).
+
+## 12. Documented Command Reference
+
+The following commands were documented across the system baseline, virtualization recovery, and subsequent performance monitoring exercises.
+
+| Command | Documented Context |
+|---|---|
+| `hostnamectl` | System identity inspection |
+| `lscpu` | CPU architecture inspection |
+| `nproc` | CPU availability verification following virtualization recovery |
+| `free -h` | Memory and swap inspection |
+| `lsblk` | Block-device inspection |
+| `df -h` | Filesystem capacity inspection |
+| `sudo pvs` | LVM physical volume inspection |
+| `sudo vgs` | LVM volume group inspection |
+| `sudo lvs` | LVM logical volume inspection |
+| `top` | System and process performance monitoring |
+| `uptime` | System uptime and load-average inspection |
+| `ps aux` | Subsequent process administration exercise |
+| `ps aux --sort=-%cpu \| head` | CPU-based process investigation |
+| `ps aux --sort=-%mem \| head` | Memory-based process investigation |
+
+The command contexts distinguish the original system baseline from subsequent related foundational activities.
+
+Not every command was necessarily executed during a single baseline collection session.
+
+## 13. Supplementary Diagnostic Commands
+
+The following commands provide additional diagnostic options for similar Linux resource investigations.
+
+Their execution is not claimed as part of the original system baseline exercise.
+
+### System Identity
 
 ```bash
 uname -r
-cat /etc/os-release
+uname -m
 ```
 
 | Command | Purpose |
 |---|---|
 | `uname -r` | Display the running kernel release |
-| `cat /etc/os-release` | Inspect operating system identification |
+| `uname -m` | Display the machine hardware architecture |
 
-These commands can supplement `hostnamectl` when collecting
-specific operating system and kernel information.
-
-### CPU Topology
+### Memory and Swap Activity
 
 ```bash
-lscpu -e
-nproc --all
-```
-
-| Command | Purpose |
-|---|---|
-| `lscpu -e` | Display detailed logical CPU topology |
-| `nproc --all` | Report installed processing units |
-
-The results may differ from the processing units available
-to a particular process because of resource restrictions
-or CPU availability conditions.
-
-### Memory and Paging Activity
-
-```bash
-swapon --show
 vmstat 1 5
 ```
 
-| Command | Purpose |
-|---|---|
-| `swapon --show` | Inspect active swap devices and files |
-| `vmstat 1 5` | Produce five reports with a one-second interval |
+The command provides periodic observations of system activity, including process, memory, swap, I/O, and CPU information.
 
-The `vmstat` command can provide additional visibility into:
+The first report generally includes activity averaged since system startup for applicable rate-based fields.
 
-- Runnable and blocked processes.
-- Memory availability.
-- Swap activity.
-- Block-device I/O.
-- CPU activity.
+Subsequent reports provide observations over the specified sampling interval.
 
-In the first `vmstat` report, applicable activity statistics
-are averaged over the time since the system was started.
+The `si` and `so` fields can assist with investigating current swap-in and swap-out activity.
 
-Process and memory fields represent current observations
-rather than averages since boot.
-
-Subsequent reports provide interval-based activity statistics
-for applicable fields.
-
-This distinction is important when investigating current
-resource pressure rather than historical system activity.
-
-### Filesystem and Inode Inspection
+### Filesystem and Mount Inspection
 
 ```bash
-lsblk -f
-df -hT
 df -i
+findmnt /
+lsblk -f
 ```
 
 | Command | Purpose |
 |---|---|
-| `lsblk -f` | Inspect filesystem information associated with block devices |
-| `df -hT` | Inspect filesystem capacity and filesystem types |
 | `df -i` | Inspect filesystem inode utilization |
+| `findmnt /` | Inspect the filesystem mounted at the root mount point |
+| `lsblk -f` | Inspect filesystem information associated with block devices |
 
-Filesystem capacity and inode availability represent different
-resource conditions.
+A filesystem can experience inode exhaustion even when substantial data-block capacity remains available.
 
-On filesystems with limited available inodes, inode exhaustion
-can prevent the creation of new files even when unused
-data-block capacity remains.
+The `df -i` command provides a different view from filesystem capacity inspection using `df -h`.
 
-These commands are included as supplementary diagnostic options.
+### Process Investigation
 
-No inode-exhaustion incident is claimed as part of this
-system baseline exercise.
+```bash
+ps -eo pid,ppid,user,stat,%cpu,%mem,comm --sort=-%cpu | head
+```
 
-Detailed storage-related fault investigation and remediation
-are separate administration activities.
+This command provides a selected set of process information sorted by descending CPU utilization.
 
-## Documented Verification Results
+The additional parent-process identifier can assist with investigating process relationships.
 
-| Verification Area | Documented Outcome |
+These supplementary commands provide additional diagnostic context and are not presented as newly completed practical activities.
+
+## 14. Relationship to Subsequent Troubleshooting Exercises
+
+The system baseline established foundational knowledge required for later process, storage, and service troubleshooting.
+
+### Guided Practice
+
+Related guided practice exercises include:
+
+| Exercise | Relevant Baseline Skill |
 |---|---|
-| System identity inspection | Completed |
-| Operating system identification | Ubuntu Server 24.04 LTS |
-| Linux hostname | `ubuntu-server01` |
-| CPU architecture inspection | Completed |
-| Available processing units | 2 |
-| Configured RAM allocation | 3 GB |
-| Memory utilization inspection | Completed |
-| Available memory inspection | Completed |
-| Swap utilization inspection | Completed |
-| Virtual disk capacity | 30 GB |
-| Block-device inspection | Completed |
-| Filesystem utilization inspection | Completed |
-| Physical volume inspection | Completed |
-| Volume group inspection | Completed |
-| Logical volume inspection | Completed |
-| Approximate VG capacity | 28 GB |
-| Approximate logical volume capacity | 14 GB |
-| Approximate unallocated VG capacity | 14 GB |
-| Interactive system monitoring | Completed |
-| Uptime inspection | Completed |
-| Load-average inspection | Completed |
-| Process-state inspection | Completed |
-| CPU-based process sorting | Completed |
-| Memory-based process sorting | Completed |
+| Process Consuming Excessive CPU | CPU and process utilization inspection |
+| Filesystem / Disk Space Full | Filesystem capacity inspection |
+| Inode Exhaustion | Distinguishing data-block capacity from inode availability |
+| Filesystem Not Mounted | Block-device and mount-point inspection |
 
-The documented results establish that system resources and
-configuration were inspected across multiple infrastructure
-layers.
+These exercises belong to the separate six guided practice scenarios containing 21 individual troubleshooting exercises.
 
-Exact memory utilization, filesystem utilization, CPU idle
-percentage, uptime duration, and load-average measurements
-are not retained in the relevant written documentation.
+They are documented in [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/README.md).
 
-The baseline therefore provides a documented configuration
-and inspection reference rather than a complete numerical
-performance benchmark.
+### Independent Troubleshooting Ticket — INC-006
 
-## Evidence-Based Administration
+The independent application logging failure involved multiple contributing conditions, including filesystem inode exhaustion.
 
-The system baseline exercise emphasizes collecting and
-interpreting system information before making changes.
+The investigation distinguished available filesystem data-block capacity from unavailable inodes.
 
-Important technical distinctions include:
+This extended the foundational storage inspection concepts into an independently completed troubleshooting ticket.
 
-- Configured virtual hardware is distinct from guest-reported
-  resource availability.
-- Available memory is more informative than free memory alone
-  when evaluating potential memory pressure.
-- Existing swap usage does not independently establish active
-  paging or memory exhaustion.
-- Virtual disk capacity is distinct from filesystem capacity.
-- Unallocated LVM capacity is distinct from filesystem free space.
-- Load average is not a CPU utilization percentage.
-- High resource consumption does not independently establish
-  defective or malicious process behavior.
-- Successful system inspection does not establish comprehensive
-  performance or security validation.
+The ticket is documented in [INC-006 — Application Logging Failure](../04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md).
 
-The documented inspection activities established a reference
-for subsequent troubleshooting without requiring unnecessary
-configuration changes.
+The foundational baseline, guided practice exercises, and independent troubleshooting ticket represent separate activities.
 
-## Supplementary Security Considerations
+## 15. Supplementary Security & Operational Considerations
+
+The following considerations represent recommended practices rather than additional security controls verified during the original exercise.
 
 ### Confidentiality
 
-System inspection commands can expose environment-specific
-information that may not be appropriate for public disclosure.
+System inspection output can contain environment-specific information, including:
 
-Potentially sensitive information includes:
-
+- Hostnames.
+- Usernames.
 - Machine and boot identifiers.
-- Hostnames and infrastructure identifiers.
-- Hardware identification information.
+- Filesystem paths.
+- Device identifiers.
 - Filesystem UUIDs.
-- Local filesystem paths.
-- Usernames and process command lines.
-- Installed software and kernel information.
+- Process command-line arguments.
+- Network configuration.
 
-Process command lines can contain sensitive arguments,
-including authentication tokens or credentials.
+Process command lines can also contain sensitive information when applications are launched with credentials or tokens supplied as arguments.
 
-Diagnostic output should therefore be reviewed before being
-included in public documentation.
+Diagnostic output should be reviewed before public disclosure.
 
-This document includes only the lab configuration information
-necessary to explain the system baseline activities.
-
-Raw machine identifiers, credentials, private keys, and
-unnecessary host-specific information are not reproduced.
+Machine identifiers, boot identifiers, credentials, and unnecessary host-specific information are not reproduced in this document.
 
 ### Integrity
 
-A reliable configuration baseline supports identification of
-unexpected changes to system configuration and resource allocation.
+System inspection should precede corrective changes.
 
-System identity should be verified before performing
-administrative operations.
+Recommended practices include:
 
-Storage inspection is particularly important before modifying
-partitions, logical volumes, or filesystems.
+- Preserve relevant diagnostic observations.
+- Record the context in which measurements were collected.
+- Distinguish configured resources from measured utilization.
+- Distinguish documented results from hypothetical examples.
+- Avoid unnecessary configuration changes.
+- Verify the effect of authorized corrective actions.
 
-Incorrect storage modifications can affect filesystem integrity
-or result in data loss.
-
-The LVM commands used during this exercise were inspection
-procedures rather than storage modification procedures.
-
-No partition changes, logical volume extensions, or filesystem
-resizing are claimed as part of baseline creation.
-
-The documented baseline does not represent an automated
-configuration integrity monitoring or file integrity monitoring
-implementation.
+A useful operational baseline should accurately represent the system configuration and observation conditions.
 
 ### Availability
 
-CPU, memory, storage, and process conditions can affect
-server availability.
+CPU, memory, storage, and process availability directly affect system and service operation.
 
-Potential operational impacts include:
+Recommended practices include:
 
-- CPU resource contention.
-- Memory exhaustion.
-- Excessive paging activity.
-- Filesystem capacity exhaustion.
-- Inode exhaustion.
-- Storage-related performance degradation.
-- Application or service instability.
+- Investigate resource pressure before terminating processes.
+- Identify service dependencies before corrective actions.
+- Avoid disruptive storage operations without appropriate planning.
+- Evaluate resource availability alongside application behavior.
+- Verify system functionality following changes.
 
-Establishing a system baseline provides context for identifying
-resource-related conditions during subsequent troubleshooting.
+A functional baseline supports troubleshooting but does not independently establish production-grade monitoring, capacity planning, or service availability guarantees.
 
-Corrective actions should be based on observed evidence rather
-than isolated resource measurements.
+## 16. Technical Skills Demonstrated
 
-Terminating processes, modifying storage, or changing resource
-allocations without sufficient investigation can introduce
-additional availability problems.
+| Technical Area | Demonstrated Skills |
+|---|---|
+| System identification | Hostname and operating system inspection |
+| CPU administration | CPU architecture inspection and processing-unit verification |
+| Memory administration | Memory and swap inspection |
+| Storage administration | Block-device, filesystem, and LVM inspection |
+| Performance monitoring | CPU utilization, load averages, memory, and swap interpretation |
+| Process investigation | Process enumeration, state inspection, and resource-based sorting |
+| Troubleshooting | Baseline establishment, resource investigation, and diagnostic correlation |
+| Operational awareness | Distinguishing configuration, utilization, and actual service behavior |
+| Security awareness | Recognition of sensitive diagnostic information |
+| Technical documentation | System configuration, command interpretation, and evidence limitations |
 
-These considerations represent supplementary operational
-guidance rather than additional incidents or controls
-implemented during the original exercise.
+These competencies are relevant to Linux support, technical support, NOC, IT infrastructure support, and junior system administration roles.
 
-## Key Administrative Findings
+## 17. Documentation & Evidence
 
-- System identity and guest resource availability should be
-  verified before administrative changes.
-- Memory, swap, CPU activity, and load averages require
-  correlated interpretation.
-- Block-device structure, LVM allocation, and filesystem
-  utilization require different inspection tools.
-- Process resource consumption should be investigated before
-  termination or service-control actions.
-- A configuration and inspection baseline provides context
-  for subsequent infrastructure troubleshooting.
-- Diagnostic evidence should be collected and interpreted
-  before implementing corrective actions.
+### Primary Source
 
-## Technical Skills Demonstrated
+`Lab-1 Primary Lab Document.docx`
 
-### Linux System Administration
-
-- System identification
-- Operating system inspection
-- CPU architecture inspection
-- Guest CPU availability verification
-- Memory and swap inspection
-- Linux command-line administration
-
-### Storage Administration
-
-- Block-device inspection
-- Partition and mount-point identification
-- Filesystem utilization inspection
-- LVM physical volume inspection
-- LVM volume group inspection
-- LVM logical volume inspection
-- Storage capacity interpretation
-
-### Performance Monitoring
-
-- Interactive system monitoring
-- CPU utilization interpretation
-- Available-memory interpretation
-- Swap utilization inspection
-- System uptime inspection
-- Load-average interpretation
-- Process-state inspection
-- CPU-based process sorting
-- Memory-based process sorting
-
-### Infrastructure Troubleshooting
-
-- System baseline establishment
-- Resource availability verification
-- Performance investigation methodology
-- Resource-related diagnostic interpretation
-- Evidence-based administrative decision-making
-
-### Security & Operational Awareness
-
-- Diagnostic information confidentiality
-- System identity verification
-- Storage configuration integrity awareness
-- Resource availability assessment
-- Operational impact awareness
-
-## Professional Relevance
-
-This exercise demonstrates practical Linux administration and
-system-monitoring skills relevant to:
-
-- Network Operations Center (NOC) Technician
-- Linux Support Technician
-- Linux Support Engineer
-- Technical Support Engineer
-- IT Infrastructure Support
-- Junior Linux System Administrator
-
-The exercise emphasizes collecting system information,
-interpreting resource utilization, and identifying potential
-performance-related conditions before implementing changes.
-
-These skills are applicable to server health checks,
-infrastructure monitoring, technical support investigations,
-and initial performance troubleshooting.
-
-## Documentation & Evidence
-
-This document is based on the original written Homelab 1
-implementation and administration records.
-
-Relevant sections of the primary lab document include:
+Relevant sections:
 
 - Section 2 — Lab environment.
-- Section 3 — Ubuntu Server deployment and LVM storage.
 - Section 8 — System baseline.
-- Section 9 — Virtualization troubleshooting and CPU verification.
+- Section 9 — Major virtualization troubleshooting incident.
 - Section 10 — Process administration.
-- Section 11 — System performance and process monitoring.
+- Section 11 — Real-time performance and process monitoring.
 - Section 56 — Final lab environment.
 
-The documented commands represent activities recorded during
-the guided lab.
+### Related Supporting Sources
 
-The `nproc` result of `2` is retained as a documented observation.
+- `Lab-1 Linux Command Reference.docx`
+- `Lab-1 Linux Concepts, Command Understanding & Extensions.docx`
+- `Lab-1 Guided Practice Scenarios.docx`
+- `(DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.docx`
+- `(DailyReview)Lab-1 Linux Troubleshooting Quick reference & Decision Guide.docx`
 
-The storage architecture and performance investigation diagrams
-are reconstructed technical representations rather than captured
-screenshots or raw command-output exports.
+The supporting sources provide related command knowledge, troubleshooting exercises, and diagnostic methodology.
 
-Supplementary command examples and technical interpretation
-guidance are distinguished from documented lab execution.
+### Evidence Classification
 
-Dedicated screenshots and complete numerical performance
-measurements are not included in the relevant written
-lab documentation.
+| Content Type | Evidence Basis |
+|---|---|
+| Virtual hardware configuration | Original written lab records |
+| System identity inspection | Documented activity |
+| CPU architecture inspection | Documented activity |
+| `nproc` result | Documented command and result |
+| Memory and swap inspection | Documented activity |
+| LVM capacities | Approximate documented values |
+| Filesystem inspection | Documented activity |
+| Performance monitoring areas | Documented observations |
+| Process sorting commands | Documented practical activities |
+| Slow-server diagnostic workflow | Documented troubleshooting methodology |
+| Hypothetical load-average values | Supplementary teaching examples |
+| Command field interpretations | Technical explanations |
+| Mermaid diagrams | Reconstructed technical representations |
+| Supplementary diagnostic commands | Additional technical guidance |
+| Security considerations | Recommended practices |
 
-## Lab Scope & Limitations
+Dedicated screenshots and complete raw terminal-output captures are not available for this baseline exercise.
 
-This exercise was completed within a controlled local
-virtualization environment.
+Verification statements reflect the original written lab observations rather than independently reproduced command output.
 
-The activities represent guided practical implementation
-and administration rather than professional production
-experience or an independently completed investigation.
+### Scope & Limitations
 
-The original lab records contain inconsistent Ubuntu point
-releases of 24.04.4 and 24.04.5.
+- This exercise represents foundational guided implementation and administration within a controlled local homelab.
+- It is separate from the six guided practice scenarios and six independently completed troubleshooting tickets.
+- Configured virtual hardware allocations are distinguished from guest-reported usable resources.
+- Exact CPU topology, usable memory, swap utilization, filesystem utilization, CPU idle percentage, uptime duration, and load-average values are not retained.
+- LVM storage capacities are approximate documented values.
+- Hypothetical performance measurements are clearly identified as teaching examples.
+- The slow-server diagnostic workflow is not presented as a separately completed incident.
+- No CPU or memory stress testing, storage benchmarking, long-term performance monitoring, or automated monitoring deployment is claimed.
+- No logical volume extension or filesystem resizing is claimed.
+- Supplementary diagnostic commands and security considerations are not presented as additional completed practical activities.
 
-Ubuntu Server 24.04 LTS is therefore used throughout this
-documentation.
+## 18. Final Status
 
-The recorded virtual hardware allocations represent the
-documented final environment.
+The Ubuntu Server system configuration and inspection baseline was successfully established.
 
-Exact guest-reported CPU topology, usable memory capacity,
-swap utilization, filesystem utilization, CPU idle percentage,
-uptime duration, and load-average values are not retained
-in the relevant written documentation.
+| Verification Area | Documented Outcome |
+|---|---|
+| Operating system | Ubuntu Server 24.04 LTS |
+| Virtualization platform | Oracle VirtualBox 7.2.14 |
+| Final virtual CPU allocation | 2 vCPUs |
+| Available processing units | `nproc` returned `2` |
+| Configured memory | 3 GB RAM |
+| Virtual disk capacity | 30 GB |
+| LVM storage | Inspected |
+| Filesystem capacity | Inspected |
+| Memory and swap | Reviewed |
+| CPU idle percentage | Reviewed |
+| System load averages | Reviewed |
+| Process states | Reviewed |
+| CPU and memory resource consumers | Investigated |
+| Network configuration | Functional persistent DHCP |
+| Baseline classification | Configuration and inspection baseline |
 
-LVM storage capacities are approximate documented values
-rather than newly captured command output.
-
-The exercise establishes a configuration and inspection
-baseline rather than a quantitative performance benchmark.
-
-No CPU stress testing, memory stress testing, storage
-benchmarking, long-term performance monitoring, or automated
-monitoring deployment is claimed.
-
-No logical volume extension, filesystem resizing, or actual
-performance-related incident remediation is presented as part
-of the completed baseline activities.
-
-Supplementary diagnostic commands and security considerations
-are not presented as additional completed lab activities.
-
-## Final Status
-
-The Ubuntu Server system configuration and inspection baseline
-was successfully established.
-
-The final documented environment incorporated:
-
-- Ubuntu Server 24.04 LTS.
-- Oracle VirtualBox 7.2.14.
-- Two operational virtual CPUs.
-- 3 GB configured RAM.
-- A 30 GB virtual disk.
-- LVM-based storage.
-- Functional NAT networking.
-- Persistent DHCP-based network configuration.
-
-System identity, CPU resources, memory, swap, block devices,
-filesystems, LVM storage, process activity, and system
-performance were inspected.
-
-The completed baseline provided a foundation for subsequent
-Linux process administration, service management, storage
-administration, remote administration, and structured
-troubleshooting exercises.
+The completed baseline provided a foundation for subsequent Linux process administration, service management, storage administration, remote administration, and structured troubleshooting exercises.
 
 ---
 
 ## Related Documentation
 
+- [Server Deployment Overview](README.md)
 - [Ubuntu Server Virtual Machine Deployment](virtual-machine-deployment.md)
-- [Virtualization Troubleshooting & Host Compatibility](virtualization-troubleshooting.md)
-- [Linux Network Configuration & Connectivity Verification](network-configuration.md)
+- [Virtualization Troubleshooting](virtualization-troubleshooting.md)
+- [Linux Network Configuration](network-configuration.md)
+- [Process and Service Management](../02-system-administration/process-and-service-management.md)
+- [Storage and Filesystem Management](../02-system-administration/storage-and-filesystem-management.md)
+- [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/README.md)
+- [INC-006 — Application Logging Failure](../04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md)
+- [Linux Command Reference](../documentation/command-reference.md)
+- [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
+- [System Administration Overview](../02-system-administration/README.md)
+- [Main Repository README](../README.md)
