@@ -2,326 +2,379 @@
 
 ## Overview
 
-This section documents the guided troubleshooting exercises associated with the Ubuntu Server & Remote Administration homelab.
+This document presents the guided troubleshooting exercises developed during Homelab 1 — Ubuntu Server & Remote Administration.
 
-The exercises cover Linux network connectivity, remote administration, service management, process performance, access control, filesystem administration, and historical incident investigation.
+The exercises reinforce systematic infrastructure troubleshooting through controlled failure conditions, diagnostic investigation, targeted remediation, and functional verification.
 
-The guided practice material establishes structured troubleshooting techniques for identifying technical faults, interpreting diagnostic evidence, selecting targeted corrective actions, and verifying affected functionality.
+| Scenario | Technical area | Exercises |
+|---|---|---:|
+| 1 | SSH troubleshooting | 3 |
+| 2 | Network connectivity | 5 |
+| 3 | Services, processes, and systemd | 4 |
+| 4 | Users, groups, and permissions | 3 |
+| 5 | Storage and filesystems | 3 |
+| 6 | Logs and incident investigation | 3 |
+| **Total** | | **21** |
 
-These exercises provide foundational preparation for the six independently completed troubleshooting tickets documented in the [Completed Incidents](../completed-incidents/) section.
+## Project Classification
 
-## Practice Objectives
+These six guided practice scenarios comprise 21 individual troubleshooting exercises.
 
-- Develop structured Linux troubleshooting methodology.
-- Identify infrastructure and application availability faults.
-- Distinguish network, service, authentication, authorization, and storage failures.
-- Interpret current system state and historical diagnostic evidence.
-- Establish and test probable technical causes.
-- Select targeted corrective actions.
-- Verify the originally affected functionality.
-- Recognize operational security and availability considerations.
-- Apply foundational troubleshooting techniques to independent incidents.
+They are distinct from:
+
+- The six foundational troubleshooting incidents summarized in the Primary Lab Document.
+- The six independently completed troubleshooting tickets.
+
+The guided exercises provide structured troubleshooting procedures and expected verification outcomes.
+
+They are not presented as 21 independently completed incidents or as a collection of separately retained terminal-output captures.
+
+For independent troubleshooting evidence, see the [Troubleshooting Portfolio](../README.md).
 
 ## Lab Environment
 
 | Component | Configuration |
 |---|---|
-| Host operating system | Windows 10 Pro |
+| Host operating system | Windows 10 |
+| Hypervisor | Oracle VirtualBox 7.2.14 |
 | Guest operating system | Ubuntu Server 24.04 LTS |
-| Virtualization platform | Oracle VirtualBox |
 | Virtual machine | Ubuntu-Server01 |
-| Guest hostname | `ubuntu-server01` |
-| Network adapter | VirtualBox NAT |
-| Linux network interface | `enp0s3` |
-| Observed guest IPv4 address | `10.0.2.15/24` |
-| Virtual NAT gateway | `10.0.2.2` |
-| Administrative account | `labadmin` |
-| Practice user account | `junior1` |
-| Practice support group | `support` |
-| Remote administration | OpenSSH |
-| Guest SSH port | TCP/22 |
-| Host SSH forwarding endpoint | `127.0.0.1:2222` |
-| Service manager | systemd |
-| Task scheduler | cron |
-| Practice configuration file | `/opt/practice/app.conf` |
-| Practice storage image | `/tmp/storage-lab.img` |
-| Practice filesystem | ext4 |
-| Practice mount location | `/mnt/storage-lab` |
+| Hostname | ubuntu-server01 |
+| CPU allocation | 2 vCPUs |
+| Memory allocation | 3 GB RAM |
+| Virtual disk | 30 GB |
+| Network mode | VirtualBox NAT |
+| Network interface | enp0s3 |
+| Guest IPv4 address | 10.0.2.15/24 |
+| Default gateway | 10.0.2.2 |
+| Host SSH endpoint | 127.0.0.1:2222 |
+| Guest SSH port | TCP 22 |
+| Administration account | labadmin |
+| Permission-testing account | junior1 |
+| Guided shared-access group | support |
+| Guided configuration file | /opt/practice/app.conf |
+| Guided storage image | /tmp/storage-lab.img |
+| Guided storage mount point | /mnt/storage-lab |
 
-The addressing information represents the observed homelab configuration rather than a guarantee of permanent DHCP assignments.
+The guided `support` group is distinct from the `linuxsupport` group used during foundational shared-directory administration.
 
-The practice configuration file and storage environment are specific to the guided exercises and are distinct from resources used in the independent troubleshooting tickets.
+The guided storage environment is also distinct from `/mnt/ticket006`, which was used during independent INC-006.
 
-## Guided Practice Coverage
+## Troubleshooting Methodology
 
-| Practice Category | Scenarios |
-|---|---:|
-| SSH Troubleshooting | 3 |
-| Network Connectivity Troubleshooting | 5 |
-| Services, Processes & systemd Troubleshooting | 4 |
-| Users, Groups & Permissions Troubleshooting | 3 |
-| Storage & Filesystem Troubleshooting | 3 |
-| Logs & Incident Investigation | 3 |
-| **Total** | **21** |
+Each exercise follows an evidence-based troubleshooting approach.
 
-The scenario count represents the exercises documented in the original guided practice material.
+```mermaid
+flowchart TD
+    A["Identify reported symptom"] --> B["Inspect relevant system state"]
+    B --> C["Collect diagnostic evidence"]
+    C --> D["Isolate affected component"]
+    D --> E["Identify likely cause"]
+    E --> F["Implement targeted correction"]
+    F --> G["Retest original operation"]
+    G --> H{"Expected functionality restored?"}
+    H -->|No| B
+    H -->|Yes| I["Verify resulting system state"]
+    I --> J["Document findings"]
+```
 
-The 21 guided scenarios are not classified as additional independently completed incident tickets.
+The exercises emphasize:
 
-## Documentation Classification
+- Inspecting before modifying.
+- Troubleshooting infrastructure dependencies in layers.
+- Distinguishing symptoms from causes.
+- Making targeted corrections.
+- Retesting after changes.
+- Verifying actual functionality.
+- Distinguishing runtime recovery from persistent configuration.
+- Documenting evidence limitations.
 
-This overview consolidates the original guided practice document while preserving its technical organization and troubleshooting methodology.
+See [Linux Troubleshooting Methodology](../../documentation/troubleshooting-methodology.md).
 
-The documentation includes:
+## Controlled Practice Safety
 
-- Source-derived scenario descriptions.
-- Diagnostic commands.
-- Controlled fault-replication procedures.
-- Corrective action techniques.
-- Expected verification results.
-- Conceptual troubleshooting diagrams.
-- Supplementary technical explanations.
-- Operational security and recovery considerations.
+Several exercises intentionally introduce failures.
 
-Commands and expected results describe the guided procedures unless explicitly identified as findings from an independent ticket.
+These procedures are intended for an authorized, isolated virtual machine rather than production infrastructure.
 
-The inclusion of a command does not independently establish that every documented procedure was executed or that its complete terminal output was retained.
+Before introducing a controlled failure:
 
-Disruptive replication procedures are intended exclusively for authorized, controlled lab environments.
+- Confirm the intended system and affected resources.
+- Preserve local console or alternative administrative access.
+- Record the original configuration.
+- Preserve appropriate configuration backups.
+- Understand the recovery procedure.
+- Avoid modifying unrelated services or data.
+- Restore the intended lab configuration before continuing.
+
+Commands containing placeholders such as `<PID>`, `<username>`, `<IP>`, `<PORT>`, or `<service>` require substitution with the appropriate verified value.
+
+Supplementary safeguards are distinguished from the original guided procedures. Diagnostic explanations and decision trees provide additional technical context rather than separately retained execution evidence.
 
 ---
 
-## 1. SSH Troubleshooting
+## Scenario 1 — SSH Troubleshooting
 
 ### Objective
 
-Identify remote administration failures by distinguishing network connectivity, TCP reachability, SSH listener availability, service state, protocol negotiation, authentication, and account authorization.
+Investigate SSH connectivity failures by distinguishing network reachability, service availability, listening ports, protocol negotiation, authentication, authorization, and functional remote access.
 
-### Guided Scenarios
+### Exercise 1.1 — SSH Service/Socket Inactive
 
-| Scenario | Technical Focus |
-|---|---|
-| SSH service/socket inactive | Service, socket, listener, and process availability |
-| Wrong SSH port | TCP reachability and client configuration |
-| Authentication failure | Credentials, accounts, keys, and access policy |
+#### Symptom
 
-### Scenario 1.1 — SSH Service/Socket Inactive
+The SSH client cannot establish a connection because the SSH service and socket are inactive.
 
-#### Reported Symptom
+#### Diagnostic Investigation
 
-SSH connectivity fails because the expected SSH service and socket are inactive.
-
-#### Diagnostic Commands
+Inspect the service and socket:
 
 ```bash
 systemctl is-active ssh
 systemctl is-active ssh.socket
+```
+
+Inspect the TCP listener:
+
+```bash
 sudo ss -tlnp | grep ':22'
+```
+
+Inspect SSH processes:
+
+```bash
 pgrep -a sshd
 ```
 
-#### Diagnostic Interpretation
+#### Interpretation
 
-The guided investigation correlates:
+The combined failure condition consists of:
 
-- SSH service state.
-- SSH socket state.
-- TCP/22 listener availability.
-- SSH process availability.
+- Inactive SSH service.
+- Inactive SSH socket.
+- No expected TCP port 22 listener.
+- No running SSH daemon.
 
-Inactive service and socket states, together with the absence of the expected listener and SSH process, support the conclusion that the expected SSH server is unavailable to accept connections.
+Together, these observations support the conclusion that the SSH server is unavailable to accept the expected connection.
 
-#### Documented Corrective Action
+An inactive SSH service alone does not necessarily establish unavailability in a socket-activated configuration.
+
+#### Resolution
+
+Restore the documented SSH components:
 
 ```bash
 sudo systemctl start ssh.socket
 sudo systemctl start ssh
 ```
 
-The corrective action reflects the service and socket configuration used in the guided environment.
+#### Verification
 
-Not every OpenSSH deployment requires both units to remain active simultaneously.
+Repeat the relevant diagnostic checks:
 
-Socket activation may allow systemd to manage the listening socket and activate the SSH service when required.
+```bash
+systemctl is-active ssh
+systemctl is-active ssh.socket
+pgrep -a sshd
+sudo ss -tlnp | grep ':22'
+```
 
-#### Expected Verification
+Perform an actual remote SSH connection using the appropriate lab account.
 
-- Appropriate SSH service and socket state.
-- Expected listener availability.
-- Relevant SSH process state.
-- Successful remote login.
+| Component | Expected result |
+|---|---|
+| SSH service | Active |
+| SSH socket | Active |
+| SSH daemon | Running in the documented configuration |
+| TCP port 22 | Listening |
+| Remote SSH login | Successful |
 
-The original guided exercise requires functional SSH verification rather than relying exclusively on systemd state.
+#### Key Lesson
 
-### Scenario 1.2 — Wrong SSH Port
+Service state, process state, listener availability, and successful authentication represent different verification layers.
 
-#### Reported Symptom
+---
 
-SSH connectivity fails even though the server and expected SSH service are operational.
+### Exercise 1.2 — Wrong SSH Port
 
-#### Diagnostic Commands
+#### Symptom
 
-From Windows PowerShell:
+SSH connection attempts fail even though the server and SSH service are operational.
+
+#### Diagnostic Investigation
+
+From Windows PowerShell, test the intended endpoint:
+
+```powershell
+Test-NetConnection <IP> -Port <PORT>
+```
+
+The documented host-side forwarding endpoint is:
 
 ```powershell
 Test-NetConnection 127.0.0.1 -Port 2222
 ```
 
-The guided exercise compares the known correct destination port with the suspected incorrect port.
+Compare the known correct port with the suspected incorrect port.
 
-#### Diagnostic Interpretation
+#### Interpretation
 
-| Finding | Investigation Direction |
+| Observation | Diagnostic implication |
 |---|---|
-| Correct port succeeds, incorrect port fails | Destination port and client configuration |
-| Both ports fail | Network path, NAT, firewall, listener, or server availability |
-| TCP succeeds but SSH negotiation fails | Protocol or service configuration |
-| SSH negotiation succeeds but authentication fails | Credentials, account, or access policy |
+| Correct port succeeds; incorrect port fails | Investigate the client destination port or connection configuration. |
+| Both ports fail | Investigate the network path, NAT forwarding, firewall, listener, or server availability. |
+| TCP connection succeeds; SSH login fails | Investigate SSH negotiation, authentication, or account restrictions. |
 
-A successful TCP connection establishes connectivity to the tested endpoint.
+The VirtualBox forwarding configuration maps host TCP port 2222 to guest TCP port 22.
 
-It does not independently establish the identity of the listening application or successful SSH authentication.
+```mermaid
+flowchart LR
+    A["Windows SSH client"] --> B["127.0.0.1:2222"]
+    B --> C["VirtualBox NAT forwarding"]
+    C --> D["10.0.2.15:22"]
+    D --> E["OpenSSH server"]
+```
 
-Connection refusal, connection timeout, and authentication rejection represent different diagnostic conditions.
-
-#### Documented Corrective Action
+#### Resolution
 
 Correct the SSH destination port or relevant client configuration.
 
-The following command illustrates the expected administrative connection through the lab's configured NAT forwarding endpoint:
+#### Verification
 
-```powershell
-ssh -p 2222 labadmin@127.0.0.1
-```
+Retest TCP connectivity to the correct port.
 
-#### Expected Verification
+Perform an actual SSH connection and verify successful login.
 
-Retest the correct TCP endpoint and establish an actual SSH session.
+#### Key Lesson
 
-### Scenario 1.3 — Authentication Failure
+A failed connection does not automatically indicate that the SSH server is down. The client may be targeting an incorrect endpoint.
 
-#### Reported Symptom
+---
 
-SSH reaches the server, but authentication fails with an error such as:
+### Exercise 1.3 — Authentication Failure
+
+#### Symptom
+
+The SSH client reaches the server but authentication fails with an error such as:
 
 ```text
 Permission denied
 ```
 
-#### Diagnostic Commands
+#### Diagnostic Investigation
 
-From Windows PowerShell:
+From PowerShell:
 
 ```powershell
-Test-NetConnection 127.0.0.1 -Port 2222
+Test-NetConnection <IP> -Port <PORT>
 ```
 
-From Ubuntu Server:
+On Ubuntu:
 
 ```bash
 systemctl is-active ssh
 sudo ss -tlnp | grep ':22'
-id junior1
 ```
 
-The account-specific `id junior1` command illustrates the original guided user-inspection procedure.
+Inspect the intended user:
 
-#### Diagnostic Interpretation
+```bash
+id <username>
+```
 
-When the connection reaches the expected SSH server and authentication fails, investigate the authentication and authorization layers rather than immediately changing network configuration.
+#### Interpretation
+
+When TCP connectivity works, the SSH service is available, the expected listener exists, and the account is recognized, investigate SSH negotiation, authentication, and authorization rather than immediately modifying network configuration.
 
 Potential investigation areas include:
 
-- Incorrect username.
-- Incorrect password.
-- Incorrect or unavailable SSH key.
+- Incorrect credentials.
+- SSH key configuration.
 - Account restrictions.
 - Authentication policy.
-- Access authorization configuration.
+- User authorization.
 
-An existing user account does not independently establish authorization to connect through SSH.
+The existence of an account does not establish that the account is authorized to log in through SSH.
 
-#### Documented Corrective Action
+#### Resolution
 
-Correct the identified authentication or authorization problem without weakening unrelated access controls.
+Identify and correct the specific authentication or authorization problem.
 
-#### Expected Verification
+Do not weaken authentication policy merely to bypass a failed login.
 
-Establish an actual SSH login using the intended account.
+#### Verification
 
-Authentication log investigation is covered in Scenario 6.1.
+Repeat the SSH login using the intended account and approved authentication method.
 
-### SSH Diagnostic Considerations
+Confirm successful authentication and the expected session context.
 
-The original listener inspection uses a text-based filter:
+#### Key Lesson
 
-```bash
-sudo ss -tlnp | grep ':22'
-```
-
-The filter can match text other than an exact local TCP/22 port.
-
-A more specific supplementary diagnostic command is:
-
-```bash
-sudo ss -ltnp 'sport = :22'
-```
-
-The original process inspection uses:
-
-```bash
-pgrep -a sshd
-```
-
-The `-a` option displays matching process identifiers and command lines. It does not change the matching operation to full command-line matching.
-
-The host-side TCP/2222 endpoint and guest-side TCP/22 listener represent different components of the VirtualBox NAT forwarding path.
-
-Successful remote administration depends on the relevant network path, forwarding configuration, listener, SSH negotiation, authentication, and authorization.
-
-### Relationship to Independent Troubleshooting
-
-The service and socket investigation techniques directly reinforce the SSH portion of INC-004.
-
-INC-004 documented inactive SSH service and socket states, no SSH daemon process, and no TCP/22 listener.
-
-The independent ticket restored the affected service and socket and verified an actual remote login from Windows.
-
-The guided wrong-port and authentication-failure scenarios are separate exercises.
-
-An incorrect destination port or authentication failure was not established as the root cause of INC-004.
-
-### Related Documentation
-
-- [SSH Configuration & Troubleshooting](../../03-remote-administration/ssh-configuration-and-troubleshooting.md)
-- [Process & Service Management](../../02-system-administration/process-and-service-management.md)
-- [INC-004 — Multi-Fault SSH & Shared File Incident](../completed-incidents/INC-004-ssh-and-shared-file-failure.md)
+Successful TCP connectivity does not establish successful SSH authentication.
 
 ---
 
-## 2. Network Connectivity Troubleshooting
+### Master SSH Troubleshooting Decision Tree
+
+```mermaid
+flowchart TD
+    A["SSH connection fails"] --> B["Inspect intended destination and network path"]
+    B --> C{"TCP endpoint reachable?"}
+    C -->|No| D["Inspect NAT, firewall, service, socket and listener"]
+    C -->|Yes| E{"SSH protocol negotiation succeeds?"}
+    E -->|No| F["Inspect client diagnostics and protocol configuration"]
+    E -->|Yes| G{"Authentication succeeds?"}
+    G -->|No| H["Inspect user, credentials and authentication policy"]
+    G -->|Yes| I{"Account and session access permitted?"}
+    I -->|No| J["Inspect authorization and account restrictions"]
+    I -->|Yes| K["Verify successful remote session"]
+    D --> L["Apply targeted correction"]
+    F --> L
+    H --> L
+    J --> L
+    L --> B
+```
+
+This diagram represents conceptual troubleshooting layers. Authentication and authorization checks can overlap during SSH connection establishment.
+
+### Fast Troubleshooting Reference
+
+| Investigation | Command or action |
+|---|---|
+| Host TCP connectivity | `Test-NetConnection 127.0.0.1 -Port 2222` |
+| SSH service state | `systemctl is-active ssh` |
+| SSH socket state | `systemctl is-active ssh.socket` |
+| TCP listener | `sudo ss -tlnp` |
+| SSH processes | `pgrep -a sshd` |
+| User identity | `id <username>` |
+| Functional verification | Actual SSH login |
+
+### Certification Connections
+
+- **CompTIA A+:** Structured troubleshooting and remote access.
+- **CompTIA Network+:** TCP connectivity, ports, NAT forwarding, and service reachability.
+- **CompTIA Security+:** Authentication, authorization, and secure remote administration.
+- **Linux administration:** systemd, process inspection, socket inspection, and OpenSSH.
+
+See [SSH Configuration & Troubleshooting](../../03-remote-administration/ssh-configuration-and-troubleshooting.md).
+
+---
+
+## Scenario 2 — Network Connectivity Troubleshooting
 
 ### Objective
 
-Identify network connectivity failures through structured inspection of interface state, IPv4 addressing, routing, local and remote reachability, and DNS resolution.
+Investigate connectivity failures by inspecting interface state, IPv4 addressing, routing, gateway reachability, external connectivity, and DNS resolution.
 
-### Guided Scenarios
+Network fault replication must be performed with local console or alternative recovery access available.
 
-| Scenario | Technical Focus |
-|---|---|
-| Network interface down | Interface availability |
-| Missing IPv4 address | Address assignment and network configuration |
-| Missing default route | Routing and remote network reachability |
-| DNS resolution failure | Resolver configuration and name resolution |
-| NOC-style network incident | Structured network fault isolation |
+### Exercise 2.1 — Network Interface Down
 
-### Scenario 2.1 — Network Interface Down
+#### Symptom
 
-#### Reported Symptom
+The server loses network connectivity because the intended network interface is down.
 
-The server cannot communicate through the affected network interface or accept expected remote connections.
-
-#### Diagnostic Commands
+#### Diagnostic Investigation
 
 ```bash
 ip link show enp0s3
@@ -329,25 +382,25 @@ ip addr show enp0s3
 ping -c 4 8.8.8.8
 ```
 
-#### Controlled Fault Replication
+Inspect whether the interface is administratively enabled and whether the expected addressing and connectivity are available.
+
+An administratively enabled interface does not independently establish operational link connectivity.
+
+#### Controlled Failure Replication
 
 ```bash
 sudo ip link set enp0s3 down
 ```
 
-This operation can interrupt network connectivity and remote administration.
+This operation can interrupt remote administration.
 
-An available VirtualBox console or equivalent recovery path is required before performing the exercise.
-
-#### Documented Corrective Action
+#### Resolution
 
 ```bash
 sudo ip link set enp0s3 up
 ```
 
-Administrative interface activation does not independently guarantee operational carrier, valid addressing, or immediate DHCP recovery.
-
-#### Expected Verification
+#### Verification
 
 ```bash
 ip link show enp0s3
@@ -355,15 +408,23 @@ ip addr show enp0s3
 ping -c 4 8.8.8.8
 ```
 
-Retest the originally affected service, such as SSH.
+Confirm interface recovery, expected addressing, and external connectivity.
 
-### Scenario 2.2 — Missing IPv4 Address
+If addressing or routing does not recover automatically, investigate the corresponding network configuration rather than assuming that enabling the interface restored every dependency.
 
-#### Reported Symptom
+#### Key Lesson
 
-The network interface is administratively up, but the expected IPv4 address is unavailable.
+Interface state is a foundational network dependency, but interface recovery alone does not establish complete connectivity.
 
-#### Diagnostic Commands
+---
+
+### Exercise 2.2 — Missing IPv4 Address
+
+#### Symptom
+
+The interface is available, but the expected IPv4 address is missing.
+
+#### Diagnostic Investigation
 
 ```bash
 ip link show enp0s3
@@ -372,27 +433,29 @@ ip route
 ping -c 4 8.8.8.8
 ```
 
-#### Controlled Fault Replication
+#### Interpretation
+
+An operational interface without the required IPv4 configuration may be unable to communicate through the intended IPv4 network.
+
+Investigate address assignment and persistent network configuration.
+
+#### Controlled Failure Replication
 
 ```bash
 sudo ip -4 addr flush dev enp0s3
 ```
 
-The command removes applicable IPv4 addresses from the specified interface.
+This removes IPv4 addresses from the selected interface and may interrupt active network sessions.
 
-It does not necessarily remove IPv6 addresses or disable every possible form of network connectivity.
+#### Resolution
 
-#### Documented Corrective Action
+Reapply the documented Netplan configuration:
 
 ```bash
 sudo netplan apply
 ```
 
-The command applies the available Netplan configuration.
-
-Successful recovery depends on valid configuration and the associated networking backend.
-
-#### Expected Verification
+#### Verification
 
 ```bash
 ip -4 addr show enp0s3
@@ -400,17 +463,23 @@ ip route
 ping -c 4 8.8.8.8
 ```
 
-Verify restored IPv4 configuration, appropriate routing, and the originally affected functionality.
+Confirm that the expected IPv4 address and routing configuration are restored.
 
-### Scenario 2.3 — Missing Default Route
+#### Key Lesson
 
-#### Reported Symptom
+Interface availability and IP address assignment are separate troubleshooting layers.
 
-The server has an active network interface and valid IPv4 configuration.
+Runtime address removal does not necessarily modify persistent Netplan configuration.
 
-Local network communication works, but remote destinations are unavailable.
+---
 
-#### Diagnostic Commands
+### Exercise 2.3 — Missing Default Route
+
+#### Symptom
+
+The server can communicate with its local network but cannot reach an external IPv4 destination.
+
+#### Diagnostic Investigation
 
 ```bash
 ip link show enp0s3
@@ -420,40 +489,33 @@ ping -c 4 10.0.2.2
 ping -c 4 8.8.8.8
 ```
 
-#### Network Context
+#### Interpretation
 
-| Component | Address |
+| Observation | Meaning |
 |---|---|
-| Server IPv4 address | `10.0.2.15/24` |
-| Local subnet | `10.0.2.0/24` |
-| Virtual NAT gateway | `10.0.2.2` |
-| External test destination | `8.8.8.8` |
+| Interface available | Basic interface state is present. |
+| Valid IPv4 address | Expected addressing is present. |
+| Gateway reachable | Communication with the local gateway is available. |
+| Default route missing | No default path exists for destinations without a more specific route. |
+| External connectivity fails | Investigate routing and upstream connectivity. |
 
-The server can communicate with an on-link destination using its connected subnet route without requiring a default route.
+Local communication can remain available through a connected subnet route even when the default route is absent.
 
-Remote destinations require an applicable route.
-
-A default route is normally used when no more-specific applicable route exists.
-
-Removing the default route does not necessarily prevent access to every remote destination if other applicable routes remain available.
-
-#### Controlled Fault Replication
+#### Controlled Failure Replication
 
 ```bash
 sudo ip route del default via 10.0.2.2
 ```
 
-#### Documented Corrective Action
+#### Resolution
 
 ```bash
 sudo ip route add default via 10.0.2.2 dev enp0s3
 ```
 
-This is a runtime routing correction.
+Inspect the existing routing table before modifying routes to avoid unintended conflicts.
 
-It does not independently establish persistent routing configuration across a reboot or network configuration reload.
-
-#### Expected Verification
+#### Verification
 
 ```bash
 ip route
@@ -461,17 +523,23 @@ ping -c 4 10.0.2.2
 ping -c 4 8.8.8.8
 ```
 
-Gateway reachability and external IP reachability are separate verification conditions.
+Confirm that the expected default route exists and that both local gateway and external connectivity are available.
 
-The originally affected service should also be retested when applicable.
+#### Key Lesson
 
-### Scenario 2.4 — DNS Resolution Failure
+Successful local connectivity does not establish successful external connectivity.
 
-#### Reported Symptom
+The documented route correction modifies runtime routing. Persistent configuration requires separate consideration.
 
-The server can reach external IP addresses but cannot access expected resources by hostname.
+---
 
-#### Diagnostic Commands
+### Exercise 2.4 — DNS Resolution Failure
+
+#### Symptom
+
+External IPv4 connectivity works, but hostname resolution fails.
+
+#### Diagnostic Investigation
 
 ```bash
 ping -c 4 8.8.8.8
@@ -480,41 +548,50 @@ resolvectl status
 resolvectl query google.com
 ```
 
-A hostname-based ping involves both name resolution and ICMP communication with the resolved destination.
+#### Interpretation
 
-A failed hostname-based ping does not independently establish a DNS failure.
+Successful communication with an external IP address combined with failed hostname resolution supports investigation of DNS configuration and resolver behavior.
 
-The resolver query provides more specific name-resolution evidence through the configured resolution mechanisms.
+A failed hostname-based ping alone does not establish a DNS failure because ICMP filtering or destination behavior can also affect the result.
 
-#### Controlled Fault Replication
+Use a direct resolver query to investigate name resolution.
+
+#### Controlled Failure Replication
+
+Configure an intentionally unsuitable DNS server for the isolated lab:
 
 ```bash
 sudo resolvectl dns enp0s3 192.0.2.1
 sudo resolvectl flush-caches
+```
+
+Inspect the resulting resolver configuration:
+
+```bash
 resolvectl status
 ```
 
-The address `192.0.2.1` belongs to the TEST-NET-1 documentation range.
+The address `192.0.2.1` belongs to an IPv4 documentation range and is used here as a controlled failure example.
 
-It was used as the invalid or unreachable DNS destination in the guided exercise.
+#### Resolution
 
-A documentation address is not inherently guaranteed to be unreachable in every possible network configuration.
+The original guided exercise documents that applying Netplan did not remove the manually configured runtime DNS override in this environment.
 
-#### Documented Corrective Action
+The attempted configuration reapplication was:
+
+```bash
+sudo netplan apply
+```
+
+The documented recovery command was:
 
 ```bash
 sudo resolvectl revert enp0s3
 ```
 
-The original guided document records that applying Netplan did not remove the manual resolver override in this exercise.
+This removes manually configured per-link resolver settings and allows the applicable resolver configuration to be restored.
 
-The runtime override was removed using `resolvectl revert`.
-
-This demonstrates the distinction between persistent network configuration and temporary resolver settings.
-
-The revert operation may reset additional per-interface resolver settings, not exclusively the manually configured DNS server.
-
-#### Expected Verification
+#### Verification
 
 ```bash
 resolvectl status
@@ -523,17 +600,29 @@ ping -c 4 google.com
 resolvectl query google.com
 ```
 
-Verify restored name resolution and the required network connectivity.
+Confirm the expected resolver configuration and successful hostname resolution.
 
-### Scenario 2.5 — NOC-Style Network Incident
+#### Runtime DNS Lesson
 
-#### Reported Symptom
+The observed behavior demonstrates that persistent network configuration and manually applied runtime resolver settings can represent separate configuration layers.
 
-The server cannot access resources outside its local network.
+The behavior observed in this lab should not be generalized to every Netplan or systemd-resolved configuration.
 
-The guided incident combines the preceding network troubleshooting techniques into a structured fault-isolation workflow.
+#### Key Lesson
 
-#### Source-Derived Diagnostic Commands
+When external IP connectivity works but hostname resolution fails, investigate DNS before unnecessarily modifying interface or routing configuration.
+
+---
+
+### Exercise 2.5 — NOC-Style Network Incident
+
+#### Symptom
+
+A server is reported as unable to communicate with an external destination.
+
+The objective is to isolate the affected network layer without immediately restarting services or changing configuration.
+
+#### Diagnostic Investigation
 
 ```bash
 ip link show enp0s3
@@ -543,22 +632,29 @@ ping -c 4 10.0.2.2
 ping -c 4 8.8.8.8
 ```
 
-#### Diagnostic Interpretation
+#### Evidence-Based Reasoning
 
-| Finding | Interpretation |
+| Diagnostic observation | Next consideration |
 |---|---|
-| Interface up | Basic administrative interface availability |
-| Expected IPv4 address present | Basic IPv4 addressing established |
-| Local gateway reachable | Tested local communication working |
-| External IP unreachable | Investigate routing, gateway, filtering, or upstream path |
+| Interface unavailable | Investigate interface and link state. |
+| IPv4 address missing | Investigate address assignment. |
+| Required route missing | Investigate routing configuration. |
+| Gateway unreachable | Investigate local connectivity and gateway behavior. |
+| Gateway reachable; external destination fails | Investigate routing, gateway forwarding, or upstream connectivity. |
+| External IP reachable; hostname fails | Investigate DNS resolution. |
+| Network and DNS tests succeed | Investigate the affected application or service. |
 
-The presence of a default route does not independently establish that its gateway or upstream path is operational.
+Each successful diagnostic test narrows the investigation.
 
-The investigation should use each diagnostic result to narrow the probable failure domain rather than immediately restarting networking or changing configuration.
+It does not necessarily eliminate every possible fault within that layer.
 
-If external IP connectivity works but hostname-based access fails, the DNS investigation from Scenario 2.4 becomes relevant.
+#### Resolution
 
-#### Expected Verification
+Apply the correction supported by the collected evidence.
+
+Do not assume a particular root cause before completing the relevant diagnostic investigation.
+
+#### Verification
 
 ```bash
 ip route
@@ -566,143 +662,82 @@ ping -c 4 10.0.2.2
 ping -c 4 8.8.8.8
 ```
 
-Verify the originally affected application or service after correcting the identified fault.
+Then verify the originally affected application or service.
 
-### Network Troubleshooting Decision Tree
+#### Interview-Level Explanation
 
-```mermaid
-flowchart TD
-    A["Reported Network Connectivity Failure"]
-    B["Inspect Interface and Link State"]
-    C{"Required Interface Available?"}
-    D["Investigate Interface or Link Configuration"]
-    E["Inspect IPv4 Configuration"]
-    F{"Required Address Available?"}
-    G["Investigate DHCP or Address Configuration"]
-    H["Inspect Route to Destination"]
-    I{"Applicable Route Available?"}
-    J["Investigate Routing Configuration"]
-    K["Test Relevant Local Path"]
-    L{"Required Local Path Working?"}
-    M["Investigate Local Network Path"]
-    N["Test External Reachability"]
-    O{"Required External Path Working?"}
-    P["Investigate Gateway, Upstream Path or Filtering"]
-    Q{"Name Resolution Required?"}
-    R["Test Name Resolution"]
-    S{"Name Resolution Working?"}
-    T["Investigate Resolver Configuration"]
-    U["Test Originally Affected Service"]
-    V{"Original Function Working?"}
-    W["Investigate Remaining Dependencies"]
-    X["Document Verified Functionality"]
-    Y{"Cause Established and Correction Authorized?"}
-    Z["Apply Targeted Correction"]
-    AA["Collect Additional Evidence or Escalate"]
+I would inspect interface state, IPv4 addressing, routing, gateway connectivity, and external reachability in a logical sequence. Each successful test helps narrow the possible causes. Once the affected layer is identified, I would apply a targeted correction and verify the original failed operation.
 
-    A --> B
-    B --> C
-    C -->|No| D
-    C -->|Yes| E
-    E --> F
-    F -->|No| G
-    F -->|Yes| H
-    H --> I
-    I -->|No| J
-    I -->|Yes| K
-    K --> L
-    L -->|No| M
-    L -->|Yes| N
-    N --> O
-    O -->|No| P
-    O -->|Yes| Q
-    Q -->|Yes| R
-    Q -->|No| U
-    R --> S
-    S -->|No| T
-    S -->|Yes| U
-    U --> V
-    V -->|Yes| X
-    V -->|No| W
+#### Key Lesson
 
-    D --> Y
-    G --> Y
-    J --> Y
-    M --> Y
-    P --> Y
-    T --> Y
-    W --> Y
-
-    Y -->|Yes| Z
-    Y -->|No| AA
-    Z --> B
-```
-
-The diagram represents a conceptual diagnostic workflow for the lab's external IPv4 connectivity scenarios.
-
-The actual investigation should adapt to the affected protocol, destination, available evidence, and network design.
-
-An unsuccessful ICMP test should be interpreted in context because filtering or protocol-specific behavior can affect its result.
-
-Successful ICMP connectivity does not independently establish that every application protocol is operational.
-
-### Relationship to Independent Troubleshooting
-
-INC-001 independently applied the interface, addressing, routing, and reachability investigation techniques reinforced by this practice category.
-
-The independent incident documented:
-
-- Interface up.
-- IPv4 address `10.0.2.15/24` present.
-- Connected subnet route present.
-- Default route missing.
-- Gateway `10.0.2.2` reachable with 0% packet loss.
-- External IP test returning `Network is unreachable`.
-
-The independent repair restored the default route:
-
-```bash
-sudo ip route add default via 10.0.2.2 dev enp0s3
-```
-
-The incident report confirms that the default route was restored, the gateway remained reachable, and external IP connectivity succeeded.
-
-The guided interface-down, missing-address, and DNS-override exercises are separate from INC-001.
-
-Those conditions were not established as additional root causes of the independent incident.
-
-The runtime repair in INC-001 does not independently establish persistent route recovery after reboot.
-
-### Related Documentation
-
-- [Network Configuration](../../01-server-deployment/network-configuration.md)
-- [SSH Configuration & Troubleshooting](../../03-remote-administration/ssh-configuration-and-troubleshooting.md)
-- [INC-001 — External Network Connectivity Failure](../completed-incidents/INC-001-external-connectivity-failure.md)
+A systematic diagnostic sequence is more reliable than immediately restarting networking or changing unrelated configuration.
 
 ---
 
-## 3. Services, Processes & systemd Troubleshooting
+### Master Network Troubleshooting Decision Tree
+
+```mermaid
+flowchart TD
+    A["Connectivity failure"] --> B{"Interface available?"}
+    B -->|No| C["Investigate interface state"]
+    B -->|Yes| D{"Expected IPv4 address present?"}
+    D -->|No| E["Investigate address assignment"]
+    D -->|Yes| F{"Required route present?"}
+    F -->|No| G["Investigate routing"]
+    F -->|Yes| H{"Gateway reachable?"}
+    H -->|No| I["Investigate local network path"]
+    H -->|Yes| J{"External IP reachable?"}
+    J -->|No| K["Investigate gateway or upstream path"]
+    J -->|Yes| L{"Hostname resolution works?"}
+    L -->|No| M["Investigate DNS"]
+    L -->|Yes| N["Investigate affected application"]
+    C --> O["Retest after correction"]
+    E --> O
+    G --> O
+    I --> O
+    K --> O
+    M --> O
+    N --> O
+```
+
+ICMP results must be interpreted in context because filtering can affect reachability tests.
+
+### Fast Troubleshooting Reference
+
+| Layer | Command |
+|---|---|
+| Interface | `ip link show enp0s3` |
+| IPv4 address | `ip -4 addr show enp0s3` |
+| Routing | `ip route` |
+| Gateway | `ping -c 4 10.0.2.2` |
+| External IP | `ping -c 4 8.8.8.8` |
+| Resolver configuration | `resolvectl status` |
+| DNS query | `resolvectl query google.com` |
+
+### Certification Connections
+
+- **CompTIA A+:** Network troubleshooting methodology and operating-system configuration.
+- **CompTIA Network+:** Interface state, IPv4 addressing, routing, gateways, DNS, and layered troubleshooting.
+- **CompTIA Security+:** Recognition of network configuration and availability issues.
+- **Linux administration:** iproute2, Netplan, systemd-resolved, and runtime network configuration.
+
+See [Network Configuration & Connectivity Verification](../../01-server-deployment/network-configuration.md).
+
+---
+
+## Scenario 3 — Services, Processes & systemd Troubleshooting
 
 ### Objective
 
-Identify service and process availability problems through systemd inspection, configuration validation, process analysis, resource utilization inspection, and service journal review.
+Investigate service availability, startup configuration, configuration errors, and resource-consuming processes.
 
-### Guided Scenarios
+### Exercise 3.1 — Service Stopped
 
-| Scenario | Technical Focus |
-|---|---|
-| Service stopped | Current service availability |
-| Service disabled at boot | Startup configuration |
-| Service fails due to bad configuration | Configuration validation and journal analysis |
-| Process consuming excessive CPU | Process identification and performance troubleshooting |
+#### Symptom
 
-### Scenario 3.1 — Service Stopped
+A service-dependent operation fails because the required cron service is stopped.
 
-#### Reported Symptom
-
-Scheduled jobs stop running because the cron service is inactive.
-
-#### Diagnostic Commands
+#### Diagnostic Investigation
 
 ```bash
 systemctl is-active cron
@@ -711,27 +746,27 @@ pgrep -a cron
 journalctl -u cron -b
 ```
 
-The investigation correlates service state, process availability, and relevant service journal evidence.
+#### Interpretation
 
-An inactive service is not necessarily a failed or crashed service.
+Service state and process inspection establish whether the scheduler is currently operating.
 
-#### Controlled Fault Replication
+Journal information provides historical context concerning service activity, shutdown, or failure.
+
+A clean service shutdown does not independently establish who initiated it.
+
+#### Controlled Failure Replication
 
 ```bash
 sudo systemctl stop cron
 ```
 
-Stopping cron can interrupt other scheduled workloads.
-
-The operation is intended for the controlled practice environment.
-
-#### Documented Corrective Action
+#### Resolution
 
 ```bash
 sudo systemctl start cron
 ```
 
-#### Expected Verification
+#### Verification
 
 ```bash
 systemctl is-active cron
@@ -739,81 +774,89 @@ systemctl status cron
 pgrep -a cron
 ```
 
-The expected service and process state should be restored.
+Confirm that the service is active and the expected process exists.
 
-As an additional functional verification requirement, the originally affected scheduled workload should be tested whenever possible.
+These checks establish scheduler availability. Successful execution of a specific scheduled workload requires separate functional verification.
 
-Service activity alone does not prove successful execution of every scheduled task.
+#### Key Lesson
 
-### Scenario 3.2 — Service Disabled at Boot
+Inspect service state, process state, and logs before implementing a correction.
 
-#### Reported Symptom
+---
 
-The service works when started manually but lacks the expected automatic startup configuration.
+### Exercise 3.2 — Service Disabled at Boot
 
-#### Diagnostic Commands
+#### Symptom
+
+A service may operate during the current session but lack the intended startup configuration.
+
+#### Diagnostic Investigation
 
 ```bash
 systemctl is-active cron
 systemctl is-enabled cron
 ```
 
-The guided scenario distinguishes an active service from a disabled unit-file state.
+#### Interpretation
 
-#### Controlled Fault Replication
+| State | Meaning |
+|---|---|
+| Active | The service is currently active. |
+| Enabled | Applicable enablement configuration is present. |
+| Inactive | The service is not currently active. |
+| Disabled | The applicable enablement configuration is absent. |
+
+An active service can be disabled, and an enabled service can be inactive.
+
+#### Controlled Failure Replication
 
 ```bash
 sudo systemctl disable cron
 ```
 
-Ordinary service disablement does not normally stop the currently running service.
+Disabling the service does not necessarily stop an already running service.
 
-#### Documented Corrective Action
+#### Resolution
 
 ```bash
 sudo systemctl enable cron
 ```
 
-#### Expected Verification
+#### Verification
 
 ```bash
 systemctl is-active cron
 systemctl is-enabled cron
 ```
 
-The expected result is an active service with enabled startup configuration.
+#### Combined Operations
 
-Enabled status does not independently establish successful activation following a future reboot.
-
-#### Related systemd Operations
+The guided reference also includes:
 
 ```bash
 sudo systemctl enable --now cron
 sudo systemctl disable --now cron
 ```
 
-These are alternative administrative operations rather than a sequence that should be executed together.
+These combine enablement or disablement with the corresponding runtime operation.
 
-| Operation | Purpose |
-|---|---|
-| `start` | Request current activation |
-| `stop` | Request current deactivation |
-| `enable` | Configure applicable unit activation relationships |
-| `disable` | Remove applicable enablement relationships |
-| `enable --now` | Enable and request current activation |
-| `disable --now` | Disable and request current deactivation |
+They are reference commands and should not both be executed as part of a single recovery procedure.
 
-Disabled units may still be activated manually or through other applicable mechanisms.
+#### Key Lesson
 
-An active systemd unit does not universally require a continuously running process.
+Runtime activity and startup configuration must be verified separately.
 
-### Scenario 3.3 — Service Fails Due to Bad Configuration
+Enablement does not independently prove successful startup after reboot.
 
-#### Reported Symptom
+---
 
-The SSH service fails to start following an invalid configuration change.
+### Exercise 3.3 — Service Fails Due to Bad Configuration
 
-#### Diagnostic Commands
+#### Symptom
+
+The SSH service fails to start because its configuration contains an invalid directive.
+
+#### Diagnostic Investigation
 
 ```bash
 systemctl status ssh
@@ -821,29 +864,37 @@ sudo sshd -t
 journalctl -u ssh -b
 ```
 
-The investigation distinguishes a stopped service from a service that attempted activation but failed because of invalid configuration.
+#### Interpretation
 
-#### Configuration Backup
+The service status identifies the operational failure.
 
-The guided exercise includes creating a local backup of the SSH server configuration before introducing the invalid setting.
+Configuration validation and journal information help determine whether invalid configuration is responsible.
 
-The backup procedure provides a local recovery reference.
+#### Controlled Failure Replication
 
-It does not constitute a comprehensive backup of every SSH configuration dependency or a resilient off-system backup.
+Perform this exercise from the local VM console.
 
-The backup destination should be verified before copying to avoid overwriting an existing required backup.
+Preserve the original configuration using the documented backup command:
 
-#### Controlled Fault Replication
+```bash
+sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.practice-backup
+```
 
-The exercise describes introducing an intentionally invalid SSH configuration directive.
+Supplementary safeguard: confirm that the backup destination does not contain an existing recovery copy that must be preserved.
 
-The invalid configuration is checked using:
+The exercise specifies adding the following intentionally invalid directive to `/etc/ssh/sshd_config`:
+
+```text
+ThisIsNotAValidSSHOption yes
+```
+
+Validate the configuration:
 
 ```bash
 sudo sshd -t
 ```
 
-The guided procedure then stops the affected SSH units and attempts service activation with the invalid configuration.
+Then introduce the controlled service failure:
 
 ```bash
 sudo systemctl stop ssh
@@ -851,44 +902,57 @@ sudo systemctl stop ssh.socket
 sudo systemctl start ssh
 ```
 
-These operations can interrupt administrative access.
+The invalid directive is intended to cause configuration validation and service startup to fail.
 
-They are intended only for the authorized lab environment with an available recovery console.
+#### Resolution
 
-#### Documented Corrective Action
+Remove the intentionally invalid directive.
 
-Remove the invalid configuration directive and validate the corrected configuration:
+Validate the corrected configuration:
 
 ```bash
 sudo sshd -t
 ```
 
-Successful validation should be established using the command's exit status and diagnostic output rather than relying exclusively on an absence of output.
+A successful validation normally produces no output. The command's successful exit status should also be considered.
 
-Restore the appropriate SSH service and socket state.
+Restore the documented service and socket:
 
-#### Expected Verification
+```bash
+sudo systemctl start ssh
+sudo systemctl start ssh.socket
+```
 
-- Corrected SSH configuration passes validation.
-- Appropriate service and socket state restored.
-- Expected TCP listener available.
-- Actual remote SSH login succeeds.
+#### Verification
 
-Configuration validation does not independently establish comprehensive SSH security or successful remote connectivity.
+```bash
+systemctl is-active ssh
+sudo ss -tlnp | grep ':22'
+```
 
-The intentionally invalid configuration exercise is not an established root cause of independent incident INC-004.
+From Windows PowerShell:
 
-### Scenario 3.4 — Process Consuming Excessive CPU
+```powershell
+ssh -p 2222 junior1@127.0.0.1
+```
 
-#### Reported Symptom
+Confirm successful remote login.
 
-System performance is degraded even though services and processes appear to be running.
+The verification account documented for this guided exercise is `junior1`.
 
-#### Diagnostic Techniques
+#### Key Lesson
 
-The guided exercise uses system load information, memory inspection, interactive process monitoring, and PID-specific process inspection.
+Configuration validation, service activity, listener availability, and successful remote login establish different aspects of recovery.
 
-Relevant diagnostic commands include:
+---
+
+### Exercise 3.4 — Process Consuming Excessive CPU
+
+#### Symptom
+
+System performance degrades because a process consumes excessive CPU resources.
+
+#### Diagnostic Investigation
 
 ```bash
 uptime
@@ -897,52 +961,49 @@ top
 pgrep -a yes
 ```
 
-A representative PID-specific inspection is:
+Inspect the identified process:
 
 ```bash
 ps -p <PID> -o pid,ppid,%cpu,%mem,cmd
 ```
 
-Replace `<PID>` with the actual identified process identifier before executing the command.
+#### Interpretation
 
-#### Controlled Fault Replication
+A running process is not necessarily a healthy or appropriately behaving workload.
+
+Investigate the relationship between process activity, resource consumption, and the reported performance problem.
+
+Load average is not a CPU utilization percentage.
+
+#### Controlled Failure Replication
 
 ```bash
 yes > /dev/null &
 ```
 
-The `yes` utility continuously generates output.
+This creates a CPU-intensive background process.
 
-Redirecting its output to `/dev/null` discards the generated data without eliminating the associated CPU consumption.
+Use only the isolated lab environment and terminate the controlled workload promptly after collecting the required evidence.
 
-The trailing `&` launches the command asynchronously as a background shell job.
+#### Resolution
 
-The operation intentionally generates CPU load and should be limited to the controlled practice environment.
+Identify the correct process:
 
-#### Documented Corrective Action
+```bash
+pgrep -a yes
+```
 
-Identify the intended test process and terminate it using its process identifier.
+Confirm the intended PID before requesting termination:
 
 ```bash
 kill <PID>
 ```
 
-Ordinary `kill` sends SIGTERM by default.
+Normal `kill` sends SIGTERM by default.
 
-The signal requests termination but does not guarantee that the process exits immediately.
+Do not immediately use SIGKILL when orderly termination is sufficient.
 
-The process identity and purpose must be established before termination.
-
-SIGKILL should not be used as the default corrective action.
-
-#### Expected Verification
-
-- Identified test process no longer running.
-- CPU utilization reassessed.
-- System load reassessed.
-- Originally affected performance restored.
-
-Relevant verification commands include:
+#### Verification
 
 ```bash
 pgrep -a yes
@@ -950,501 +1011,530 @@ top
 uptime
 ```
 
-### CPU Utilization vs. Load Average
+Confirm that the controlled workload has terminated and that CPU activity returns toward the expected baseline.
 
-| Metric | Interpretation |
-|---|---|
-| CPU utilization | Processor activity during the applicable measurement interval |
-| Load average | Averaged demand from runnable and certain uninterruptible tasks |
-| One-minute load | Shorter-term averaged demand |
-| Five-minute load | Intermediate averaged demand |
-| Fifteen-minute load | Longer-term averaged demand |
+Load averages can remain elevated temporarily because they represent historical averaging windows.
 
-Linux load averages are not CPU utilization percentages.
+#### Key Lesson
 
-They may remain elevated temporarily after a resource-intensive process has terminated.
+Process identification and resource analysis should precede termination.
 
-High CPU utilization alone does not establish that a process is malfunctioning.
-
-Expected workload behavior and operational impact must be considered.
-
-### Relationship to Independent Troubleshooting
-
-This practice category reinforces service and process investigation techniques applied in INC-003, INC-004, INC-005, and INC-006.
-
-The independent incidents demonstrate different service-related conditions:
-
-| Ticket | Documented Condition |
-|---|---|
-| INC-003 | Cron inactive and disabled |
-| INC-004 | SSH service and socket inactive |
-| INC-005 | Cron inactive and disabled, with a separate destination-file access fault |
-| INC-006 | Cron inactive, with separate directory ownership and inode exhaustion faults |
-
-The independent tickets do not establish that excessive CPU utilization or invalid SSH configuration caused these incidents.
-
-INC-003 additionally verified scheduled execution using newly generated timestamp entries.
-
-INC-005 documented a successful manual destination-file append and restored cron activity and enablement.
-
-INC-006 documented restored cron activity and newly generated application log entries.
-
-These verification results should remain distinct.
-
-### Related Documentation
-
-- [Process & Service Management](../../02-system-administration/process-and-service-management.md)
-- [System Baseline](../../01-server-deployment/system-baseline.md)
-- [Scheduled Task Administration](../../02-system-administration/scheduled-task-administration.md)
-- [Logging & Log Analysis](../../02-system-administration/logging-and-log-analysis.md)
+A successful termination command must be followed by verification.
 
 ---
 
-## 4. Users, Groups & Permissions Troubleshooting
+### Master Service & Process Troubleshooting Decision Tree
+
+```mermaid
+flowchart TD
+    A["Service or performance problem"] --> B{"Required service active?"}
+    B -->|No| C["Inspect status and journal"]
+    C --> D["Validate configuration and dependencies"]
+    D --> E["Apply targeted correction"]
+    B -->|Yes| F{"Expected functionality available?"}
+    F -->|No| G["Inspect processes, listeners and dependencies"]
+    F -->|Yes| H{"Performance abnormal?"}
+    H -->|Yes| I["Inspect CPU, memory and processes"]
+    I --> J["Identify responsible workload"]
+    J --> E
+    G --> E
+    H -->|No| K["Verify required startup configuration"]
+    E --> L["Retest original operation"]
+    L --> K
+```
+
+### Fast Troubleshooting Reference
+
+| Investigation | Command |
+|---|---|
+| Service activity | `systemctl is-active <service>` |
+| Service details | `systemctl status <service>` |
+| Startup configuration | `systemctl is-enabled <service>` |
+| Service journal | `journalctl -u <service> -b` |
+| SSH configuration | `sudo sshd -t` |
+| Live resource usage | `top` |
+| System load | `uptime` |
+| Memory | `free -h` |
+| Process identification | `pgrep -a <process>` |
+
+### Certification Connections
+
+- **CompTIA A+:** Operating-system services, performance, and troubleshooting.
+- **CompTIA Network+:** Availability of network-facing services and listening endpoints.
+- **CompTIA Security+:** Configuration integrity, controlled remediation, and service availability.
+- **Linux administration:** systemd, process management, signals, resource inspection, and journal analysis.
+
+See:
+
+- [Process & Service Management](../../02-system-administration/process-and-service-management.md)
+- [Scheduled Task Administration](../../02-system-administration/scheduled-task-administration.md)
+
+---
+
+## Scenario 4 — Users, Groups & Permissions Troubleshooting
 
 ### Objective
 
-Identify Linux access failures by evaluating user identity, active group membership, filesystem ownership, and effective permission requirements.
+Investigate Linux access failures by distinguishing file ownership, applicable permission classes, group membership, and active session credentials.
 
-### Guided Scenarios
-
-| Scenario | Technical Focus |
-|---|---|
-| Incorrect file ownership | User and group ownership |
-| Incorrect file permissions | Required read and write authorization |
-| Missing required group membership | Supplementary group administration |
-
-### Practice Resources
-
-| Resource | Configuration |
-|---|---|
-| Affected user | `junior1` |
-| Practice file | `/opt/practice/app.conf` |
-| Shared access group | `support` |
-
-The `support` group used in these exercises is distinct from the `linuxsupport` group used in the foundational shared-directory administration exercise.
-
-The guided practice file is also distinct from `/tmp/shared-team.txt`, which was used in independent incidents INC-002 and INC-004.
-
-### Scenario 4.1 — Incorrect File Ownership
-
-#### Reported Symptom
-
-User `junior1` cannot modify the intended configuration file.
-
-The reported error is:
+The exercises use:
 
 ```text
-Permission denied
+/opt/practice/app.conf
 ```
 
-#### Diagnostic Commands
+The affected user is `junior1`.
+
+Administrative changes should be performed from the authorized administrative account, while functional access tests should be performed under the affected user's context.
+
+Return to the administrative session before performing privileged corrective actions.
+
+### Exercise 4.1 — Incorrect File Ownership
+
+#### Symptom
+
+The intended user cannot modify the configuration file because it has incorrect ownership and the applicable permissions do not allow the operation.
+
+#### Diagnostic Investigation
 
 ```bash
 ls -l /opt/practice/app.conf
 id junior1
 ```
 
-The guided scenario describes a root-owned file for which the affected user lacks the required write access.
+The documented initial permission mode is:
 
-The investigation determines whether the file's ownership matches its intended administrative purpose.
+```text
+-rw-r--r--
+```
 
-#### Controlled Fault Replication
+This corresponds to mode 0644.
 
-The guided exercise includes preparing the root-owned practice file:
+| Permission class | Permissions |
+|---|---|
+| Owner | Read and write |
+| Group | Read only |
+| Other | Read only |
+
+The file is owned by root rather than the intended user.
+
+#### Interpretation
+
+The owner has write permission, but `junior1` is not the owner and cannot use the owner's permission bits.
+
+Under the documented permission configuration, neither the group nor other permission class provides write access.
+
+Inspect the file owner, group owner, permission bits, and intended access policy before modifying ownership.
+
+#### Controlled Failure Replication
+
+The original exercise creates the file using:
 
 ```bash
 sudo touch /opt/practice/app.conf
 ```
 
-The intended parent directory must already exist.
+This assumes that the parent directory exists and that the file is newly created.
 
-If the file already exists, `touch` does not automatically change its ownership or permission mode.
+If the file already exists, `touch` does not change its ownership. Verify the actual file state before proceeding.
 
-The initial ownership and permissions must therefore be verified.
+Test access as the affected user:
 
-The guided procedure tests modification under the affected user account.
+```bash
+su - junior1
+echo "test-setting=true" >> /opt/practice/app.conf
+```
 
-#### Documented Corrective Action
+Expected failure:
+
+```text
+Permission denied
+```
+
+#### Resolution
+
+Return to the authorized administrative session and correct ownership:
 
 ```bash
 sudo chown junior1:junior1 /opt/practice/app.conf
 ```
 
-The command changes both the file owner and owning group.
+This correction is appropriate because the intended access policy for this exercise assigns ownership to `junior1`.
 
-This correction is appropriate for the described exercise because the file is intended to be owned and modified by `junior1`.
+Changing ownership is not a universal requirement for resolving permission failures.
 
-Ownership should not be changed merely because an arbitrary user encounters a permission-denied error.
+#### Verification
 
-#### Expected Verification
+Inspect the resulting ownership:
 
-- Intended ownership established.
-- Required permissions available.
-- File modification succeeds under `junior1`.
-- Expected new content can be read.
+```bash
+ls -l /opt/practice/app.conf
+```
 
-### Scenario 4.2 — Incorrect File Permissions
+Retest as the affected user:
 
-#### Reported Symptom
+```bash
+su - junior1
+echo "test-setting=true" >> /opt/practice/app.conf
+cat /opt/practice/app.conf
+```
 
-User `junior1` owns the file and can read it but cannot modify its contents.
+Confirm that the append succeeds and the expected content is readable.
 
-#### Diagnostic Commands
+#### Key Lesson
+
+Ownership determines which permission class may apply, but correct ownership alone does not guarantee the required access.
+
+---
+
+### Exercise 4.2 — Incorrect File Permissions
+
+#### Symptom
+
+The intended user owns the file but cannot modify it because owner write permission is missing.
+
+#### Diagnostic Investigation
 
 ```bash
 id junior1
 ls -l /opt/practice/app.conf
 ```
 
-The investigation identifies a permission problem rather than an ownership problem.
+#### Controlled Failure Replication
 
-The affected user is the owner, but the applicable owner permissions do not provide the required write access.
+```bash
+sudo chmod u-w /opt/practice/app.conf
+```
 
-#### Corrective Action Technique
+Test as the affected user:
 
-The guided exercise addresses the file's permission configuration.
+```bash
+su - junior1
+echo "another-setting=true" >> /opt/practice/app.conf
+```
 
-A targeted supplementary example of granting owner write permission is:
+Expected result:
+
+```text
+Permission denied
+```
+
+Test reading the file:
+
+```bash
+cat /opt/practice/app.conf
+```
+
+The original exercise distinguishes successful reading from failed writing.
+
+#### Interpretation
+
+The user has the intended ownership but lacks the permission required for modification.
+
+The failure is therefore different from the incorrect-ownership exercise.
+
+#### Resolution
+
+Return to the administrative session and restore owner write permission:
 
 ```bash
 sudo chmod u+w /opt/practice/app.conf
 ```
 
-This example grants owner write permission without granting additional group or other write access.
+#### Verification
 
-It illustrates the minimum-change principle and is not presented as a verbatim retained terminal transcript.
+```bash
+ls -l /opt/practice/app.conf
+```
 
-#### Expected Verification
+Retest as the affected user:
 
-Inspect the resulting file permissions and retest the original modification under `junior1`.
+```bash
+su - junior1
+echo "another-setting=true" >> /opt/practice/app.conf
+cat /opt/practice/app.conf
+```
 
-Successful administrative modification alone would not establish that the affected user can modify the file.
+Confirm successful modification and readable content.
 
-### Scenario 4.3 — Missing Required Group Membership
+#### Key Lesson
 
-#### Reported Symptom
+Read and write permissions authorize different operations.
 
-The file's owning group has the required write permission, but `junior1` cannot modify the file because the user lacks the required group membership.
+Successful reading does not establish write access.
 
-#### Diagnostic Commands
+---
+
+### Exercise 4.3 — User Missing Required Group Membership
+
+#### Symptom
+
+The shared file has the intended group ownership and group write permission, but the affected user lacks the required group membership.
+
+#### Diagnostic Investigation
 
 ```bash
 ls -l /opt/practice/app.conf
 id junior1
-groups junior1
 ```
 
-#### Controlled Practice Configuration
+#### Controlled Failure Replication
+
+Configure the shared file:
 
 ```bash
 sudo chown root:support /opt/practice/app.conf
 sudo chmod 664 /opt/practice/app.conf
 ```
 
-The corresponding ordinary permission configuration is:
+This exercise assumes that the `support` group exists and that `junior1` does not already have the relevant active group credentials.
 
-```text
--rw-rw-r--
-```
-
-The guided scenario assumes that `junior1` is not yet a member of the required `support` group.
-
-Test under the affected user context:
+Test as the affected user:
 
 ```bash
 su - junior1
 echo "support-setting=true" >> /opt/practice/app.conf
 ```
 
-The expected result under the described initial access configuration is a denied write operation.
+Expected result:
 
-#### Documented Corrective Action
+```text
+Permission denied
+```
 
-From an appropriately authorized administrative context:
+#### Interpretation
+
+Mode 0664 provides:
+
+| Permission class | Permissions |
+|---|---|
+| Owner | Read and write |
+| Group | Read and write |
+| Other | Read only |
+
+The affected user cannot use the group write permission unless the relevant group credentials apply.
+
+#### Resolution
+
+Return to the authorized administrative session:
 
 ```bash
 sudo usermod -aG support junior1
 ```
 
-| Option | Purpose |
-|---|---|
-| `-a` | Append to the supplementary group list |
-| `-G` | Specify supplementary groups |
+The options mean:
 
-Omitting `-a` when using `-G` can replace existing supplementary group assignments rather than preserving them.
+- `-a`: Append to the existing supplementary group list.
+- `-G`: Specify supplementary groups.
 
-Group membership should only be granted when authorized for the intended role.
+#### Verification
 
-#### Expected Verification
-
-Start a new login-style shell:
+Start a new login session:
 
 ```bash
 su - junior1
+```
+
+Inspect the current session credentials:
+
+```bash
 id
 ```
 
-Confirm that the required group is available to the current session.
+Confirm that the `support` group is present.
 
-Then retest the affected operation:
+Retest the original operation:
 
 ```bash
 echo "support-setting=true" >> /opt/practice/app.conf
 cat /opt/practice/app.conf
 ```
 
-The expected result is successful modification through the intended group-based authorization.
-
-### Configured Groups vs. Active Credentials
+#### Important Session Distinction
 
 ```bash
 id junior1
 ```
 
-Displays identity and group information associated with the specified account.
+This inspects the account's identity and group information.
 
 ```bash
 id
 ```
 
-Displays identity and group information associated with the current execution context.
+This inspects the credentials associated with the current execution context.
 
-An existing process may retain credentials that differ from recently updated account configuration.
+A recently modified group membership may not be reflected in an existing session.
 
-A new login session or another appropriate credential-refresh mechanism may therefore be required.
+#### Key Lesson
 
-### Ownership vs. Permissions vs. Group Membership
-
-| Identified Fault | Administrative Technique |
-|---|---|
-| Incorrect owner or group | `chown` |
-| Incorrect permission bits | `chmod` |
-| Missing supplementary group membership | `usermod -aG` |
-| Stale session credentials | Establish an appropriate new session |
-
-Traditional owner, group, and other permission classes are not simply combined to grant the maximum permissions available.
-
-Extended ACLs, active process credentials, parent-directory traversal permissions, filesystem restrictions, and additional security mechanisms may also affect authorization.
-
-Regular-file write permission is not inherently limited to appending.
-
-The shell normally opens the destination associated with `>>` before executing the associated command.
-
-If the destination does not exist, redirection may attempt to create it, subject to the applicable directory and filesystem permissions.
-
-The execution context performing redirection must have the required destination access.
-
-### Relationship to Independent Troubleshooting
-
-The independent tickets demonstrate several distinct access-control failures.
-
-#### INC-002 — Missing Group Write Permission
-
-The independent incident documented:
-
-- Affected user: `junior1`.
-- Affected file: `/tmp/shared-team.txt`.
-- File ownership: `root:support`.
-- Existing membership in `support`.
-- Initial permissions: `-rw-r-----`.
-- Missing group write permission.
-
-The documented correction was:
-
-```bash
-sudo chmod g+w /tmp/shared-team.txt
-```
-
-The incident report records the resulting permissions as:
-
-```text
--rw-rw----
-```
-
-The original modification was successfully retested as `junior1`.
-
-The user's group membership was already correct.
-
-Adding the user to `support` was not the required repair.
-
-#### INC-004 — Missing Group Read and Write Permissions
-
-The independent incident documented:
-
-- Affected file: `/tmp/shared-team.txt`.
-- File ownership: `root:support`.
-- Existing membership in `support`.
-- Initial permissions: `-rw-------`.
-
-The documented corrections were:
-
-```bash
-sudo chmod g+r /tmp/shared-team.txt
-sudo chmod g+w /tmp/shared-team.txt
-```
-
-The ordinary permission bits implied by these corrections are:
-
-```text
--rw-rw----
-```
-
-This final mode is derived from the documented initial mode and corrective commands.
-
-The incident report confirms that the write succeeded as `junior1` and the new content appeared.
-
-The SSH failure in INC-004 was investigated and repaired separately.
-
-#### INC-005 — Incorrect Log File Ownership
-
-The independent incident documented incorrect ownership of:
-
-```text
-/home/labadmin/support-lab/cron-test.log
-```
-
-The file was owned by `root:root`, and `labadmin` lacked the required write access under the documented mode `0644`.
-
-The documented corrections were:
-
-```bash
-sudo chown labadmin:labadmin /home/labadmin/support-lab/cron-test.log
-sudo chmod 644 /home/labadmin/support-lab/cron-test.log
-```
-
-The incident report confirms that the destination accepted new output.
-
-The scheduler fault was corrected separately.
-
-The retained verification documents a manual append rather than independently confirmed automatic scheduled execution.
-
-#### INC-006 — Incorrect Directory Ownership
-
-The independent incident documented an ownership-related access problem affecting:
-
-```text
-/mnt/ticket006
-```
-
-The documented ownership correction was:
-
-```bash
-sudo chown labadmin /mnt/ticket006
-```
-
-This command changes the directory owner without explicitly changing its owning group.
-
-The incident report records subsequent investigation of a separate filesystem allocation failure.
-
-The guided practice file ownership exercises must not be confused with the directory ownership correction in INC-006.
-
-### Access-Control Troubleshooting Principle
-
-The independent incidents demonstrate why permission-denied errors require investigation before administrative changes are applied.
-
-The appropriate correction depends on whether the identified problem is:
-
-- Incorrect ownership.
-- Missing permission bits.
-- Missing group membership.
-- Stale process credentials.
-- Another applicable access restriction.
-
-The guided group-membership exercise reinforces a diagnostic possibility.
-
-It does not establish that missing group membership caused INC-002 or INC-004.
-
-### Related Documentation
-
-- [Users, Groups & Permissions](../../02-system-administration/users-groups-and-permissions.md)
-- [Package & File Management](../../02-system-administration/package-and-file-management.md)
-- [INC-002 — Shared File Permission Failure](../completed-incidents/INC-002-shared-file-permission-failure.md)
-- [INC-004 — Multi-Fault SSH & Shared File Incident](../completed-incidents/INC-004-ssh-and-shared-file-failure.md)
-- [INC-005 — Scheduled Log Update Failure](../completed-incidents/INC-005-scheduled-log-update-failure.md)
-- [INC-006 — Scheduled Application Logging Failure](../completed-incidents/INC-006-application-logging-failure.md)
+Correct resource permissions do not establish access unless the intended user has the applicable active credentials.
 
 ---
 
-## 5. Storage & Filesystem Troubleshooting
+### Linux Permission Troubleshooting Reference
 
-### Objective
+Example:
 
-Identify filesystem availability and allocation failures by distinguishing data-block capacity, inode availability, and mount configuration.
+```text
+-rw-rw-r--
+```
 
-### Guided Scenarios
-
-| Scenario | Technical Focus |
+| Component | Meaning |
 |---|---|
-| Filesystem/disk space full | Data-block capacity exhaustion |
-| Inode exhaustion | Filesystem object allocation |
-| Filesystem not mounted | Mount availability and expected storage access |
+| `-` | Regular file |
+| `rw-` | Owner permissions |
+| `rw-` | Group permissions |
+| `r--` | Other permissions |
 
-### Isolated Storage Practice Environment
+For ordinary discretionary permission checks, the applicable owner, group, or other class is selected according to the relevant credentials and resource ownership.
 
-The original guided document describes a file-backed ext4 filesystem used for controlled storage troubleshooting.
+The classes are not simply added together.
 
-| Component | Configuration |
-|---|---|
-| Storage image | `/tmp/storage-lab.img` |
-| Logical image size | 100 MiB |
-| Filesystem type | ext4 |
-| Mount mechanism | Loop-backed mounting |
-| Mount location | `/mnt/storage-lab` |
-| Capacity exhaustion test file | `fillfile` |
-| Inode exhaustion test pattern | `file_*` |
-| Capacity recovery verification file | `test.txt` |
-| Inode recovery verification file | `newfile` |
-| Mount verification file | `mount-test.txt` |
+Additional ACLs, privileged access, capabilities, parent-directory permissions, and other security controls can affect the final decision.
 
-This storage environment is separate from `/mnt/ticket006`, which was used in independent incident INC-006.
-
-The guided ext4 filesystem and loop-backed configuration must not be attributed to the independent ticket without supporting evidence.
-
-### Conceptual Storage Architecture
+### Master Permission Troubleshooting Decision Tree
 
 ```mermaid
 flowchart TD
-    A["Ubuntu Server Virtual Machine"]
-    B["Underlying Guest Filesystem"]
-    C["100 MiB File-Backed Storage Image"]
-    D["Loop Device"]
-    E["ext4 Filesystem"]
-    F["Mount at /mnt/storage-lab"]
-    G["Data-Block Exhaustion Exercise"]
-    H["Inode Exhaustion Exercise"]
-    I["Missing Mount Exercise"]
-    J["Remove Identified Disposable Fill File"]
-    K["Remove Identified Disposable Test Files"]
-    L["Restore Expected Mount"]
-    M["Verify Capacity and Required Operation"]
-    N["Verify Inodes and File Creation"]
-    O["Verify Existing Data and New Writes"]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-
-    F --> G
-    F --> H
-    F --> I
-
-    G --> J
-    H --> K
-    I --> L
-
-    J --> M
-    K --> N
-    L --> O
+    A["Permission denied"] --> B["Identify affected user and requested operation"]
+    B --> C["Establish intended access policy"]
+    C --> D["Inspect active credentials and resource ownership"]
+    D --> E["Determine applicable permission class"]
+    E --> F{"Ownership matches intended policy?"}
+    F -->|No| G["Correct ownership if authorized and necessary"]
+    F -->|Yes| H{"Required group credentials present if applicable?"}
+    H -->|No| I["Correct authorized membership and refresh session"]
+    H -->|Yes| J{"Applicable permissions allow operation?"}
+    J -->|No| K["Apply targeted permission correction"]
+    J -->|Yes| L["Inspect ACLs, parent directories and other restrictions"]
+    G --> M["Retest as affected user"]
+    I --> M
+    K --> M
+    L --> M
+    M --> N{"Operation succeeds?"}
+    N -->|No| D
+    N -->|Yes| O["Verify intended access policy"]
 ```
 
-The diagram represents the storage architecture and three distinct troubleshooting scenarios described in the guided practice document.
+A user does not necessarily need to own a file to have legitimate access.
 
-### Storage Environment Preparation
+Ownership, group membership, and permission changes must reflect the intended authorization policy.
 
-The original guided setup includes:
+### Fast Troubleshooting Reference
+
+| Investigation | Command |
+|---|---|
+| Current credentials | `id` |
+| Account information | `id junior1` |
+| File ownership and permissions | `ls -l /opt/practice/app.conf` |
+| Ownership correction | `chown` |
+| Permission correction | `chmod` |
+| Supplementary group assignment | `usermod -aG` |
+| New login session | `su - junior1` |
+| Functional verification | Repeat the original access operation |
+
+### Certification Connections
+
+- **CompTIA A+:** Operating-system accounts, file permissions, and troubleshooting.
+- **CompTIA Security+:** Authorization, least privilege, and access control.
+- **Linux administration:** User identities, ownership, permission classes, group membership, and session credentials.
+
+See [Users, Groups & Permissions](../../02-system-administration/users-groups-and-permissions.md).
+
+---
+
+## Scenario 5 — Storage & Filesystem Troubleshooting
+
+### Objective
+
+Distinguish filesystem data-block exhaustion, inode exhaustion, and missing mount conditions.
+
+These exercises use a disposable file-backed ext4 filesystem.
+
+They must not be performed against production storage, the guest root filesystem, or any image containing required data.
+
+### Guided Storage Environment
+
+```mermaid
+flowchart TD
+    A["Disposable 100 MiB image"] --> B["/tmp/storage-lab.img"]
+    B --> C["Loop-backed ext4 filesystem"]
+    C --> D["/mnt/storage-lab"]
+    D --> E["Data-block exhaustion"]
+    D --> F["Inode exhaustion"]
+    D --> G["Missing mount"]
+```
+
+The guided storage image is distinct from the filesystem investigated during independent INC-006.
+
+### Supplementary Storage Safety Requirements
+
+Before formatting, filling, or deleting files:
+
+- Confirm that the image path refers to the intended disposable lab file.
+- Confirm that the image does not contain required data.
+- Confirm that the image is not already attached to an active filesystem that would be damaged by formatting.
+- Confirm that the intended mount point is not associated with unrelated storage.
+- Verify the loop device and its backing image.
+- Confirm that sufficient host and guest storage remains available.
+- Inspect the intended deletion targets.
+- Preserve required application data and diagnostic evidence.
+
+Useful supplementary checks include:
+
+```bash
+findmnt --mountpoint /mnt/storage-lab
+lsblk -f
+sudo losetup -a
+```
+
+The mount-point check must identify the intended filesystem before capacity-exhaustion or inode-exhaustion commands are executed.
+
+If the filesystem is not mounted, stop the exercise and investigate.
+
+Otherwise, writing beneath `/mnt/storage-lab` could consume resources on the underlying filesystem.
+
+These safeguards supplement the original guided procedure.
+
+---
+
+### Exercise 5.1 — Filesystem / Disk Space Full
+
+#### Symptom
+
+An application cannot create or extend files because the affected filesystem has insufficient available data-block capacity.
+
+The expected failure includes:
+
+```text
+No space left on device
+```
+
+#### Diagnostic Investigation
+
+```bash
+df -h
+sudo du -sh /mnt/storage-lab/*
+```
+
+Expected diagnostic observations include:
+
+- Filesystem utilization approximately 100%.
+- Available filesystem capacity approximately zero.
+- The generated `fillfile` identified as the principal storage consumer.
+
+#### Interpretation
+
+The `df` command reports filesystem-level capacity and usage.
+
+The `du` command estimates storage consumption associated with selected filesystem entries.
+
+Their results can differ because of filesystem metadata, sparse files, hard links, deleted-but-open files, and other filesystem behavior.
+
+#### Controlled Failure Replication
+
+Create the disposable practice image:
 
 ```bash
 sudo truncate -s 100M /tmp/storage-lab.img
@@ -1453,189 +1543,148 @@ sudo mkdir -p /mnt/storage-lab
 sudo mount -o loop /tmp/storage-lab.img /mnt/storage-lab
 ```
 
-#### Command Interpretation
+The `100M` argument represents 100 MiB with the documented GNU utility syntax.
 
-| Command | Purpose |
-|---|---|
-| `truncate -s 100M` | Set the logical size of the storage image |
-| `mkfs.ext4 -F` | Create an ext4 filesystem on the specified image |
-| `mkdir -p` | Create the intended mount directory |
-| `mount -o loop` | Mount the image using a loop device |
+Formatting the image destroys any existing filesystem contents within that image.
 
-The image represents file-backed storage rather than a separate physical disk.
+Verify the intended mounted filesystem before proceeding.
 
-The `truncate` operation may create a sparse file whose allocated storage grows as data is written.
-
-The 100 MiB logical image size does not equal the filesystem's usable application capacity because filesystem metadata and other allocation requirements consume part of the available space.
-
-Both resizing an existing image and formatting it can destroy required data.
-
-The `mkfs.ext4 -F` operation must only target the confirmed disposable lab image.
-
-### Storage Safety Requirements
-
-Before intentionally exhausting filesystem resources:
-
-- Confirm that the storage image is disposable.
-- Confirm that the expected image is mounted at the intended location.
-- Verify the associated filesystem source and type.
-- Confirm sufficient capacity in the underlying guest and host storage.
-- Preserve unrelated application data.
-- Establish an appropriate recovery path.
-
-Supplementary exact mount-point inspection:
-
-```bash
-findmnt --mountpoint /mnt/storage-lab
-```
-
-Supplementary filesystem inspection:
-
-```bash
-df -hT /mnt/storage-lab
-lsblk -f
-losetup -a
-```
-
-The expected mount source must be verified rather than assuming that the presence of `/mnt/storage-lab` establishes an active mount.
-
-If the expected mount is absent, writing to the directory may consume resources on the underlying guest filesystem instead.
-
-### Scenario 5.1 — Filesystem/Disk Space Full
-
-#### Reported Symptom
-
-An application cannot write additional data and reports:
-
-```text
-No space left on device
-```
-
-#### Diagnostic Commands
-
-```bash
-df -h
-sudo du -sh /mnt/storage-lab/*
-```
-
-The `df` command reports filesystem-wide resource usage.
-
-The `du` command estimates storage consumption associated with specified filesystem objects.
-
-The wildcard used in the original `du` command may omit hidden entries, depending on shell configuration.
-
-The two commands provide different forms of diagnostic evidence.
-
-#### Controlled Fault Replication
-
-The original guided exercise describes filling the isolated practice filesystem with a test file:
+The original guided exercise fills the isolated filesystem using:
 
 ```bash
 sudo dd if=/dev/zero of=/mnt/storage-lab/fillfile bs=1M
 ```
 
-The command has no explicit block-count limit.
+This command intentionally writes until the operation encounters a limiting condition.
 
-It is intended to continue writing until the isolated filesystem cannot allocate additional space.
+Do not execute it unless the intended disposable filesystem has been verified.
 
-This operation must not be performed unless the expected disposable filesystem has been positively identified and its isolation verified.
+The expected capacity-exhaustion error is:
 
-An absent or incorrect mount could cause the command to consume space on an unintended filesystem.
+```text
+No space left on device
+```
 
-The command is retained as documentation of the guided exercise, not as a general-purpose production procedure.
+Confirm the affected filesystem's utilization:
 
-#### Documented Corrective Action
+```bash
+df -h /mnt/storage-lab
+```
 
-After identifying the test file and confirming that it is authorized for removal:
+#### Resolution
+
+Remove the controlled fill file:
 
 ```bash
 sudo rm /mnt/storage-lab/fillfile
 ```
 
-The correction removes the identified disposable test file rather than indiscriminately removing application data.
-
-#### Expected Verification
+#### Verification
 
 ```bash
 df -h /mnt/storage-lab
+```
+
+Perform the documented functional write test:
+
+```bash
 echo "storage test" | sudo tee /mnt/storage-lab/test.txt
 cat /mnt/storage-lab/test.txt
 ```
 
-Expected results:
+Confirm recovered filesystem capacity and successful test-file writing.
 
-- Available filesystem capacity restored.
-- Test data successfully written.
-- Expected test content successfully read.
+The use of `sudo tee` establishes a privileged write test rather than ordinary-user write authorization.
 
-The privileged `tee` operation establishes write capability under its elevated execution context.
+#### Key Lesson
 
-It does not independently establish write capability for an unprivileged application account.
+Available capacity and successful file operations should both be verified after storage remediation.
 
-### Scenario 5.2 — Inode Exhaustion
+---
 
-#### Reported Symptom
+### Exercise 5.2 — Inode Exhaustion
 
-The system reports `No space left on device` even though the filesystem appears to have available data-block capacity.
+#### Symptom
 
-#### Diagnostic Commands
+File creation fails despite available filesystem data-block capacity.
+
+#### Diagnostic Investigation
 
 ```bash
 df -h /mnt/storage-lab
 df -i /mnt/storage-lab
 ```
 
-The guided exercise distinguishes available storage blocks from available inode resources.
+#### Interpretation
 
-An inode is a filesystem data structure associated with a filesystem object.
+A filesystem can have available data blocks but lack the metadata resources required to create new files.
 
-Large numbers of small or empty files can exhaust inode availability without consuming all available data-block capacity.
+On the documented ext4 practice filesystem, inode exhaustion can prevent file creation even when data-block usage is relatively low.
 
-Not every filesystem uses a fixed inode allocation model.
+#### Controlled Failure Replication
 
-#### Controlled Fault Replication
+Verify that the intended disposable image is mounted.
 
-The original guided document includes an empty-file generation loop:
+Before generating test files:
+
+- Confirm that the `file_*` namespace does not contain existing or unrelated files.
+- Confirm that the verification target `newfile` does not already exist.
+- Confirm that the intended cleanup operation will affect only disposable exercise files.
+
+These are supplementary safeguards.
+
+The original guided exercise uses:
 
 ```bash
 sudo bash -c 'i=1; while touch /mnt/storage-lab/file_$i 2>/dev/null; do i=$((i+1)); done; echo "Stopped at file $i"'
 ```
 
-The operation repeatedly attempts to create test files until a creation operation fails.
+This loop attempts to create sequentially named files until a `touch` operation fails.
 
-The loop suppresses diagnostic error output.
+If matching files already exist, `touch` may update their timestamps instead of allocating new inodes.
 
-Its termination does not independently establish inode exhaustion because other failures could also prevent file creation.
+The stopping condition alone does not prove inode exhaustion. The command suppresses error output, and other conditions could also cause failure.
 
-The expected mount and disposable environment must be verified before executing this resource-exhaustion exercise.
+Inspect both filesystem capacity and inode availability:
 
-The guided document then describes a separate file creation attempt:
+```bash
+df -h /mnt/storage-lab
+df -i /mnt/storage-lab
+```
+
+The expected inode exhaustion condition includes zero available inodes and approximately 100% inode utilization.
+
+The documented file-creation test is:
 
 ```bash
 sudo touch /mnt/storage-lab/newfile
 ```
 
-The expected failure is investigated using filesystem capacity and inode measurements.
+Expected error:
 
-The test path must not already exist if the objective is to demonstrate failure to allocate a new filesystem object.
+```text
+No space left on device
+```
 
-#### Documented Corrective Action
+For this test to demonstrate failed new-file creation, the target must not already exist.
 
-After establishing that the matching entries are authorized disposable test files:
+#### Resolution
+
+Inspect the intended generated files before cleanup.
+
+The original cleanup command is:
 
 ```bash
 sudo rm -f /mnt/storage-lab/file_*
 ```
 
-The wildcard is expanded by the invoking shell before `sudo` executes the removal command.
+This operation must be limited to authorized disposable exercise files.
 
-The complete matching scope must be reviewed.
+The wildcard is expanded by the invoking shell before `sudo` runs.
 
-A large wildcard expansion may exceed the system's argument-size limitations.
+Removing files may not immediately release their inodes if additional hard links or open file references remain.
 
-The original removal command is preserved as part of the guided practice record rather than presented as a universal cleanup method.
-
-#### Expected Verification
+#### Verification
 
 ```bash
 df -i /mnt/storage-lab
@@ -1644,38 +1693,23 @@ sudo touch /mnt/storage-lab/newfile
 ls -l /mnt/storage-lab/newfile
 ```
 
-Expected results:
+Confirm recovered inode availability and successful creation of the intended new file.
 
-- Inode availability restored.
-- Data-block capacity available.
-- New file successfully created.
-- Expected verification file present.
+#### Key Lesson
 
-This verification procedure belongs to the guided storage exercise.
+A filesystem can report available storage capacity while being unable to create additional files.
 
-It does not establish that the same file creation retest was performed during independent incident INC-006.
+Inspect both data-block capacity and inode availability.
 
-### Inode Recovery Considerations
+---
 
-Removing a directory entry does not necessarily reclaim the associated inode immediately.
+### Exercise 5.3 — Filesystem Not Mounted
 
-Remaining hard links or open file references may prevent resource reclamation.
+#### Symptom
 
-Appending to an existing regular file does not normally require allocating a new inode for that file.
+An expected filesystem or its contents are unavailable because the filesystem is not mounted at the intended location.
 
-Additional data blocks or other metadata resources may still be required.
-
-Inode exhaustion directly explains failures to create new filesystem objects.
-
-Whether it also prevents a particular application logging workflow depends on that workflow's actual file creation and allocation requirements.
-
-### Scenario 5.3 — Filesystem Not Mounted
-
-#### Reported Symptom
-
-The expected application storage directory exists, but the files associated with the intended filesystem are unavailable.
-
-#### Diagnostic Commands
+#### Diagnostic Investigation
 
 ```bash
 findmnt /mnt/storage-lab
@@ -1683,216 +1717,168 @@ lsblk -f
 losetup -a
 ```
 
-The presence of a directory does not independently establish that the intended filesystem is mounted there.
+Inspect whether the expected filesystem is mounted and whether the backing storage remains available.
 
-The absence of an expected mount can explain why the associated data is unavailable.
+Additional privileged loop-device inspection may be required depending on the environment.
 
-It does not independently establish whether the underlying data remains intact.
+#### Interpretation
 
-#### Controlled Fault Replication
+The existence of a directory does not establish that a filesystem is mounted there.
+
+An unmounted filesystem does not necessarily indicate deleted data.
+
+Writing to an unmounted mount-point directory can place data on the underlying filesystem instead.
+
+#### Controlled Failure Replication
+
+Leave the mounted filesystem's directory before unmounting:
 
 ```bash
 cd ~
 sudo umount /mnt/storage-lab
 ```
 
-Changing the current working directory avoids retaining that particular shell's working directory within the mount.
-
-Other processes may still keep the filesystem busy and prevent unmounting.
-
-The guided exercise then checks mount availability:
+Inspect the mount state:
 
 ```bash
 findmnt /mnt/storage-lab
 ```
 
-For explicit mount-point verification, the following supplementary form can be used:
+#### Resolution
 
-```bash
-findmnt --mountpoint /mnt/storage-lab
-```
-
-A filesystem lookup using `findmnt --target` may identify the underlying filesystem containing the directory when the expected separate mount is absent.
-
-#### Documented Corrective Action
+Remount the documented disposable image:
 
 ```bash
 sudo mount -o loop /tmp/storage-lab.img /mnt/storage-lab
 ```
 
-The operation restores the intended loop-backed filesystem mount.
-
-#### Expected Verification
+#### Verification
 
 ```bash
 findmnt /mnt/storage-lab
 ls -l /mnt/storage-lab
+```
+
+Confirm that the mount corresponds to the intended disposable filesystem before writing.
+
+Perform the documented functional write test:
+
+```bash
 echo "mount test" | sudo tee /mnt/storage-lab/mount-test.txt
 cat /mnt/storage-lab/mount-test.txt
 ```
 
-Expected results:
+Confirm that the intended filesystem is mounted and that the privileged test write succeeds.
 
-- Intended filesystem mounted.
-- Expected existing data accessible.
-- New test data successfully written.
-- New test content successfully read.
+#### Key Lesson
 
-Existing data should be verified rather than assuming that remounting alone establishes data integrity.
-
-The privileged write test does not independently establish an application's unprivileged access configuration.
-
-### Storage Diagnostic Comparison
-
-| Diagnostic Area | Command |
-|---|---|
-| Filesystem data-block capacity | `df -h` |
-| Filesystem inode availability | `df -i` |
-| Filesystem type and capacity | `df -hT` |
-| File and directory storage consumption | `du` |
-| Block device and filesystem information | `lsblk -f` |
-| Mount information | `findmnt` |
-| Loop device information | `losetup -a` |
-
-The error `No space left on device` does not independently identify the exhausted resource.
-
-Storage troubleshooting should evaluate the affected filesystem, allocation behavior, mount configuration, and required application access.
-
-No final storage image deletion or comprehensive loop-device cleanup is claimed in this overview.
-
-### Relationship to Independent Troubleshooting
-
-INC-006 independently applied filesystem allocation and ownership investigation techniques reinforced by this practice category.
-
-The independent incident used:
-
-```text
-/mnt/ticket006
-```
-
-The guided practice environment used:
-
-```text
-/mnt/storage-lab
-```
-
-These are separate resources.
-
-#### Independent Incident Findings
-
-The INC-006 incident report documents:
-
-- Incorrect directory ownership.
-- A file creation attempt returning `No space left on device`.
-- Available data-block capacity.
-- Exhausted inode availability.
-- Excessive disposable test files.
-- An inactive cron service.
-
-The independent capacity investigation used:
-
-```bash
-df -h /mnt/ticket006
-df -i /mnt/ticket006
-```
-
-The retained incident report describes approximately 1% data-block utilization and 100% inode utilization before the inode correction.
-
-The documented cleanup was:
-
-```bash
-sudo rm -f /mnt/ticket006/log-*
-```
-
-The removal targeted disposable files identified within the independent lab incident.
-
-The incident report records inode utilization decreasing to approximately 5% after cleanup.
-
-The independent incident subsequently restored cron activity and documented newly generated application log entries.
-
-#### Evidence Boundaries
-
-The independent incident does not establish:
-
-- That `/mnt/ticket006` used the guided 100 MiB storage image.
-- That `/mnt/ticket006` was formatted as ext4 during the incident.
-- That the guided loop-device setup was performed as part of INC-006.
-- That a missing mount caused the independent incident.
-- That the guided `fillfile` or `file_*` test patterns were used in INC-006.
-- That the guided `newfile` creation retest was performed during INC-006.
-- That inode exhaustion independently prevented appending to an already-existing log file.
-
-The guided storage exercises reinforce diagnostic understanding.
-
-The independent incident report remains the authoritative reference for the actual INC-006 findings, corrections, and retained verification.
-
-### Related Documentation
-
-- [Storage & Filesystem Management](../../02-system-administration/storage-and-filesystem-management.md)
-- [Package & File Management](../../02-system-administration/package-and-file-management.md)
-- [INC-006 — Scheduled Application Logging Failure](../completed-incidents/INC-006-application-logging-failure.md)
+Verify mount state before investigating apparently missing filesystem contents or performing storage modifications.
 
 ---
 
-## 6. Logs & Incident Investigation
+### Data-Block Exhaustion vs. Inode Exhaustion
+
+| Diagnostic characteristic | Data-block exhaustion | Inode exhaustion |
+|---|---|---|
+| Available data blocks | Exhausted or insufficient | May remain available |
+| Available inodes | May remain available | Exhausted |
+| Possible error | No space left on device | No space left on device |
+| Primary inspection | `df -h` | `df -i` |
+| Typical controlled cause | Large fill file | Large number of small files |
+| Recovery verification | Available capacity and functional write | Available inodes and new-file creation |
+
+The same error message can result from different underlying storage conditions.
+
+The error message alone does not establish which filesystem resource has been exhausted.
+
+### Master Storage Troubleshooting Decision Tree
+
+```mermaid
+flowchart TD
+    A["Storage operation fails"] --> B{"Expected filesystem mounted?"}
+    B -->|No| C["Inspect mount and backing storage"]
+    B -->|Yes| D{"Sufficient available data blocks?"}
+    D -->|No| E["Investigate storage consumption"]
+    D -->|Yes| F{"Available inodes?"}
+    F -->|No| G["Investigate inode consumption"]
+    F -->|Yes| H["Inspect permissions, quotas and other restrictions"]
+    C --> I["Apply targeted correction"]
+    E --> I
+    G --> I
+    H --> I
+    I --> J["Verify filesystem state"]
+    J --> K["Retest original operation"]
+```
+
+### Fast Troubleshooting Reference
+
+| Investigation | Command |
+|---|---|
+| Filesystem capacity | `df -h` |
+| Inode availability | `df -i` |
+| Storage consumers | `du -sh` |
+| Mount information | `findmnt` |
+| Exact mount-point inspection | `findmnt --mountpoint /mnt/storage-lab` |
+| Block devices and filesystem information | `lsblk -f` |
+| Loop-device relationships | `losetup -a` |
+| Functional verification | Controlled file creation and reading |
+
+### Certification Connections
+
+- **CompTIA A+:** Storage, filesystems, and operating-system troubleshooting.
+- **CompTIA Security+:** Availability, controlled remediation, and data protection.
+- **Linux administration:** Filesystem capacity, inode allocation, mount management, loop-backed storage, and functional verification.
+
+See [Storage & Filesystem Management](../../02-system-administration/storage-and-filesystem-management.md).
+
+---
+
+## Scenario 6 — Logs & Incident Investigation
 
 ### Objective
 
-Investigate current and historical Linux incidents using service state, authentication evidence, system journals, timestamps, severity filtering, and component-specific log analysis.
+Investigate authentication failures, historical service errors, and system-wide abnormal events using service state, journal information, timestamps, severity filtering, and supporting evidence.
 
-### Guided Scenarios
+### Exercise 6.1 — Failed SSH Authentication Investigation
 
-| Scenario | Technical Focus |
-|---|---|
-| Failed SSH authentication investigation | Authentication evidence and access troubleshooting |
-| Historical service failure investigation | Current state versus historical service events |
-| System-wide log investigation | Identifying an initially unknown affected component |
+#### Symptom
 
-### Scenario 6.1 — Failed SSH Authentication Investigation
+An SSH login attempt fails despite the service being available.
 
-#### Reported Symptom
+The controlled authentication failure in this exercise is caused by an incorrect password.
 
-The user can reach the SSH service but cannot authenticate successfully.
-
-#### Diagnostic Commands
+#### Diagnostic Investigation
 
 ```bash
 systemctl is-active ssh
 sudo ss -tlnp | grep ':22'
+```
+
+Inspect recent SSH journal entries:
+
+```bash
 sudo journalctl -u ssh -b --since "10 minutes ago"
 ```
 
-Filter relevant authentication messages:
+Filter relevant failed-authentication messages:
 
 ```bash
 sudo journalctl -u ssh -b --since "10 minutes ago" | grep -i "failed"
 ```
 
-The investigation correlates service availability, connection behavior, authentication failure, account information, and relevant journal entries.
+#### Interpretation
 
-A failed authentication event is not automatically evidence of malicious activity.
+Service activity and listener availability establish that the SSH server is available at the inspected layers.
 
-#### Controlled Fault Replication
+Authentication logs provide additional evidence concerning the failed login.
 
-The original guided document describes an incorrect-password replication involving the lab account `junior1`.
+The documented controlled failure involves an incorrect password. Other authentication failures can involve SSH keys, account restrictions, or authentication policy.
 
-From Windows PowerShell:
+Text filtering may omit relevant messages that use different wording.
 
-```powershell
-ssh -p 2222 junior1@127.0.0.1
-```
+Review the unfiltered time-bounded journal when necessary.
 
-The guided exercise describes entering an incorrect password to generate failed authentication events.
-
-This is an authorized lab authentication exercise rather than unauthorized credential guessing.
-
-The source identifies an incorrect password as the cause in this replication.
-
-#### Documented Corrective Action
-
-Use the correct authorized credentials or correct the identified authentication problem.
-
-#### Expected Verification
+#### Controlled Failure Replication
 
 From Windows PowerShell:
 
@@ -1900,84 +1886,93 @@ From Windows PowerShell:
 ssh -p 2222 junior1@127.0.0.1
 ```
 
-After successful authentication:
+Enter an intentionally incorrect password for the authorized test account.
+
+Do not repeatedly generate failed login attempts or bypass applicable authentication protections.
+
+#### Evidence Investigation
+
+```bash
+sudo journalctl -u ssh -b --since "10 minutes ago"
+sudo journalctl -u ssh -b --since "10 minutes ago" | grep -i "failed"
+```
+
+Correlate the authentication attempt with the relevant timestamp and account information.
+
+#### Resolution
+
+Use the correct password through the approved authentication method.
+
+Do not disclose or retain the actual password in public portfolio documentation.
+
+#### Verification
+
+```powershell
+ssh -p 2222 junior1@127.0.0.1
+```
+
+After login:
 
 ```bash
 whoami
 ```
 
-Expected identity:
+Confirm the expected user context.
 
-```text
-junior1
-```
+#### Key Lesson
 
-The expected verification establishes successful authentication and the resulting user context.
+A failed authentication event is evidence of a failed login attempt. It does not independently establish malicious activity or account compromise.
 
-No actual password or private authentication material is reproduced.
+---
 
-### Scenario 6.2 — Historical Service Failure Investigation
+### Exercise 6.2 — Historical Service Failure Investigation
 
-#### Reported Symptom
+#### Symptom
 
-A simulated monitoring report indicates that SSH experienced a failure, but the service appears operational when the investigation begins.
+A service reportedly failed earlier but is currently operational.
 
-#### Inspect Current State
+#### Diagnostic Investigation
+
+Inspect current service state:
 
 ```bash
 systemctl is-active ssh
 systemctl status ssh
 ```
 
-#### Establish the Investigation Window
-
-```bash
-date
-```
-
-Inspect recent service journal entries:
+Define the relevant investigation window:
 
 ```bash
 sudo journalctl -u ssh -b --since "15 minutes ago"
 ```
 
-Filter relevant messages:
+Filter relevant events:
 
 ```bash
 sudo journalctl -u ssh -b --since "15 minutes ago" | grep -Ei "failed|error|invalid"
 ```
 
-Inspect error-priority and higher-severity entries:
+Inspect error-priority journal entries:
 
 ```bash
 sudo journalctl -u ssh -b -p err
 ```
 
-The investigation window should correspond to the reported incident time.
+#### Interpretation
 
-Time zones, clock configuration, and available journal retention may affect interpretation.
+Current service activity does not establish that the service was continuously available.
 
-#### Historical Event Interpretation
+Historical failure messages must be correlated with the affected component, reported symptom, and relevant time window.
 
-The guided scenario describes the following event sequence:
+#### Controlled Failure Replication
 
-1. SSH attempted service activation.
-2. An invalid configuration prevented successful activation.
-3. The invalid configuration was corrected.
-4. The service was restored.
-5. Current functionality was verified.
+Use local console access and preserve the intended SSH configuration.
 
-An operational service at the time of investigation does not establish that a previous monitoring report was incorrect.
-
-#### Controlled Fault Replication
-
-The original historical investigation includes an intentionally invalid SSH directive:
+The exercise specifies an intentionally invalid directive:
 
 ```text
 InvalidPracticeOption yes
 ```
-
-This is an intentionally invalid example rather than a legitimate OpenSSH configuration setting.
 
 Validate the configuration:
 
@@ -1985,7 +1980,7 @@ Validate the configuration:
 sudo sshd -t
 ```
 
-The guided replication then describes stopping the service and socket and attempting service activation with the invalid configuration:
+Generate the controlled service failure:
 
 ```bash
 sudo systemctl stop ssh
@@ -1993,24 +1988,24 @@ sudo systemctl stop ssh.socket
 sudo systemctl start ssh
 ```
 
-The configuration backup and recovery-console considerations described in Scenario 3.3 also apply here.
+#### Resolution
 
-#### Documented Corrective Action
+Remove the intentionally invalid directive.
 
-Remove the invalid directive and validate the corrected configuration:
+Validate the corrected configuration:
 
 ```bash
 sudo sshd -t
 ```
 
-Restore the appropriate service and socket state:
+Restore the service and socket:
 
 ```bash
 sudo systemctl start ssh
 sudo systemctl start ssh.socket
 ```
 
-#### Expected Verification
+#### Verification
 
 ```bash
 systemctl is-active ssh
@@ -2024,56 +2019,70 @@ From Windows PowerShell:
 ssh -p 2222 junior1@127.0.0.1
 ```
 
-The expected result combines current service state, configuration validation, listener availability, and actual remote functionality.
+Confirm current service functionality.
 
-Historical configuration failures should be correlated with the reported incident timeline rather than assumed to explain every earlier SSH failure.
+Review the historical journal evidence separately.
 
-### Scenario 6.3 — System-Wide Log Investigation
+#### Key Lesson
 
-#### Reported Symptom
+Historical failure evidence and current operational health can coexist.
 
-A user reports that the server experienced an earlier problem, but the affected component is unknown and the system currently appears operational.
+An earlier error does not automatically establish a current outage.
 
-#### Inspect Current System State
+---
+
+### Exercise 6.3 — System-Wide Log Investigation
+
+#### Symptom
+
+A system experienced abnormal behavior, and the affected component has not yet been identified.
+
+#### Diagnostic Investigation
+
+Inspect failed units:
 
 ```bash
-uptime
 systemctl --failed
 ```
 
-These commands provide initial system and unit-state information.
-
-They do not establish comprehensive system health.
-
-#### Inspect System-Wide Errors
+Inspect current-boot error-priority messages:
 
 ```bash
 sudo journalctl -b -p err
 ```
 
-Restrict the investigation to a relevant time window:
+Narrow the investigation window:
 
 ```bash
 sudo journalctl -b -p err --since "30 minutes ago"
 ```
 
-#### Inspect Available Boot History
+Inspect available boot history:
 
 ```bash
 journalctl --list-boots
 ```
 
-Inspect errors from the preceding available boot:
+Inspect previous-boot errors when the corresponding journal records are available:
 
 ```bash
 sudo journalctl -b -1 -p err
 ```
 
-The preceding boot must be available in the retained journal history.
+#### Interpretation
 
-Logging configuration and retention may limit historical evidence.
+| Observation | Diagnostic meaning |
+|---|---|
+| Failed unit | A systemd unit is currently represented in a failed state. |
+| Current-boot error | An error occurred during the current boot. |
+| Previous-boot error | Historical evidence from an earlier boot. |
+| Time-correlated service error | Potentially relevant evidence requiring further investigation. |
 
-#### Identify and Investigate the Relevant Component
+An error-priority filter includes error and more severe priorities.
+
+The absence of failed units does not establish that every application is healthy.
+
+#### Component-Specific Investigation
 
 After identifying a potentially relevant service:
 
@@ -2082,7 +2091,77 @@ systemctl status <service>
 sudo journalctl -u <service> -b --since "30 minutes ago"
 ```
 
-Replace `<service>` with the actual identified service name.
+Additional text filtering:
+
+```bash
+sudo journalctl -b | grep -Ei "failed|error|critical"
+```
+
+Text matching and journal priority filtering are different mechanisms.
+
+A message containing the word `error` does not necessarily have journal error priority.
+
+#### Resolution
+
+Identify a corrective action supported by correlated diagnostic evidence.
+
+Do not restart unrelated services or modify configuration solely because an error message exists.
+
+#### Verification
+
+Inspect the affected component's current state and repeat the originally reported operation.
+
+Document relevant historical evidence, corrective actions, and remaining uncertainty.
+
+#### Key Lesson
+
+Log investigation requires correlation rather than simply identifying error messages.
+
+---
+
+### Master Log Investigation Decision Tree
+
+```mermaid
+flowchart TD
+    A["Reported abnormal behavior"] --> B["Identify relevant time window"]
+    B --> C["Inspect current system and service state"]
+    C --> D["Inspect relevant journal records"]
+    D --> E{"Relevant error identified?"}
+    E -->|No| F["Expand investigation"]
+    E -->|Yes| G{"Timestamp and component match?"}
+    G -->|No| F
+    G -->|Yes| H{"Supporting evidence matches symptom?"}
+    H -->|No| F
+    H -->|Yes| I["Identify supported cause"]
+    I --> J["Implement targeted correction"]
+    J --> K["Verify current functionality"]
+    F --> D
+```
+
+### Evidence Hierarchy
+
+| Evidence level | Example |
+|---|---|
+| Current state | SSH is active now. |
+| Historical evidence | SSH failed earlier. |
+| Correlated evidence | A relevant configuration error appears at the incident timestamp. |
+| Root-cause evidence | Configuration validation identifies the invalid directive associated with the failure. |
+| Verified resolution | Configuration is valid, service is active, and remote login succeeds. |
+
+An error message alone should not be treated as conclusive root-cause evidence.
+
+### Log Command Quick Reference
+
+| Investigation | Command |
+|---|---|
+| Failed units | `systemctl --failed` |
+| Current-boot errors | `sudo journalctl -b -p err` |
+| Recent current-boot errors | `sudo journalctl -b -p err --since "30 minutes ago"` |
+| Service-specific journal | `sudo journalctl -u <service> -b` |
+| Recent service events | `sudo journalctl -u <service> -b --since "30 minutes ago"` |
+| Available boot history | `journalctl --list-boots` |
+| Previous-boot journal | `sudo journalctl -b -1` |
+| Previous-boot errors | `sudo journalctl -b -1 -p err` |
 
 Additional text filtering:
 
@@ -2090,644 +2169,127 @@ Additional text filtering:
 sudo journalctl -b | grep -Ei "failed|error|critical"
 ```
 
-The investigation progresses from system-wide evidence to component-specific analysis.
+### Certification Connections
 
-The presence of an error message alone does not establish the cause of the reported incident.
+- **CompTIA A+:** Structured troubleshooting, service inspection, and functional verification.
+- **CompTIA Network+:** Distinguishing network connectivity from service and application failures.
+- **CompTIA Security+:** Authentication investigation, security-event interpretation, and log analysis.
+- **Linux administration:** journalctl, systemctl, grep, configuration validation, severity filtering, and historical investigation.
 
-### Current State vs. Historical Evidence
-
-| Diagnostic Method | Investigation Purpose |
-|---|---|
-| `systemctl status` | Current unit state and recent associated information |
-| `systemctl is-active` | Current active state |
-| `systemctl --failed` | Units currently in a failed state |
-| `journalctl -b` | Available current-boot journal entries |
-| `journalctl -b -1` | Available preceding-boot journal entries |
-| `journalctl -u` | Unit-associated journal filtering |
-| `journalctl --since` | Time-based journal filtering |
-| `journalctl -p err` | Priority levels 0 through 3 |
-| `grep -Ei` | Case-insensitive extended regular-expression filtering |
-
-Journal priority filtering and text-pattern filtering are not equivalent.
-
-A message containing the word `error` does not necessarily have an error-priority classification.
-
-An error-priority message may contain none of the selected search keywords.
-
-Text filtering may therefore omit relevant events.
-
-### Evidence Hierarchy
-
-The original guided practice material emphasizes progression from observation to correlated evidence and verified resolution.
-
-| Evidence Stage | Example |
-|---|---|
-| Current-state observation | SSH is active now |
-| Historical evidence | Journal entries describe an earlier SSH failure |
-| Correlated evidence | Relevant configuration errors correspond to the incident time |
-| Root-cause evidence | Configuration validation identifies a relevant invalid directive |
-| Verified resolution | Configuration valid, service operational, and actual SSH login successful |
-
-A configuration validation failure supports the identified cause when it corresponds to the affected service and relevant incident conditions.
-
-The investigation should evaluate whether timestamps, affected components, symptoms, and additional supporting evidence agree before assigning a root cause.
-
-### Log Investigation Workflow
-
-```mermaid
-flowchart TD
-    A["Reported Incident or Monitoring Alert"]
-    B["Inspect Current System State"]
-    C["Establish Incident Time Window"]
-    D["Identify Relevant Boot"]
-    E{"Affected Component Known?"}
-    F["Inspect Component-Specific Journal"]
-    G["Inspect System-Wide Journal"]
-    H["Filter by Time, Severity and Relevant Text"]
-    I["Identify Relevant Component and Events"]
-    J["Correlate Symptoms and Supporting Evidence"]
-    K{"Cause Sufficiently Established?"}
-    L["Collect Additional Evidence"]
-    M{"Further Investigation Possible?"}
-    N["Escalate or Document Unresolved Cause"]
-    O{"Corrective Action Still Required?"}
-    P{"Correction Authorized and Appropriate?"}
-    Q["Apply Targeted Correction"]
-    R["Verify Current State and Original Functionality"]
-    S{"Recovery Verified?"}
-    T["Document Findings and Evidence Limitations"]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E -->|Yes| F
-    E -->|No| G
-    F --> H
-    G --> H
-    H --> I
-    I --> J
-    J --> K
-    K -->|No| L
-    L --> M
-    M -->|Yes| J
-    M -->|No| N
-    K -->|Yes| O
-    O -->|Yes| P
-    P -->|Yes| Q
-    P -->|No| N
-    Q --> R
-    O -->|No| R
-    R --> S
-    S -->|Yes| T
-    S -->|No| L
-```
-
-The diagram represents a conceptual investigation methodology rather than a captured incident timeline.
-
-### Relationship to Independent Troubleshooting
-
-The guided journal investigation techniques reinforce service-related evidence interpretation in INC-003, INC-004, and INC-006.
-
-The independent incident reports document the following:
-
-| Ticket | Retained Journal Finding |
-|---|---|
-| INC-003 | Clean cron service deactivation |
-| INC-004 | Clean SSH termination/deactivation |
-| INC-006 | Earlier cron activity followed by service stoppage |
-
-The clean deactivation evidence in INC-003 and INC-004 supports an orderly service shutdown rather than an established crash.
-
-It does not independently identify who initiated the shutdown or why it occurred.
-
-The historical invalid-configuration exercise and incorrect-password replication are separate guided scenarios.
-
-Neither should be presented as an established root cause of the independent service incidents.
-
-The retained INC-005 report identifies service state and enablement findings but does not preserve specific executed journal commands or corresponding journal output.
-
-### Related Documentation
-
-- [Logging & Log Analysis](../../02-system-administration/logging-and-log-analysis.md)
-- [Process & Service Management](../../02-system-administration/process-and-service-management.md)
-- [SSH Configuration & Troubleshooting](../../03-remote-administration/ssh-configuration-and-troubleshooting.md)
+See [Logging & Log Analysis](../../02-system-administration/logging-and-log-analysis.md).
 
 ---
 
-## Integrated Troubleshooting Methodology
+## Guided Practice & Independent Ticket Relationships
 
-The guided practice exercises establish a consistent troubleshooting approach across multiple Linux infrastructure components.
+The independent troubleshooting portfolio applies several concepts reinforced during these guided exercises.
 
-```mermaid
-flowchart TD
-    A["Identify Reported Problem"]
-    B["Establish Expected Functionality"]
-    C["Safely Confirm or Reproduce Symptom"]
-    D["Collect Relevant Diagnostic Evidence"]
-    E["Establish and Test Probable Cause"]
-    F{"Cause Sufficiently Established?"}
-    G["Revise Theory and Collect Additional Evidence"]
-    H{"Further Investigation Possible?"}
-    I["Evaluate Corrective Action and Change Impact"]
-    J{"Correction Authorized and Appropriate?"}
-    K["Implement Targeted Correction"]
-    L["Verify Original Functionality"]
-    M{"Expected Functionality Restored?"}
-    N["Investigate Remaining Faults"]
-    O["Document Findings and Verified Resolution"]
-    P["Escalate or Document Unresolved Condition"]
+The following mapping identifies related technical skills without duplicating the complete independent ticket reports.
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F -->|No| G
-    G --> H
-    H -->|Yes| D
-    H -->|No| P
-    F -->|Yes| I
-    I --> J
-    J -->|No| P
-    J -->|Yes| K
-    K --> L
-    L --> M
-    M -->|No| N
-    N --> D
-    M -->|Yes| O
-```
-
-The methodology emphasizes evidence-based troubleshooting rather than immediately applying corrective commands without identifying the relevant technical condition.
-
-If the incident cannot be safely reproduced, the cause cannot be established, or the required change is unauthorized, additional evidence collection or escalation may be necessary.
-
-Multiple symptoms should be investigated independently until evidence establishes a relationship.
-
-A successful corrective command is not equivalent to verified functional recovery.
-
-## Cross-Domain Diagnostic Reference
-
-| Reported Symptom | Initial Investigation Area |
+| Independent ticket | Related guided practice |
 |---|---|
-| Remote SSH connection unavailable | Network path, TCP endpoint, service, and listener |
-| SSH authentication rejected | Credentials, account, keys, and authorization |
-| Interface unavailable | Interface and link state |
-| IPv4 connectivity unavailable | Addressing and routing |
-| Local connectivity works but remote connectivity fails | Routing, gateway, and upstream path |
-| External IP works but hostname resolution fails | DNS and resolver configuration |
-| Scheduled jobs unavailable | Cron service, process, configuration, and workload |
-| Service fails to start | Service state, configuration, and journal |
-| Service works manually but lacks automatic startup | Unit-file enablement |
-| Excessive CPU utilization | Process identity, workload, and resource usage |
-| File access denied | Identity, ownership, permissions, and access policy |
-| Group access unavailable | Configured membership and active session credentials |
-| File creation reports insufficient space | Data-block capacity, inodes, and allocation behavior |
-| Expected storage unavailable | Mount configuration and filesystem availability |
-| Historical service alert | Time-correlated service journal evidence |
-| Unknown historical system failure | System-wide journal and component correlation |
+| [INC-001 — External Connectivity Failure](../completed-incidents/INC-001-external-connectivity-failure.md) | Interface state, IPv4 addressing, default routing, and connectivity verification. |
+| [INC-002 — Shared File Permission Failure](../completed-incidents/INC-002-shared-file-permission-failure.md) | Ownership, group membership, and applicable write permissions. |
+| [INC-003 — Scheduled Task Failure](../completed-incidents/INC-003-scheduled-task-failure.md) | Scheduler activity, process inspection, and startup configuration. |
+| [INC-004 — SSH & Shared File Failure](../completed-incidents/INC-004-ssh-and-shared-file-failure.md) | SSH service and socket availability, functional login verification, and shared-file permissions. |
+| [INC-005 — Scheduled Log Update Failure](../completed-incidents/INC-005-scheduled-log-update-failure.md) | Scheduler recovery, file ownership, and write verification. |
+| [INC-006 — Application Logging Failure](../completed-incidents/INC-006-application-logging-failure.md) | Directory ownership, inode exhaustion, scheduler availability, and multi-fault troubleshooting. |
 
-The investigation areas represent diagnostic starting points rather than guaranteed root causes.
+The independent tickets contain their own incident-specific evidence and verification limitations.
 
----
+Guided exercise procedures should not be substituted for missing independent ticket evidence.
 
-## Relationship to Independent Troubleshooting Tickets
+## Technical Skills Reinforced
 
-The guided practice exercises reinforce foundational troubleshooting techniques subsequently represented in the six independently completed Linux incident reports.
-
-The independent incident reports provide separate documentation of actual findings, corrective actions, and retained verification.
-
-### Independent Ticket Summary
-
-| Ticket | Completion Date | Primary Technical Focus |
-|---|---|---|
-| INC-001 | 2026-08-31 | External network connectivity and routing |
-| INC-002 | 2026-08-31 | Group-based file authorization |
-| INC-003 | 2026-09-01 | Cron service availability and scheduled execution |
-| INC-004 | 2026-09-01 | Independent SSH and shared-file faults |
-| INC-005 | 2026-09-02 | Scheduler availability and destination-file authorization |
-| INC-006 | 2026-09-02 | Directory ownership, inode exhaustion, and scheduler availability |
-
-### Guided-to-Independent Skill Mapping
-
-| Guided Practice Area | Related Independent Tickets |
+| Technical area | Skills |
 |---|---|
-| SSH troubleshooting | INC-004 |
-| Network connectivity troubleshooting | INC-001 |
-| Services, processes, and systemd | INC-003, INC-004, INC-005, INC-006 |
-| Users, groups, and permissions | INC-002, INC-004, INC-005, INC-006 |
-| Storage and filesystem troubleshooting | INC-006 |
-| Logs and incident investigation | INC-003, INC-004, INC-006 |
-
-The mapping identifies relevant diagnostic techniques.
-
-It does not establish that every guided scenario or command was repeated during the related independent incident.
-
-### Independent Incident Findings
-
-#### INC-001 — External Network Connectivity Failure
-
-The server retained valid IPv4 configuration and local gateway connectivity but lacked the required default route.
-
-The documented repair restored the default route through `10.0.2.2`.
-
-Verification established restored routing and external IP connectivity.
-
-**Key distinction:** Local connectivity does not establish remote network reachability.
-
-#### INC-002 — Shared File Permission Failure
-
-The affected user already belonged to the file's owning group, but the group lacked write permission.
-
-The documented repair added only group write permission.
-
-Verification established successful modification under the affected user account.
-
-**Key distinction:** Correct group membership does not establish that the group has the required permission.
-
-#### INC-003 — Scheduled Task Failure
-
-The cron scheduler was inactive and disabled, with no running cron process.
-
-The documented repair started cron and enabled its startup configuration.
-
-The incident report confirms that newly generated timestamp entries demonstrated scheduled-task execution.
-
-**Key distinction:** An active service does not independently establish successful workload execution.
-
-#### INC-004 — Multi-Fault SSH & Shared File Incident
-
-The SSH service and socket were inactive, with no expected listener or SSH daemon process.
-
-Separately, the affected shared file lacked group read and write permissions.
-
-The documented repairs restored SSH service availability and the required group permissions.
-
-The incident report confirms a successful remote login using `labadmin` and successful shared-file modification using `junior1`.
-
-**Key distinction:** Multiple symptoms in one ticket do not necessarily share one root cause.
-
-#### INC-005 — Scheduled Log Update Failure
-
-The cron scheduler was inactive and disabled.
-
-The destination log file was also incorrectly owned by `root:root`, preventing the intended user from writing under the documented permission configuration.
-
-The documented repairs restored cron activity and enablement and corrected the destination file's ownership and permissions.
-
-The incident report confirms that a manual append succeeded.
-
-Automatic scheduled execution is not independently established by the retained manual append verification.
-
-**Key distinction:** A scheduler may be operational while its workload remains unable to write to the intended destination.
-
-#### INC-006 — Scheduled Application Logging Failure
-
-The incident documented three technical faults:
-
-- Incorrect directory ownership.
-- Exhausted inode availability.
-- Inactive cron service.
-
-The documented corrections addressed each condition separately.
-
-The incident report confirms corrected directory ownership, restored inode availability, restored cron activity, and newly generated application log entries.
-
-The final enabled state of cron was checked.
-
-The retained incident report does not document an additional `systemctl enable cron` operation.
-
-**Key distinction:** Available data-block capacity does not establish available inode resources, and filesystem recovery does not independently establish scheduler availability.
-
-### Functional Verification Comparison
-
-| Ticket | Retained Verification |
-|---|---|
-| INC-001 | Routing table, gateway reachability, and external IP connectivity |
-| INC-002 | Corrected file permissions and successful affected-user modification |
-| INC-003 | Cron activity, enablement, process state, and new scheduled timestamp entries |
-| INC-004 | Successful remote SSH login and successful affected-user file modification |
-| INC-005 | Cron activity, enablement, and successful manual destination-file append |
-| INC-006 | Corrected ownership, restored inode availability, cron activity, and newly generated application log entries |
-
-The verification methods are intentionally distinguished.
-
-For example, INC-003 includes documented scheduled timestamp generation, while INC-005 preserves manual destination-file write verification.
-
-The independent ticket records should not be expanded to claim verification procedures performed only in the guided exercises.
-
-### Completed Independent Tickets
-
-- [INC-001 — External Network Connectivity Failure](../completed-incidents/INC-001-external-connectivity-failure.md)
-- [INC-002 — Shared File Permission Failure](../completed-incidents/INC-002-shared-file-permission-failure.md)
-- [INC-003 — Scheduled Task Failure](../completed-incidents/INC-003-scheduled-task-failure.md)
-- [INC-004 — Multi-Fault SSH & Shared File Incident](../completed-incidents/INC-004-ssh-and-shared-file-failure.md)
-- [INC-005 — Scheduled Log Update Failure](../completed-incidents/INC-005-scheduled-log-update-failure.md)
-- [INC-006 — Scheduled Application Logging Failure](../completed-incidents/INC-006-application-logging-failure.md)
-
----
-
-## Confidentiality, Integrity & Availability
-
-### Confidentiality
-
-The guided exercises involve diagnostic information that may disclose sensitive operational details.
-
-Examples include:
-
-- User account identifiers.
-- Authentication events.
-- Internal network addressing.
-- Filesystem paths.
-- Process command-line arguments.
-- SSH configuration.
-- Service configuration backups.
-- Application and system logs.
-- Filesystem and mount information.
-
-Diagnostic information should be reviewed before external publication.
-
-Passwords, private keys, authentication tokens, and sensitive production log contents should not be included in portfolio documentation.
-
-The documented identifiers and paths represent controlled homelab resources.
-
-Complete configuration backups and system journals should not be published without reviewing their contents.
-
-### Integrity
-
-Controlled fault replication and corrective actions can modify system configuration, process state, and filesystem contents.
-
-Relevant operational safeguards include:
-
-- Perform fault replication only in an authorized lab.
-- Verify the intended target before making changes.
-- Preserve required configuration backups.
-- Validate SSH configuration before service restoration.
-- Confirm process identity before termination.
-- Preserve unrelated supplementary group memberships.
-- Apply only the required ownership or permission correction.
-- Avoid unnecessary recursive ownership or permission changes.
-- Confirm the intended disposable image before filesystem creation.
-- Verify the expected mount before generating test data.
-- Avoid overwriting required storage images.
-- Review the complete scope of file removal.
-- Preserve required application data and security evidence.
-- Distinguish observed evidence from assumptions.
-- Preserve the distinction between guided and independent evidence.
-
-The storage formatting and resource-exhaustion procedures are specific to the controlled guided environment.
-
-They are not general-purpose production remediation procedures.
-
-### Availability
-
-Several guided exercises intentionally describe conditions that can interrupt system functionality.
-
-Potential impacts include:
-
-- Loss of network connectivity.
-- Loss of remote SSH access.
-- Service interruption.
-- Interrupted scheduled workloads.
-- Filesystem resource exhaustion.
-- Unavailable mounted storage.
-- Increased CPU utilization.
-- Interrupted application operation.
-
-Relevant availability safeguards include:
-
-- Maintain an available recovery console before network changes.
-- Avoid disrupting the only administrative SSH session.
-- Evaluate scheduled workload dependencies before stopping cron.
-- Limit CPU-intensive exercises to controlled environments.
-- Verify storage isolation before generating test data.
-- Monitor underlying guest and host storage capacity.
-- Avoid unmounting filesystems required by active workloads.
-- Restore temporary network and resolver configuration appropriately.
-- Avoid unnecessary service restarts.
-- Verify the originally affected functionality after recovery.
-- Document incomplete recovery and unresolved faults.
-
-These safeguards represent operational guidance rather than claims that every listed control was independently implemented during every guided scenario.
-
-## Technical Competencies Reinforced
-
-### Network Troubleshooting
-
-- Interface and link-state interpretation.
-- IPv4 addressing inspection.
-- DHCP and network configuration troubleshooting.
-- Routing table analysis.
-- Default gateway troubleshooting.
-- Local and remote reachability testing.
-- Runtime DNS configuration.
-- DNS resolution troubleshooting.
-- TCP endpoint verification.
-- Structured network fault isolation.
-
-### Linux Service & Process Administration
-
-- systemd service inspection.
-- Service activity and enablement interpretation.
-- Service activation and deactivation.
-- SSH configuration backup.
-- Configuration validation.
-- Process identification.
-- PID-specific process inspection.
-- CPU and memory utilization analysis.
-- Load-average interpretation.
-- SIGTERM-based process termination.
-- Post-remediation performance verification.
-
-### Linux Access Administration
-
-- User and group inspection.
-- File ownership troubleshooting.
-- File permission interpretation.
-- Targeted ownership correction.
-- Targeted permission correction.
-- Supplementary group administration.
-- Active session credential verification.
-- Affected-user functional testing.
-- Least-privilege awareness.
-
-### Storage & Filesystem Administration
-
-- File-backed storage preparation.
-- ext4 filesystem creation.
-- Loop-backed mounting.
-- Filesystem capacity inspection.
-- Directory-level storage consumption analysis.
-- Inode utilization inspection.
-- Controlled data-block exhaustion.
-- Controlled inode exhaustion.
-- Mount availability troubleshooting.
-- Loop device inspection.
-- Targeted disposable-file cleanup.
-- Filesystem resource recovery.
-- Existing-data and new-write verification.
-
-### Remote Administration
-
-- SSH connectivity troubleshooting.
-- Service, socket, and listener inspection.
-- NAT port-forwarding awareness.
-- SSH configuration validation.
-- Authentication failure investigation.
-- Account authorization awareness.
-- Functional remote login verification.
-
-### Incident Investigation
-
-- Current-state assessment.
-- Historical journal investigation.
-- Investigation time-window establishment.
-- Boot-specific journal inspection.
-- Service-specific log analysis.
-- Severity and text filtering.
-- Authentication event correlation.
-- System-wide to component-specific investigation.
-- Evidence-based root cause analysis.
-- Targeted corrective action selection.
-- Multi-fault incident investigation.
-- Functional verification.
-- Documentation of findings and limitations.
-
-These competencies describe the technical coverage reinforced by the guided material.
-
-They should not be interpreted as independent execution evidence for every individual command.
-
-## Certification Alignment
-
-| Certification | Relevant Practice Areas |
-|---|---|
-| CompTIA A+ | Systematic troubleshooting, operating systems, storage, service diagnostics, and performance analysis |
-| CompTIA Network+ | TCP/IP, addressing, routing, DNS, ports, NAT, and connectivity troubleshooting |
-| CompTIA Security+ | Authentication, authorization, access control, least privilege, and security log analysis |
-
-The exercises reinforce practical concepts associated with these certifications.
-
-They are homelab training activities rather than official certification performance-based examinations.
+| Network troubleshooting | Interface inspection, IPv4 addressing, routing, gateway testing, DNS, and layered diagnostics. |
+| Remote administration | SSH, NAT forwarding, TCP connectivity, service availability, and authentication. |
+| Service administration | systemd activity, startup configuration, service recovery, and configuration validation. |
+| Process administration | Process identification, CPU inspection, resource analysis, and controlled termination. |
+| Access control | Ownership, permission classes, supplementary groups, and affected-user verification. |
+| Storage troubleshooting | Data-block capacity, inode availability, mount state, and controlled filesystem operations. |
+| Log investigation | Service journals, time windows, severity filtering, boot history, and evidence correlation. |
+| Incident methodology | Fault isolation, targeted remediation, functional verification, and documentation. |
 
 ## Professional Relevance
 
-The guided troubleshooting exercises provide foundational preparation for infrastructure and technical support responsibilities involving Linux systems.
+These guided exercises reinforce foundational skills relevant to:
 
-The documented practice areas are relevant to:
-
-- Network Operations Center operations.
-- Linux technical support.
-- Application support.
+- Network Operations Center technicians and analysts.
+- Linux support.
+- Technical support.
 - Infrastructure support.
-- Remote system administration.
-- Linux web hosting support.
-- Junior Linux system administration.
+- Application support.
+- Entry-level system administration.
 
-The guided material reinforces structured diagnostic reasoning and complements the independently completed troubleshooting tickets.
+The exercises provide structured practice in recognizing infrastructure dependencies, interpreting diagnostic output, and selecting appropriate corrective actions.
 
-The independent incident reports provide the primary practical troubleshooting evidence within this repository.
+They are presented as controlled homelab practice rather than production infrastructure administration.
+
+## Evidence Integrity & Operational Security
+
+The original guided practice document contains troubleshooting procedures, command examples, expected results, explanations, and verification criteria.
+
+This repository document preserves those procedures while adding technical clarifications and supplementary operational safeguards.
+
+The documentation distinguishes:
+
+- Guided procedures from independent ticket evidence.
+- Expected verification results from retained original output.
+- Original command examples from supplementary recommendations.
+- Controlled fault replication from naturally occurring failures.
+- Runtime recovery from persistent configuration.
+- Service availability from application functionality.
+
+Before publishing additional diagnostic evidence, review it for credentials, private keys, personal information, unrelated host details, and sensitive configuration.
 
 ## Documentation & Evidence
 
-### Guided Practice Source
+Primary source:
 
-| Reference Attribute | Details |
-|---|---|
-| Source document | `Lab-1 Guided Practice Scenarios.docx` |
-| Documentation category | Guided troubleshooting practice |
-| Practice categories | 6 |
-| Documented scenarios | 21 |
-| Environment | Controlled Linux homelab |
-| Evidence format | Written guided practice documentation |
+- Lab-1 Guided Practice Scenarios.
 
-The original guided practice document contains scenario descriptions, diagnostic commands, expected findings, controlled fault-replication procedures, corrective action techniques, verification criteria, troubleshooting decision trees, and certification connections.
+Supporting original records:
 
-### Independent Incident Source
+- Lab-1 Primary Lab Document.
+- Lab-1 Linux Command Reference.
+- Lab-1 Linux Concepts, Command Understanding & Extensions.
+- Lab-1 Troubleshooting Scenarios Portfolio.
+- Lab-1 Linux Troubleshooting Quick Reference & Decision Guide.
 
-| Reference Attribute | Details |
-|---|---|
-| Source document | `(DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.docx` |
-| Documentation category | Independent homelab troubleshooting |
-| Completed incidents | 6 |
-| Completion period | August 31–September 2, 2026 |
-| Environment | Controlled Linux homelab |
-| Evidence format | Written incident reports |
+The guided practice document provides the primary source for the 21 exercises.
 
-The independent incident document contains reported issues, troubleshooting methodology, retained evidence, root causes, corrective actions, verification findings, and technical explanations.
-
-### Evidence Interpretation
-
-The guided practice source establishes the documented training scenarios and associated procedures.
-
-The independent incident source establishes the separately documented incident findings and corrective actions.
-
-Representative commands and conceptual diagrams are included to explain the associated troubleshooting techniques.
-
-Supplementary explanations and operational safeguards provide additional technical context.
-
-Expected results are not presented as complete verbatim terminal output.
-
-No dedicated raw terminal transcripts or screenshots are reproduced.
-
-The original documents remain the supporting references for their respective documentation categories.
+Supporting records establish related foundational administration concepts and independently completed incident investigations.
 
 ## Scope & Limitations
 
-The guided practice documentation covers six technical categories and 21 documented troubleshooting scenarios.
+The guided practice collection establishes structured troubleshooting practice in an isolated Linux virtual machine.
 
-The six independently completed troubleshooting tickets are documented separately.
+It does not establish:
 
-The following are not claimed:
-
-- Twenty-one independently completed troubleshooting incidents.
-- Twenty-seven independently completed incidents.
-- Production support ticket experience.
-- Comprehensive execution verification for every guided command.
-- Exact CPU utilization measurements or process identifiers.
-- Complete raw authentication log captures.
-- Production infrastructure fault injection.
-- Production application recovery.
-- Comprehensive post-reboot service verification.
-- Automated monitoring platform implementation.
-- Enterprise incident management platform operation.
-- Comprehensive security control implementation.
-- Final guided storage image deletion or loop-device cleanup.
-- Complete raw terminal evidence for every scenario.
-- Independent execution of procedures documented only in guided practice.
-
-The guided and independent documentation remains subject to the final repository-wide technical, confidentiality, integrity, and publication review.
+- Production infrastructure administration experience.
+- Twenty-one independently completed troubleshooting tickets.
+- Separate original terminal-output retention for every command.
+- Successful execution of every supplementary recommendation.
+- Complete persistence testing for every recovery procedure.
+- Enterprise monitoring or automation platform deployment.
+- Comprehensive testing of every possible infrastructure failure.
 
 ## Final Status
 
-| Documentation Area | Status |
-|---|---|
-| Guided practice categories | 6 documented |
-| Guided troubleshooting scenarios | 21 documented |
-| SSH troubleshooting | Documented |
-| Network troubleshooting | Documented |
-| Service and process troubleshooting | Documented |
-| User and group administration | Documented |
-| Storage and filesystem troubleshooting | Documented |
-| Log and incident investigation | Documented |
-| Conceptual troubleshooting diagrams | 4 included |
-| Independent ticket relationships | 6 mapped |
-| Independent incident evidence | Separately documented |
-| Guided and independent classifications | Preserved |
-| Production incident experience | Not claimed |
+**Status: Six guided troubleshooting scenarios documented, comprising 21 individual exercises.**
 
-The guided practice exercises establish a structured foundation for Linux infrastructure troubleshooting, remote administration, service diagnostics, process management, filesystem analysis, access-control investigation, and log analysis.
-
-The six independently completed troubleshooting tickets demonstrate the separate application of relevant diagnostic techniques, targeted corrective actions, and functional verification.
-
-**Classification: Guided Linux Troubleshooting Practice.**
+The guided practice collection reinforces Linux infrastructure troubleshooting and provides a technical foundation for the six independently completed troubleshooting tickets.
 
 ---
 
 ## Repository Navigation
 
-- [Main Repository](../../README.md)
-- [Server Deployment](../../01-server-deployment/)
-- [System Administration](../../02-system-administration/)
-- [Remote Administration](../../03-remote-administration/)
-- [Troubleshooting](../)
-- [Completed Independent Incidents](../completed-incidents/)
+- [Project Overview](../../README.md)
+- [Server Deployment](../../01-server-deployment/README.md)
+- [System Administration](../../02-system-administration/README.md)
+- [Remote Administration](../../03-remote-administration/README.md)
+- [Troubleshooting Portfolio](../README.md)
+- [Linux Command Reference](../../documentation/command-reference.md)
+- [Linux Troubleshooting Methodology](../../documentation/troubleshooting-methodology.md)
