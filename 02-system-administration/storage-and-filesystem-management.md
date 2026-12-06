@@ -2,137 +2,98 @@
 
 ## Overview
 
-A hands-on Linux system administration exercise focused on
-block-device inspection, filesystem capacity verification,
-and Logical Volume Manager (LVM) architecture.
+This document covers Linux block-device inspection, filesystem capacity verification, Logical Volume Manager (LVM) architecture, and foundational storage troubleshooting within the Ubuntu Server homelab.
 
-Ubuntu Server was deployed using an LVM-based storage
-configuration within a 30 GB VirtualBox virtual disk.
+Ubuntu Server was deployed using an LVM-based storage configuration within a 30 GB VirtualBox virtual disk.
 
-The storage configuration was inspected to identify the
-relationships between the virtual disk, physical partition,
-physical volume, volume group, logical volume, and mounted
-root filesystem.
+I inspected the resulting storage configuration to identify the relationships between the virtual disk, partition, physical volume, volume group, logical volume, and mounted root filesystem.
 
-The exercise established important distinctions between
-provisioned virtual disk capacity, allocated logical volume
-capacity, available filesystem space, and unallocated
-volume group capacity.
+The exercise established important distinctions between provisioned storage capacity, logical volume allocation, available filesystem space, and unallocated volume group capacity.
 
-The resulting storage baseline provides a foundation for
-Linux capacity investigation, filesystem troubleshooting,
-and future storage expansion.
+**Activity classification:** Foundational guided administration and troubleshooting.
 
-## Administration Objectives
+## Objectives
 
 - Inspect Linux block devices and partitions.
 - Identify storage device and mount-point relationships.
-- Inspect filesystem capacity and available space.
-- Identify LVM physical volumes.
-- Inspect volume group capacity and allocation.
-- Identify logical volumes and their associated volume groups.
+- Inspect filesystem capacity and utilization.
+- Identify LVM physical volumes, volume groups, and logical volumes.
 - Interpret allocated and unallocated LVM capacity.
-- Distinguish logical volume capacity from filesystem capacity.
-- Establish a known-good storage configuration baseline.
+- Distinguish block-device capacity from filesystem capacity.
+- Establish a documented storage configuration baseline.
 - Develop a structured storage troubleshooting methodology.
-- Recognize operational risks associated with storage changes.
+- Recognize storage modification and data availability risks.
+- Establish foundational knowledge for future storage expansion.
 
 ## Lab Environment
 
 | Component | Configuration |
 |---|---|
 | Host operating system | Windows 10 |
-| Virtualization platform | Oracle VirtualBox 7.2.14 |
-| Virtual machine name | Ubuntu-Server01 |
-| Linux hostname | `ubuntu-server01` |
+| Hypervisor | Oracle VirtualBox 7.2.14 |
+| Virtual machine | Ubuntu-Server01 |
+| Linux hostname | ubuntu-server01 |
 | Guest operating system | Ubuntu Server 24.04 LTS |
 | CPU allocation | 2 vCPUs |
 | Memory allocation | 3 GB RAM |
 | Virtual disk capacity | 30 GB |
 | Storage architecture | LVM |
-| LVM partition | `/dev/sda3` |
-| Volume group | `ubuntu-vg` |
-| Logical volume | `ubuntu-lv` |
-| Root mount point | `/` |
-| Exercise classification | Guided storage inspection |
+| LVM partition | /dev/sda3 |
+| Volume group | ubuntu-vg |
+| Logical volume | ubuntu-lv |
+| Root mount point | / |
 
 ## Technologies & Tools
 
-| Technology or Tool | Application |
-|---|---|
-| Ubuntu Server | Linux system administration |
-| Oracle VirtualBox | Virtual disk provisioning |
-| Linux block-device subsystem | Storage device representation |
-| Logical Volume Manager | Storage allocation and organization |
-| `lsblk` | Block-device hierarchy inspection |
-| `df` | Mounted filesystem capacity inspection |
-| `pvs` | Physical volume inspection |
-| `vgs` | Volume group inspection |
-| `lvs` | Logical volume inspection |
+- Ubuntu Server
+- Oracle VirtualBox
+- Linux block-device subsystem
+- Logical Volume Manager (LVM)
+- lsblk
+- df
+- pvs
+- vgs
+- lvs
 
-## Storage Architecture
+---
 
-### Virtual Disk Provisioning
+## 1. Virtual Disk Provisioning
 
-A 30 GB virtual disk was assigned to Ubuntu-Server01
-during virtual machine deployment.
+A 30 GB virtual disk was assigned to Ubuntu-Server01 during virtual machine deployment.
 
-This value represents the provisioned virtual disk
-capacity presented to the guest operating system.
+This value represents the provisioned virtual disk capacity presented to the guest operating system.
 
-It does not necessarily represent the amount of physical
-storage consumed by the virtual disk on the host.
+It does not necessarily represent the amount of physical storage consumed on the Windows host.
 
-Actual host storage consumption can depend on the
-virtual disk format, allocation method, and stored data.
+Actual host storage consumption can depend on the virtual disk format, allocation method, and stored data.
 
-During Ubuntu Server installation, storage was configured
-using LVM.
+During Ubuntu Server installation, the installer configured storage using LVM.
 
-The resulting storage architecture included a partition
-containing an LVM physical volume, a volume group, and
-a logical volume containing the root filesystem.
+The resulting configuration included a partition containing an LVM physical volume, a volume group, and a logical volume associated with the root filesystem.
 
-The full virtual disk capacity was not immediately
-allocated to the root logical volume.
+The entire virtual disk capacity was not immediately allocated to the root logical volume.
 
-### Documented Storage Topology
+See [Ubuntu Server Virtual Machine Deployment](../01-server-deployment/virtual-machine-deployment.md) for the deployment procedure.
+
+---
+
+## 2. Documented Storage Architecture
+
+The original lab records the following approximate storage relationships.
 
 ```mermaid
 flowchart TD
-    A["Virtual Disk - 30 GB"]
-    B["/dev/sda3 - Approx. 28 GB"]
-    C["LVM Physical Volume"]
-    D["ubuntu-vg - Approx. 28 GB"]
-    E["ubuntu-lv - Approx. 14 GB"]
-    F["Free VG Extents - Approx. 14 GB"]
-    G["Root Filesystem /"]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    D --> F
-    E --> G
+    A["Virtual Disk - 30 GB"] --> B["/dev/sda3 - Approx. 28 GB"]
+    B --> C["LVM Physical Volume"]
+    C --> D["ubuntu-vg - Approx. 28 GB"]
+    D --> E["ubuntu-lv - Approx. 14 GB"]
+    D --> F["Unallocated VG Capacity - Approx. 14 GB"]
+    E --> G["Root Filesystem /"]
 ```
-
-The diagram reconstructs the approximate storage
-relationships recorded in the original lab documentation.
-
-It represents the LVM portion of the virtual disk
-rather than a complete partition-table export.
-
-The physical volume represents the LVM-managed storage
-initialized within `/dev/sda3`, not a separate underlying
-physical disk.
-
-Other partitions, exact partition boundaries, filesystem
-types, and sector allocations are not reproduced because
-the relevant source sections do not retain those details.
 
 ### Storage Allocation Summary
 
-| Storage Component | Documented Capacity |
+| Storage component | Documented capacity |
 |---|---|
 | Virtual disk | 30 GB |
 | LVM partition `/dev/sda3` | Approximately 28 GB |
@@ -140,165 +101,119 @@ the relevant source sections do not retain those details.
 | Logical volume `ubuntu-lv` | Approximately 14 GB |
 | Unallocated volume group capacity | Approximately 14 GB |
 
-The capacity values are approximate figures retained
-from the original written lab records.
+The capacity values reproduce the approximate figures retained in the original written documentation.
 
-They are not exact byte-level measurements.
+They are not exact byte-level measurements or a current capacity report.
 
-The original documentation uses GB terminology.
+The original source uses GB terminology. The exact distinction between decimal gigabytes and binary gibibytes in the original command output is not established.
 
-The exact distinction between decimal gigabytes and
-binary gibibytes in the original command output is
-not established.
+The diagram reconstructs the documented LVM storage relationships rather than reproducing a complete partition table.
 
-## Linux Storage Layers
+Other partitions, exact partition boundaries, filesystem metadata, and sector allocations are not reproduced because the relevant source passages do not retain those details.
 
-The documented storage configuration established the
-following relationships.
+---
 
-| Storage Layer | Documented Component |
+## 3. Linux Storage Layers
+
+Understanding the storage hierarchy is important because different administrative commands inspect different layers.
+
+| Storage layer | Documented component |
 |---|---|
 | Virtual disk | VirtualBox virtual disk |
-| Partition | `/dev/sda3` |
-| Physical volume | LVM physical volume on `/dev/sda3` |
-| Volume group | `ubuntu-vg` |
-| Logical volume | `ubuntu-lv` |
+| Partition | /dev/sda3 |
+| Physical volume | LVM physical volume on /dev/sda3 |
+| Volume group | ubuntu-vg |
+| Logical volume | ubuntu-lv |
 | Filesystem | Root filesystem |
-| Mount point | `/` |
-
-Each storage layer provides different diagnostic
-information.
+| Mount point | / |
 
 ### Block Device & Partition
 
-The virtual disk is presented to Ubuntu Server as
-a block device.
+A block device provides access to storage through block-oriented operations.
 
-Partitions divide the disk address space into
-separately identifiable regions.
+Partitions divide a disk's address space into separately identifiable regions.
 
-The documented LVM configuration used:
+The documented partition:
 
 ```text
 /dev/sda3
 ```
 
-This partition contained the LVM physical volume
-rather than directly containing the mounted root
-filesystem.
+contained the LVM physical volume rather than directly containing the mounted root filesystem.
 
-### Physical Volume
+### Physical Volume (PV)
 
-An LVM physical volume is a block device or partition
-initialized for use by LVM.
+An LVM physical volume is a block device or partition initialized for use by LVM.
 
-In this lab, the physical volume was associated
-with `/dev/sda3`.
+In this lab, the physical volume was associated with `/dev/sda3`.
 
-It contributed storage capacity to the documented
-volume group.
+It contributed storage capacity to the documented volume group.
 
-The physical volume was established through the
-installation's storage configuration.
+The physical volume was established through the Ubuntu installer's storage configuration.
 
-Manual physical volume initialization was not
-documented as a separate administration exercise.
+Manual physical volume initialization was not documented as a separate practical exercise.
 
-### Volume Group
+### Volume Group (VG)
 
-The volume group was identified as:
+A volume group combines storage capacity from one or more physical volumes.
+
+The documented volume group was:
 
 ```text
 ubuntu-vg
 ```
 
-A volume group combines storage capacity from one
-or more physical volumes.
+LVM organizes physical volume capacity into allocation units called physical extents.
 
-LVM organizes this capacity into allocation units
-called physical extents.
+Under conventional LVM allocation, available physical extents can be assigned to logical volumes.
 
-For conventional LVM allocation, available physical
-extents can be assigned to logical volumes.
+The documented volume group contained approximately 28 GB of capacity, with approximately 14 GB allocated to the root logical volume and approximately 14 GB remaining unallocated.
 
-The documented volume group had approximately 28 GB
-of capacity.
+### Logical Volume (LV)
 
-Approximately 14 GB was allocated to the documented
-root logical volume, with approximately 14 GB
-remaining unallocated.
+A logical volume provides a virtual block device managed through LVM.
 
-### Logical Volume
-
-The logical volume was identified as:
+The documented logical volume was:
 
 ```text
 ubuntu-lv
 ```
 
-A logical volume provides a virtual block device
-allocated from a volume group.
+It belonged to the `ubuntu-vg` volume group and provided approximately 14 GB of block-device capacity for the root filesystem.
 
-The documented logical volume provided approximately
-14 GB of capacity for the root filesystem.
+Logical volume capacity and filesystem capacity are related but distinct.
 
-Logical volume capacity and filesystem capacity
-are related but distinct.
-
-Increasing the capacity of a logical volume does
-not necessarily increase usable filesystem capacity
-unless the filesystem is also appropriately expanded.
-
-This distinction applies to the conventional LVM
-storage allocation model discussed in this exercise.
-
-Other configurations, including thin-provisioned
-logical volumes, can have different allocation
-and capacity-management behavior.
-
-No logical volume expansion or filesystem resizing
-was performed in the documented primary exercise.
+Increasing logical volume capacity does not automatically make the additional space usable through normal filesystem operations unless the filesystem is also appropriately expanded.
 
 ### Filesystem & Mount Point
 
-The root filesystem was associated with:
+The root filesystem was mounted at:
 
 ```text
 /
 ```
 
-The root mount point provides the starting point
-of the Linux filesystem hierarchy.
+The root mount point provides the starting point of the Linux filesystem hierarchy.
 
-The original documentation establishes the relationship
-between `ubuntu-lv` and the root filesystem.
+The original documentation establishes the relationship between `ubuntu-lv` and the root filesystem.
 
-The exact filesystem type, filesystem metadata,
-and device-mapper path are not retained in the
-relevant source sections.
+The exact filesystem type, filesystem metadata, and device-mapper path are not retained in the inspected primary storage passages.
 
-No unsupported filesystem type or exact device-mapper
-path is assumed.
+No unsupported filesystem type or exact device-mapper path is assumed.
 
-## Block-Device Inspection
+---
 
-### Inspect Storage Device Relationships
+## 4. Block-Device Inspection
 
-The following command was executed:
+During the system baseline exercise, I inspected the storage device hierarchy using:
 
 ```bash
 lsblk
 ```
 
-The command was used to inspect the relationships
-between block devices, partitions, logical volumes,
-and mount points.
+This command was used to identify relationships between disks, partitions, LVM logical volumes, and mount points.
 
-The original documentation records that the storage
-hierarchy was identified using this command together
-with the LVM inspection utilities.
-
-Typical information available through `lsblk` includes:
+### Common Output Fields
 
 | Field | Interpretation |
 |---|---|
@@ -307,64 +222,50 @@ Typical information available through `lsblk` includes:
 | TYPE | Device classification |
 | MOUNTPOINTS | Associated filesystem mount points |
 
-The exact default output columns can vary according
-to the installed utility version.
+Default output columns can vary according to the installed utility version.
 
-Common device classifications relevant to the
-documented environment include:
+### Relevant Device Classifications
 
-| Device Type | Interpretation |
+| Classification | Interpretation |
 |---|---|
-| `disk` | Disk block device |
-| `part` | Disk partition |
-| `lvm` | LVM logical volume |
+| disk | Disk block device |
+| part | Disk partition |
+| lvm | LVM logical volume |
 
-These classifications provide supplementary
-interpretation of the documented storage architecture.
+These fields and classifications provide supplementary interpretation of the documented storage architecture.
 
-A complete original `lsblk` output is not retained.
+They are not reproduced as an original terminal capture.
 
-### Documented Inspection Results
+### Documented Result
 
-The storage inspection established the relationships
-between:
+The inspection established the relationship between:
 
-- The virtual disk assigned to Ubuntu-Server01.
-- The partition containing the LVM physical volume.
+- The provisioned virtual disk.
+- The partition associated with LVM.
 - The LVM-managed logical volume.
 - The mounted root filesystem.
 
-The command provided visibility into the storage
-device hierarchy.
+The command provided visibility into the block-device hierarchy.
 
-It did not independently establish the amount of
-filesystem space currently available for file creation.
+It did not independently establish the amount of filesystem space available for ordinary file creation.
 
 Filesystem capacity was inspected separately.
 
-## Filesystem Capacity Inspection
+---
 
-### Inspect Mounted Filesystems
+## 5. Filesystem Capacity Inspection
 
-The following command was executed:
+I inspected mounted filesystem capacity and usage using:
 
 ```bash
 df -h
 ```
 
-The command displays capacity and usage information
-for mounted filesystems.
+The `-h` option displays values in human-readable units.
 
-The `-h` option presents values in human-readable
-units.
+GNU df uses powers of 1024 when scaling values with this option.
 
-GNU `df -h` uses powers of 1024 when scaling
-capacity values.
-
-The original documentation's approximate GB terminology
-is preserved without reconstructing exact command output.
-
-Relevant output fields commonly include:
+### Common Output Fields
 
 | Field | Interpretation |
 |---|---|
@@ -375,110 +276,99 @@ Relevant output fields commonly include:
 | Use% | Reported filesystem utilization |
 | Mounted on | Associated mount point |
 
-Available space can differ from total capacity minus
-used space because of reserved blocks, filesystem
-metadata, and filesystem-specific accounting behavior.
+Available space can differ from total capacity minus used space because of reserved blocks and filesystem-specific accounting behavior.
 
-The reported utilization percentage is not necessarily
-equivalent to a simple calculation of used space
-divided by total capacity.
+The reported utilization percentage is not necessarily equivalent to a simple calculation of used space divided by total capacity.
 
-Available filesystem space does not independently
-guarantee successful write operations.
+Available filesystem space also does not independently guarantee successful write operations.
 
-Quotas, permissions, inode availability, read-only
-mounts, and other restrictions can affect whether
-an application can write successfully.
+Other conditions can affect writes, including:
 
-The original documentation confirms that filesystem
-capacity and usage were inspected.
+- File and directory permissions.
+- Filesystem quotas.
+- Inode availability.
+- Read-only mounts.
+- Filesystem-specific restrictions.
 
-Exact values for used space, available space, and
-utilization percentage are not retained in the
-relevant written records.
+The original lab confirms that filesystem capacity and usage were inspected.
 
-The approximately 14 GB logical volume capacity
-must not be interpreted as 14 GB of free filesystem
-space.
+Exact values for used space, available space, and utilization percentage are not retained in the relevant primary source passages.
 
-### Block Devices vs. Filesystem Capacity
+The approximately 14 GB logical volume capacity must not be interpreted as 14 GB of available filesystem space.
 
-| Command | Diagnostic Focus |
+---
+
+## 6. Block Devices vs. Filesystem Capacity
+
+The original source explicitly distinguishes the two storage inspection perspectives.
+
+| Command | Diagnostic focus |
 |---|---|
-| `lsblk` | Block devices and storage hierarchy |
-| `df -h` | Mounted filesystem capacity and utilization |
+| `lsblk` | Disk, partition, LVM, and mount-point relationships |
+| `df -h` | Mounted filesystem capacity and current usage |
 
-A block device can exist without containing a
-mounted filesystem.
-
-A mounted filesystem can report less usable capacity
-than the underlying block device.
-
-Unallocated capacity within a conventional LVM volume
-group is not automatically available for ordinary
-file creation inside an existing filesystem.
-
-Both commands were used to inspect different layers
-of the documented storage configuration.
-
-## LVM Configuration Inspection
-
-The LVM configuration was inspected using:
-
-```bash
-sudo pvs
-sudo vgs
-sudo lvs
+```mermaid
+flowchart TD
+    A["Linux Storage Investigation"] --> B["lsblk"]
+    A --> C["df -h"]
+    B --> D["Block-Device Hierarchy"]
+    B --> E["Partition and LVM Relationships"]
+    C --> F["Filesystem Capacity"]
+    C --> G["Used and Available Space"]
 ```
 
-These commands provided complementary views of the
-physical volume, volume group, and logical volume
-relationships.
+A block device can exist without containing a mounted filesystem.
 
-They were used for inspection rather than modifying
-the storage configuration.
+A mounted filesystem can report less usable capacity than the underlying block device.
 
-### Physical Volume Inspection
+Unallocated LVM volume group capacity is not automatically available for ordinary file creation inside an existing filesystem.
 
-The following command was executed:
+Both commands were used because they inspect different properties of the storage configuration.
+
+---
+
+## 7. LVM Physical Volume Inspection
+
+I inspected the physical volume configuration using:
 
 ```bash
 sudo pvs
 ```
 
-The command displays summary information about LVM
-physical volumes.
+This command displays summary information about LVM physical volumes.
 
-Common output fields include:
+### Common Output Fields
 
 | Field | Interpretation |
 |---|---|
 | PV | Physical volume device |
 | VG | Associated volume group |
-| PSize | Physical volume capacity |
+| PSize | Reported physical volume capacity |
 | PFree | Unallocated physical volume capacity |
 
-The command was used to identify the physical volume
-associated with the documented LVM configuration.
+### Documented Result
 
-The original lab records identify `/dev/sda3` as
-the partition contributing storage capacity to LVM.
+The original storage architecture identifies `/dev/sda3` as the partition contributing capacity to LVM.
 
-Exact physical volume output fields and numerical
-allocation values are not retained.
+The physical volume was associated with the documented `ubuntu-vg` volume group.
 
-### Volume Group Inspection
+The complete original command output and exact physical volume allocation values are not retained.
 
-The following command was executed:
+The command was used for inspection rather than physical volume creation or modification.
+
+---
+
+## 8. LVM Volume Group Inspection
+
+I inspected the volume group configuration using:
 
 ```bash
 sudo vgs
 ```
 
-The command displays summary information about
-available LVM volume groups.
+This command displays summary information about LVM volume groups.
 
-Common output fields include:
+### Common Output Fields
 
 | Field | Interpretation |
 |---|---|
@@ -488,6 +378,8 @@ Common output fields include:
 | VSize | Total volume group capacity |
 | VFree | Unallocated volume group capacity |
 
+### Documented Result
+
 The documented volume group was:
 
 ```text
@@ -496,29 +388,27 @@ ubuntu-vg
 
 Its approximate capacity was 28 GB.
 
-The documented storage relationship indicates that
-approximately 14 GB remained unallocated within
-the volume group.
+The original storage relationship indicates that approximately 14 GB remained unallocated within the volume group.
 
-This unallocated capacity represents available
-physical extents that could potentially be assigned
-to logical volumes.
+This capacity represents LVM allocation space that could potentially be assigned to logical volumes.
 
-It is not equivalent to available space inside
-the root filesystem.
+It is not equivalent to available space inside the root filesystem.
 
-### Logical Volume Inspection
+The original exercise did not establish manual volume group creation, extension, or reduction.
 
-The following command was executed:
+---
+
+## 9. LVM Logical Volume Inspection
+
+I inspected the logical volume configuration using:
 
 ```bash
 sudo lvs
 ```
 
-The command displays summary information about
-LVM logical volumes.
+This command displays summary information about LVM logical volumes.
 
-Common output fields include:
+### Common Output Fields
 
 | Field | Interpretation |
 |---|---|
@@ -527,37 +417,28 @@ Common output fields include:
 | Attr | Logical volume attributes |
 | LSize | Logical volume capacity |
 
-The documented logical volume was:
+### Documented Result
 
-```text
-ubuntu-lv
-```
+| Property | Recorded configuration |
+|---|---|
+| Logical volume | ubuntu-lv |
+| Associated volume group | ubuntu-vg |
+| Approximate capacity | 14 GB |
+| Associated filesystem | Root filesystem |
 
-The logical volume belonged to:
+The complete original logical volume attribute string and other output fields are not retained.
 
-```text
-ubuntu-vg
-```
+No snapshot, thin-provisioning, RAID, or encryption configuration is inferred from the available storage records.
 
-Its approximate capacity was 14 GB.
+The exercise established logical volume inspection and recognition rather than manual logical volume creation or resizing.
 
-The logical volume was associated with the mounted
-root filesystem.
+---
 
-The complete logical volume attribute string and
-other original output fields are not retained.
+## 10. Storage Capacity Interpretation
 
-No snapshot, thin-provisioning, RAID, or encryption
-configuration is inferred from the available records.
+The exercise demonstrated that storage capacity exists at multiple infrastructure layers.
 
-## Storage Capacity Interpretation
-
-### Allocated vs. Unallocated Capacity
-
-The exercise demonstrated that storage capacity
-can exist at different infrastructure layers.
-
-| Capacity Type | Interpretation |
+| Capacity type | Interpretation |
 |---|---|
 | Virtual disk capacity | Provisioned guest storage capacity |
 | Partition capacity | Storage assigned to a disk partition |
@@ -565,11 +446,10 @@ can exist at different infrastructure layers.
 | Volume group capacity | Pooled LVM storage capacity |
 | Logical volume capacity | Capacity assigned to a logical volume |
 | Filesystem capacity | Capacity managed by the filesystem |
-| Available filesystem space | Reported available filesystem capacity |
-| Unallocated VG capacity | Available LVM physical extents |
+| Available filesystem space | Space reported as available for filesystem allocation |
+| Unallocated VG capacity | LVM capacity not currently assigned to logical volumes |
 
-These measurements should not be treated as
-interchangeable.
+These measurements should not be treated as interchangeable.
 
 ### Documented Allocation Relationship
 
@@ -579,156 +459,98 @@ Allocated logical volume:    ~14 GB
 Unallocated VG capacity:     ~14 GB
 ```
 
-The figures represent the approximate storage
-relationship documented during deployment.
+These values represent the approximate storage relationship documented during deployment.
 
-They are not a complete or current capacity report.
-
-LVM metadata, allocation units, filesystem overhead,
-and display rounding can affect exact capacity values.
+LVM metadata, allocation units, filesystem overhead, and display rounding can affect exact capacity measurements.
 
 ### Capacity Investigation Reference
 
-| Diagnostic Question | Relevant Command |
+| Administrative question | Appropriate inspection |
 |---|---|
-| What capacity does the filesystem report? | `df -h` |
-| What capacity remains unallocated in the VG? | `sudo vgs` |
-| How large is the logical volume? | `sudo lvs` |
-| Which block devices and partitions exist? | `lsblk` |
-| Which physical volumes contribute to LVM? | `sudo pvs` |
+| What storage devices are visible? | lsblk |
+| Which filesystems are mounted and how much space is available? | df -h |
+| Which devices contribute storage to LVM? | sudo pvs |
+| How much volume group capacity remains unallocated? | sudo vgs |
+| How much capacity is assigned to logical volumes? | sudo lvs |
 
-A filesystem can approach its capacity limit even
-when its associated volume group retains unallocated
-storage.
+### Conventional LVM Allocation
 
-For a conventional LVM-backed filesystem, using
-that additional capacity generally requires an
-appropriate logical volume allocation and filesystem
-expansion procedure.
+The storage relationship is explained using the conventional LVM allocation model.
 
-The original lab established this architectural
-distinction but did not document an actual
-filesystem-capacity exhaustion incident within
-the primary storage exercise.
+Other configurations, including thin-provisioned logical volumes, can have different allocation and capacity-management behavior.
 
-## Supplementary Storage Troubleshooting Methodology
+The original source does not retain sufficient logical volume attributes to establish every advanced LVM configuration property.
 
-The storage inspection exercise provides a foundation
-for investigating capacity-related Linux problems.
+---
 
-The following workflow represents supplementary
-troubleshooting methodology derived from the
-documented storage architecture.
+## 11. Original Storage Inspection Sequence
 
-```mermaid
-flowchart TD
-    A["Identify Affected Application or Path"]
-    B["Identify Filesystem and Mount Point"]
-    C["Inspect Capacity and Inode Availability"]
-    D["Investigate Storage Consumption"]
-    E["Inspect Block-Device Hierarchy"]
-    F["Inspect Directory Usage"]
-    G["Investigate Deleted-Open Files"]
-    H{"LVM Managed?"}
-    I["Inspect PV, VG and LV Allocation"]
-    J["Assess Non-LVM Storage"]
-    K["Identify Cause and Required Action"]
-    L["Apply Authorized Targeted Remediation"]
-    M["Verify Filesystem, Application and Logs"]
-
-    A --> B
-    B --> C
-    C --> D
-    C --> E
-    D --> F
-    D --> G
-    E --> H
-    H -->|Yes| I
-    H -->|No| J
-    F --> K
-    G --> K
-    I --> K
-    J --> K
-    K --> L
-    L --> M
-```
-
-The workflow emphasizes identifying the affected
-filesystem and storage layer before making changes.
-
-The individual diagnostic branches should be selected
-according to the reported symptoms.
-
-It does not represent an additional storage incident
-completed during the original primary lab.
-
-### Step 1 — Identify the Affected Filesystem
-
-Determine which filesystem contains the affected
-application path or directory.
-
-A storage problem affecting one mounted filesystem
-does not necessarily indicate that every filesystem
-on the server is full.
-
-A supplementary diagnostic command is:
+The original Primary Lab Document explicitly records the following five storage inspection commands.
 
 ```bash
-findmnt --target /var
-```
-
-The command identifies the filesystem associated
-with the specified path.
-
-The `/var` path is an illustrative example and
-should be replaced with the actual affected path
-when investigating an incident.
-
-### Step 2 — Inspect Capacity & Inode Availability
-
-```bash
+lsblk
 df -h
-df -i
+sudo pvs
+sudo vgs
+sudo lvs
 ```
 
-Inspect reported filesystem capacity, available
-space, utilization, and inode availability where
-applicable.
+### Inspection Summary
 
-The `df -h` command was executed during the
-original storage exercise.
+| Command | Documented purpose |
+|---|---|
+| lsblk | Identify block-device and mount-point relationships. |
+| df -h | Inspect filesystem capacity and current usage. |
+| sudo pvs | Identify physical volume information. |
+| sudo vgs | Inspect volume group information. |
+| sudo lvs | Inspect logical volume information. |
 
-The `df -i` command is included as supplementary
-diagnostic guidance.
+These commands were used to establish and interpret the server's storage configuration.
 
-A file-creation failure may result from exhausted
-data-block capacity or, on applicable filesystems,
-limited inode availability.
+They did not perform storage allocation changes.
 
-Other causes, including permissions, quotas, and
-read-only mounts, should also be considered.
+See [Linux System Baseline & Resource Verification](../01-server-deployment/system-baseline.md) for the broader system baseline exercise.
+
+---
+
+## 12. Supplementary Storage Troubleshooting Methodology
+
+The following workflow extends the foundational storage inspection exercise with supplementary troubleshooting guidance.
+
+It does not represent an additional completed storage incident.
+
+### Step 1 — Identify the Affected Resource
+
+Determine:
+
+- Which application or service is affected.
+- Which file or directory cannot be accessed or modified.
+- Which filesystem contains the affected path.
+- Whether the reported problem involves capacity, permissions, availability, or another condition.
+
+### Step 2 — Inspect Filesystem Capacity
+
+```bash
+df -h /
+df -i /
+```
+
+These examples inspect the root filesystem's block capacity and inode availability.
+
+For an incident involving another filesystem, the commands should target the actual affected path.
 
 ### Step 3 — Investigate Storage Consumption
 
-Where filesystem usage indicates a capacity problem,
-investigate the directories and processes contributing
-to storage consumption.
+Determine whether space is consumed by:
 
-Supplementary diagnostic examples include:
+- Application data.
+- Logs.
+- Temporary files.
+- Package caches.
+- Deleted files still held open by processes.
+- Other application-specific resources.
 
-```bash
-sudo du -xhd1 /var
-sudo lsof +L1
-```
-
-Directory usage inspection can identify areas
-consuming substantial filesystem space.
-
-Open-file inspection can help identify unlinked
-files that remain referenced by running processes.
-
-Neither command is presented as an executed
-storage investigation in the primary lab.
+Do not remove files solely because they consume significant storage.
 
 ### Step 4 — Inspect the Storage Hierarchy
 
@@ -736,17 +558,11 @@ storage investigation in the primary lab.
 lsblk
 ```
 
-Identify the block device associated with the
-affected filesystem.
-
-Determine whether the storage is provided through
-a conventional partition, an LVM logical volume,
-or another storage configuration.
+Identify the relationship between the affected filesystem and its underlying storage device.
 
 ### Step 5 — Inspect LVM Allocation
 
-For an LVM-managed filesystem, inspect the associated
-storage layers:
+When the affected storage uses LVM:
 
 ```bash
 sudo pvs
@@ -754,67 +570,61 @@ sudo vgs
 sudo lvs
 ```
 
-Determine:
+Determine whether the volume group has available capacity and identify the relevant logical volume.
 
-- Which physical volumes contribute capacity.
-- Which volume group contains the logical volume.
-- How much capacity is allocated to the logical volume.
-- Whether the volume group has available physical extents.
+### Step 6 — Determine an Appropriate Corrective Action
 
-Available volume group capacity may provide an
-option for future expansion.
-
-It does not independently establish that expansion
-is required or appropriate.
-
-### Step 6 — Determine the Appropriate Corrective Action
-
-Possible corrective actions depend on the identified
-cause and operational requirements.
+Possible corrective actions depend on the confirmed condition.
 
 Examples include:
 
-- Investigating unexpected storage consumption.
-- Reviewing application log retention.
 - Removing authorized disposable files.
-- Correcting an affected application configuration.
-- Planning logical volume and filesystem expansion.
-- Investigating filesystem or underlying storage errors.
+- Correcting a verified permission problem.
+- Restoring an expected mount.
+- Addressing excessive log growth.
+- Correcting an inode exhaustion condition.
+- Planning an appropriate storage expansion.
 
-These are supplementary remediation possibilities.
+These are possible remediation categories, not actions automatically justified by a storage-related symptom.
 
-No such corrective action is presented as an
-additional completed primary storage procedure.
+### Step 7 — Verify the Original Problem
 
-### Step 7 — Verify the Result
+After an authorized corrective action:
 
-Following an authorized corrective action, verification
-should address the affected storage layer and the
-original operational symptom.
+- Repeat the relevant capacity or configuration checks.
+- Retest the original failed operation.
+- Confirm the intended functional result.
+- Document the corrective action and remaining limitations.
 
-Potential verification areas include:
+### Diagnostic Workflow
 
-- Filesystem capacity and available space.
-- Inode availability, where applicable.
-- Logical volume allocation.
-- Volume group capacity.
-- Mount-point availability.
-- Application write operations.
-- Relevant system and application logs.
+```mermaid
+flowchart TD
+    A["Storage-Related Failure Reported"] --> B["Identify Affected Path and Filesystem"]
+    B --> C["Inspect Block and Inode Capacity"]
+    C --> D["Inspect Permissions and Mount State"]
+    D --> E["Investigate Storage Consumption"]
+    E --> F["Inspect Underlying Storage Hierarchy"]
+    F --> G["Inspect LVM Allocation if Applicable"]
+    G --> H{"Cause Supported by Evidence?"}
+    H -->|No| I["Collect Additional Evidence"]
+    I --> B
+    H -->|Yes| J["Apply Authorized Targeted Correction"]
+    J --> K["Retest Original Operation"]
+    K --> L["Verify and Document Result"]
+```
 
-The original exercise established a storage baseline.
+The appropriate diagnostic sequence depends on the symptoms and available evidence.
 
-It did not include a documented storage remediation
-procedure requiring these post-change tests.
+Not every step is required during every storage investigation.
 
-## Supplementary Storage Diagnostics
+---
 
-The following commands provide additional diagnostic
-options for Linux storage investigations.
+## 13. Supplementary Storage Diagnostics
 
-They represent supplementary examples rather than
-additional procedures confirmed during the primary
-lab exercise.
+The following commands extend the original storage inspection exercise.
+
+They are provided as technical reference rather than additional documented actions from the foundational practical sequence.
 
 ### Filesystem Identification
 
@@ -822,18 +632,21 @@ lab exercise.
 lsblk -f
 ```
 
-The command displays filesystem-related information
-associated with block devices.
+Displays filesystem-related information associated with block devices.
 
-Depending on the available metadata, output can
-include filesystem types, labels, UUIDs, and
-mount points.
+Depending on the device and available metadata, the output can include filesystem types, labels, UUIDs, and mount points.
 
-This can help establish the relationship between
-a block device and its filesystem.
+This can help identify the filesystem type before selecting a filesystem-specific administrative procedure.
 
-Filesystem identifiers and labels should be reviewed
-before publishing diagnostic output.
+### Explicit Block-Device Columns
+
+```bash
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+```
+
+Requests specific block-device and filesystem-related output columns.
+
+Explicit column selection can improve consistency when interpreting or documenting command output.
 
 ### Filesystem Type & Capacity
 
@@ -841,18 +654,7 @@ before publishing diagnostic output.
 df -hT
 ```
 
-The `-T` option includes filesystem type information
-alongside the capacity report.
-
-Identifying the filesystem type is important before
-selecting filesystem-specific administration or
-resizing procedures.
-
-Different filesystem types can require different
-tools and operational conditions.
-
-The original primary lab document does not establish
-the exact root filesystem type.
+Displays human-readable filesystem capacity information and filesystem types.
 
 ### Inspect the Root Filesystem
 
@@ -860,64 +662,57 @@ the exact root filesystem type.
 df -h /
 ```
 
-The command reports capacity information for the
-filesystem containing the specified path.
+Displays capacity information for the filesystem containing the root directory.
 
-This provides a focused view of the root filesystem
-rather than listing every mounted filesystem.
-
-### Mount Configuration Inspection
+### Identify the Filesystem Containing a Path
 
 ```bash
-findmnt
-findmnt /
-findmnt --target /var
+findmnt --target /
 ```
 
-| Command | Purpose |
-|---|---|
-| `findmnt` | Inspect mounted filesystem relationships |
-| `findmnt /` | Inspect the root mount |
-| `findmnt --target /var` | Identify the filesystem containing `/var` |
+Identifies the mounted filesystem associated with the specified target path.
 
-Mount inspection can help distinguish a missing
-or incorrect mount from a filesystem-capacity
-problem.
+For another affected path, substitute the relevant existing path.
 
-No mount failure was documented during the primary
-storage inspection exercise.
+### Verify an Exact Mount Point
+
+```bash
+findmnt --mountpoint /
+```
+
+Checks for a filesystem mounted at the specified mount point.
+
+This differs from identifying the filesystem containing an arbitrary path.
+
+The distinction is important when investigating an expected mount that may be missing.
+
+### Persistent Mount Configuration
+
+```bash
+cat /etc/fstab
+```
+
+Inspects the filesystem table used for configured mount information.
+
+The presence of an entry does not independently establish that the corresponding filesystem is currently mounted.
+
+Runtime mount state should be inspected separately.
+
+The original foundational storage exercise did not establish an fstab modification.
 
 ### Directory Space Consumption
 
 ```bash
-sudo du -xhd1 /var
+sudo du -x -h --max-depth=1 /var
 ```
 
-The command provides a summarized view of allocated
-storage consumption for `/var` and its immediate
-subdirectories.
+Displays estimated disk usage for `/var` and its immediate subdirectories without descending into other filesystems.
 
-| Option | Purpose |
-|---|---|
-| `-x` | Avoid descending into other filesystems |
-| `-h` | Display human-readable sizes |
-| `-d1` | Limit reporting depth to one level |
+The command can assist in identifying directories consuming substantial storage.
 
-This can help identify directories contributing
-to storage consumption.
+The `-x` option limits traversal to the starting filesystem.
 
-The `du` utility measures allocated space associated
-with filesystem objects it can inspect.
-
-The `df` utility reports filesystem-level allocation.
-
-Their results may differ because of filesystem
-metadata, deleted files still held open by processes,
-access restrictions, and other allocation behavior.
-
-No directory consumption investigation using this
-command was documented in the primary storage
-exercise.
+The reported values can differ from df because the commands measure different properties.
 
 ### Deleted Files Held Open by Processes
 
@@ -925,26 +720,15 @@ exercise.
 sudo lsof +L1
 ```
 
-Where `lsof` is installed, this command can help
-identify open files with a link count below one.
+When lsof is installed and appropriate privileges are available, this command can identify open files with a link count below one.
 
-An unlinked file may continue consuming filesystem
-space while a process retains an open reference
-to it.
+A deleted file can continue consuming filesystem space while a process retains an open reference to it.
 
-Removing the filename does not necessarily release
-the associated storage immediately.
+The space may not be released until the remaining references are closed.
 
-Storage reclamation normally occurs after the final
-relevant open reference is released, subject to
-filesystem behavior.
+Stopping a process solely to release storage can disrupt applications and dependent services.
 
-Any action involving an affected process should
-account for its operational role, active users,
-and service dependencies.
-
-No deleted-open-file incident was documented during
-the primary storage exercise.
+The original exercise did not establish a deleted-open-file investigation.
 
 ### Inode Availability
 
@@ -952,32 +736,9 @@ the primary storage exercise.
 df -i
 ```
 
-The command reports inode usage for mounted
-filesystems where inode accounting is supported.
+Displays inode usage information for mounted filesystems where meaningful inode statistics are available.
 
-On filesystems with limited available inodes,
-new-file creation can fail even when filesystem
-data-block capacity remains available.
-
-Inode availability and allocation behavior depend
-on the filesystem type.
-
-Some filesystems allocate inodes dynamically,
-while others have more constrained inode allocation.
-
-| Diagnostic Condition | Relevant Inspection |
-|---|---|
-| Filesystem data-block capacity | `df -h` |
-| Filesystem inode availability | `df -i` |
-
-The two commands investigate different resource
-limitations.
-
-Inode exhaustion is included here as supplementary
-technical guidance.
-
-No inode-exhaustion reproduction or remediation is
-claimed based on the primary storage documentation.
+This is useful when investigating file-creation failures despite apparently available data-block capacity.
 
 ### Storage-Related Journal Inspection
 
@@ -985,215 +746,269 @@ claimed based on the primary storage documentation.
 journalctl -k -b -p err
 ```
 
-The command displays accessible current-boot kernel
-journal entries at error priority or higher severity.
+Displays accessible current-boot kernel journal entries at error priority or higher severity.
 
-Kernel journal entries can provide additional
-diagnostic context for storage-related problems.
+Relevant warnings or informational messages may be excluded by the selected severity filter.
 
-The selected priority filter may omit relevant
-warnings or informational messages.
+The absence of matching entries does not establish that the storage subsystem is healthy.
 
-The absence of matching entries does not establish
-that the storage subsystem is healthy.
+Journal availability depends on retained records and access permissions.
 
-Journal visibility depends on retained records and
-the calling user's permissions.
+See [Logging & Log Analysis](logging-and-log-analysis.md) for the foundational journal investigation exercise.
 
-No storage-specific kernel error investigation
-is claimed as a completed primary lab activity.
+---
 
-## Future Storage Expansion Considerations
+## 14. Filesystem Block Capacity vs. Inode Availability
 
-The documented volume group retained approximately
-14 GB of unallocated capacity.
+A filesystem may have available data-block capacity while lacking available inodes for creating additional files.
 
-This provides a foundation for future LVM expansion
-exercises.
+An inode stores filesystem object metadata in filesystems that use inode-based structures.
 
-Available volume group capacity alone does not
-establish that the root logical volume should
-be expanded.
+The available inode capacity and allocation behavior depend on the filesystem implementation.
 
-An expansion procedure should first establish:
+### Diagnostic Comparison
+
+| Command | Property inspected |
+|---|---|
+| `df -h` | Filesystem block capacity and usage |
+| `df -i` | Filesystem inode capacity and usage |
+
+### Supplementary Example
+
+An administrator investigating a file-creation failure might encounter:
+
+```text
+No space left on device
+```
+
+This error can result from exhausted data-block capacity or unavailable inodes, among other filesystem-specific allocation conditions.
+
+The message alone does not identify which condition applies.
+
+Both capacity perspectives should be inspected when relevant.
+
+### Diagnostic Interpretation
+
+```mermaid
+flowchart TD
+    A["File Creation Fails"] --> B["Inspect Affected Filesystem"]
+    B --> C["df -h"]
+    B --> D["df -i"]
+    C --> E["Block Capacity Evidence"]
+    D --> F["Inode Availability Evidence"]
+    E --> G["Correlate with Error and System State"]
+    F --> G
+    G --> H["Determine Supported Cause"]
+```
+
+An inode exhaustion condition can prevent creation of additional files even when significant data-block capacity remains.
+
+Appending data to an existing file does not normally require allocating a new inode for that file.
+
+However, successful application logging can depend on additional operations, available data blocks, permissions, and application behavior.
+
+### Evidence Classification
+
+The foundational storage exercise established storage hierarchy and capacity inspection.
+
+It did not establish a completed inode exhaustion remediation.
+
+Inode exhaustion was addressed in separate troubleshooting activities, which require their own source-specific evidence.
+
+---
+
+## 15. Understanding df and du Differences
+
+The following explanation is supplementary storage troubleshooting knowledge.
+
+### Filesystem-Level Accounting
+
+```bash
+df -h
+```
+
+Reports filesystem-level capacity and usage.
+
+### File and Directory Usage
+
+```bash
+du -h
+```
+
+Estimates storage usage associated with accessible files and directory contents.
+
+The reported values may differ because of:
+
+- Deleted files that remain open.
+- Filesystem metadata.
+- Reserved storage blocks.
+- Sparse files.
+- Hard links.
+- Filesystem-specific allocation behavior.
+- Inaccessible directories.
+- Filesystem mount boundaries.
+
+The commands are complementary rather than interchangeable.
+
+A difference between their reported values does not automatically establish a storage fault.
+
+Additional evidence is required to determine the reason for a particular discrepancy.
+
+The original foundational exercise did not establish a separate df-versus-du discrepancy investigation.
+
+---
+
+## 16. Future Storage Expansion Considerations
+
+The documented volume group retained approximately 14 GB of unallocated capacity.
+
+This provides a foundation for future LVM storage expansion exercises.
+
+Available volume group capacity alone does not establish that the root logical volume should be expanded.
+
+Before performing an expansion, an administrator should establish:
 
 - The affected filesystem and mount point.
 - The current logical volume capacity.
 - The available volume group capacity.
 - The filesystem type.
-- Supported filesystem resizing procedures.
-- The required additional capacity.
+- Supported resizing procedures.
+- Required additional capacity.
 - Application and service dependencies.
 - Backup and recovery requirements.
 
-For conventional LVM-backed storage, logical volume
-expansion increases the capacity of the logical
-block device.
+### Expansion Relationship
 
-The filesystem must also be appropriately expanded
-to make the additional capacity usable through
-normal filesystem operations.
+```mermaid
+flowchart TD
+    A["Identify Storage Expansion Requirement"] --> B["Verify Available VG Capacity"]
+    B --> C["Verify Target LV and Filesystem Type"]
+    C --> D["Confirm Backup and Recovery Requirements"]
+    D --> E["Select Supported Expansion Procedure"]
+    E --> F["Expand Logical Volume"]
+    F --> G["Expand Filesystem as Required"]
+    G --> H["Verify LV and Filesystem Capacity"]
+    H --> I["Verify Application Functionality"]
+```
 
-Depending on the filesystem and administration
-utility, these operations may be performed separately
-or through a supported integrated procedure.
+For conventional LVM-backed storage, logical volume expansion increases the capacity of the logical block device.
 
-The exact procedure must be selected according to
-the actual storage configuration and filesystem
-requirements.
+The filesystem must also be appropriately expanded before the additional capacity becomes available through normal filesystem operations.
 
-No execution of `lvextend`, `lvresize`, `resize2fs`,
-or `xfs_growfs` is claimed.
+Depending on the filesystem and administration utilities, these operations may be performed separately or through a supported integrated procedure.
 
-The original primary lab document identifies
-storage expansion as a future learning area.
+### Relevant Administration Utilities
 
-## Documented Verification Results
-
-| Verification Area | Documented Outcome |
+| Utility | General purpose |
 |---|---|
-| Virtual disk provisioning | 30 GB |
-| LVM-based storage configuration | Established |
-| Block-device inspection | Completed |
-| Filesystem capacity inspection | Completed |
-| Physical volume inspection | Completed |
-| Volume group inspection | Completed |
-| Logical volume inspection | Completed |
-| LVM partition identification | `/dev/sda3` |
-| Volume group identification | `ubuntu-vg` |
-| Logical volume identification | `ubuntu-lv` |
-| Root filesystem relationship | Identified |
-| Approximate logical volume capacity | 14 GB |
-| Approximate unallocated VG capacity | 14 GB |
-| Storage architecture interpretation | Completed |
+| lvextend | Extend logical volume capacity. |
+| lvresize | Modify logical volume capacity. |
+| resize2fs | Resize supported ext-family filesystems. |
+| xfs_growfs | Grow an XFS filesystem. |
 
-The documented results establish successful
-inspection and interpretation of the server's
-LVM-based storage configuration.
+The appropriate utility and procedure depend on the actual storage configuration.
 
-The inspection commands do not independently verify:
+Filesystem growth and reduction have different requirements and risks.
 
-- Filesystem structural integrity.
-- Physical storage device health.
-- Host storage device health.
-- Storage performance.
-- Application write performance.
-- Comprehensive storage reliability.
+Not every filesystem supports shrinking, and reducing a logical volume without appropriately accounting for its filesystem can cause data loss.
 
-Exact filesystem utilization, inode availability,
-storage performance, and hardware health measurements
-are not retained in the primary lab documentation.
+### Implementation Boundary
 
-## Evidence-Based Troubleshooting
+The original Primary Lab Document identifies storage expansion as a future learning area.
 
-The exercise reinforced several practical
-storage administration distinctions:
+No execution of lvextend, lvresize, resize2fs, or xfs_growfs is claimed as part of this foundational exercise.
 
-- Provisioned virtual disk capacity does not necessarily
-  equal physical host storage consumption.
-- Virtual disk capacity does not necessarily equal
-  root filesystem capacity.
-- Block-device inspection and filesystem inspection
-  provide different diagnostic information.
-- Physical volumes, volume groups, and logical volumes
-  represent separate LVM storage layers.
-- Logical volume capacity is distinct from available
-  filesystem space.
-- Unallocated volume group capacity is not immediately
-  available for ordinary filesystem writes.
-- Storage capacity inspection does not establish
-  filesystem integrity or physical disk health.
-- Filesystem-specific requirements must be established
-  before attempting filesystem resizing.
+No storage expansion procedure is presented as a completed practical activity.
 
-The documented methodology emphasized understanding
-the storage architecture before selecting potentially
-disruptive corrective actions.
+---
 
-## Supplementary Security Considerations
+## 17. Relationship to Guided Practice & Independent Troubleshooting
+
+The foundational storage exercise established the inspection and capacity interpretation techniques used in subsequent troubleshooting activities.
+
+Separate storage-related exercises include investigations involving:
+
+- Filesystem capacity exhaustion.
+- Inode exhaustion.
+- Missing filesystem mounts.
+- File and directory access.
+- Application logging failures.
+- Scheduled-task output failures.
+
+These activities are documented separately from the original LVM inspection exercise.
+
+### Guided Practice
+
+The guided storage practice scenarios extend foundational storage knowledge through controlled troubleshooting procedures.
+
+See [Guided Practice Scenarios](../04-troubleshooting/guided-practice/README.md).
+
+### Independent Troubleshooting
+
+The independent INC-006 ticket concerns an application logging failure involving multiple contributing conditions.
+
+See [INC-006 — Application Logging Failure](../04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md).
+
+The guided practice environment, independent incident environment, and original root LVM storage configuration must not be treated as the same storage device or filesystem.
+
+Each activity's symptoms, commands, corrective actions, and verification results must be evaluated against its own documentation.
+
+The successful foundational storage inspection is not substituted for missing remediation evidence in another exercise.
+
+---
+
+## 18. Security & Operational Considerations
 
 ### Confidentiality
 
-Storage inspection commands can expose information
-about internal infrastructure and filesystem
-organization.
+Storage inspection commands can expose information about internal infrastructure and filesystem organization.
 
 Potentially sensitive diagnostic information includes:
 
-- Filesystem UUIDs and device identifiers.
+- Filesystem UUIDs.
+- Device serial numbers.
 - Storage labels.
 - Internal mount points.
 - Application directory structures.
 - User-specific filesystem paths.
 - Storage configuration details.
-- Process and file information.
 
-Diagnostic output should be reviewed before public
-disclosure.
+Diagnostic output should be reviewed before public disclosure.
 
-This documentation includes only the storage names,
-approximate capacities, and relationships required
-to explain the controlled lab environment.
+This document reproduces only the storage names, approximate capacities, and relationships needed to explain the controlled lab environment.
 
-No filesystem UUIDs, disk serial numbers, authentication
-secrets, or unrelated host-specific identifiers are
-reproduced.
+No filesystem UUIDs, disk serial numbers, authentication secrets, or unrelated host-specific identifiers are reproduced.
 
-The original exercise does not establish whether
-the storage configuration used encryption.
-
-No encryption implementation or verification is
-claimed.
+The inspected source does not establish an encryption implementation or verification exercise.
 
 ### Integrity
 
-Incorrect storage administration can damage
-filesystem structures, modify allocation metadata,
-or cause data loss.
-
-Storage inspection should precede configuration
-changes.
+Incorrect storage administration can damage filesystem structures, modify allocation metadata, or cause data loss.
 
 Before modifying storage, administrators should:
 
 - Confirm the intended device and mount point.
 - Verify the affected volume group and logical volume.
-- Inspect the current storage allocation.
+- Inspect the current allocation.
 - Identify the filesystem type.
 - Confirm that the proposed operation is supported.
-- Preserve necessary backups and recovery options.
-- Obtain appropriate authorization.
-- Verify the resulting storage configuration.
+- Preserve appropriate backups and recovery options.
+- Obtain necessary authorization.
+- Verify the resulting configuration.
 
-LVM metadata backups can preserve information
-about volume group and logical volume configuration.
+LVM metadata backups can preserve information about volume group and logical volume configuration.
 
-They do not substitute for backups of filesystem
-contents or application data.
+They do not substitute for backups of filesystem contents or application data.
 
-Recovery planning should account for both storage
-configuration metadata and the data stored within
-the affected filesystems.
+Recovery planning should account for both storage configuration metadata and the data stored within the affected filesystems.
 
-Commands that modify partitions, initialize
-physical volumes, remove logical volumes, create
-filesystems, or alter filesystem capacity can have
-significant operational consequences.
+Commands that initialize physical volumes, modify partitions, remove logical volumes, create filesystems, or alter filesystem capacity can have significant operational consequences.
 
-Such commands should not be executed merely because
-a storage problem has been reported.
-
-The documented exercise focused on storage inspection
-and capacity interpretation.
-
-No destructive storage operation, logical volume
-removal, filesystem formatting, or storage expansion
-is presented as a completed administration activity.
+Such commands should not be executed merely because a storage problem has been reported.
 
 ### Availability
 
-Storage problems can affect the availability of
-applications and operating system services.
+Storage problems can affect operating system and application availability.
 
 Potential consequences include:
 
@@ -1205,210 +1020,198 @@ Potential consequences include:
 - Service startup or runtime problems.
 - Inability to create temporary files.
 
-A storage-capacity investigation should identify
-the affected filesystem and underlying storage
-configuration before selecting remediation.
+Removing files without understanding their purpose can disrupt applications or destroy diagnostic evidence.
 
-Removing files without understanding their purpose
-can disrupt applications or destroy diagnostic
-evidence.
+Stopping processes to release open files can also affect dependent services and active users.
 
-Stopping processes to release open files can also
-affect dependent services and active users.
+Storage expansion should account for filesystem requirements, operational dependencies, and recovery planning.
 
-Storage expansion should account for filesystem
-requirements, operational dependencies, and
-recovery planning.
+These considerations represent supplementary operational guidance rather than additional security controls implemented during the foundational storage exercise.
 
-The original exercise established the storage
-architecture and capacity inspection baseline.
+---
 
-These security considerations represent supplementary
-operational guidance rather than additional controls
-implemented or storage incidents resolved during
-the primary lab.
+## 19. Documented Verification Results
 
-## Technical Skills Demonstrated
+| Verification activity | Recorded outcome |
+|---|---|
+| Virtual disk provisioning | 30 GB |
+| Installer-configured LVM | Established |
+| Block-device inspection | Completed |
+| Filesystem capacity inspection | Completed |
+| Physical volume inspection | Completed |
+| Volume group inspection | Completed |
+| Logical volume inspection | Completed |
+| LVM partition identification | /dev/sda3 |
+| Volume group identification | ubuntu-vg |
+| Logical volume identification | ubuntu-lv |
+| Root filesystem relationship | Identified |
+| Approximate volume group capacity | 28 GB |
+| Approximate logical volume capacity | 14 GB |
+| Approximate unallocated VG capacity | 14 GB |
+| Storage architecture interpretation | Completed |
+
+The documented results establish successful inspection and interpretation of the server's LVM-based storage configuration.
+
+The inspection commands do not independently establish:
+
+- Filesystem structural integrity.
+- Physical storage device health.
+- Host storage device health.
+- Storage performance.
+- Application write performance.
+- Comprehensive storage reliability.
+
+Exact filesystem utilization, inode availability, storage performance, and hardware health measurements are not retained in the inspected primary storage passages.
+
+---
+
+## 20. Technical Skills Demonstrated
 
 ### Linux Storage Inspection
 
-- Block-device enumeration
-- Partition identification
-- Storage hierarchy interpretation
-- Mount-point recognition
-- Filesystem capacity inspection
-- Human-readable capacity interpretation
+- Block-device enumeration.
+- Partition identification.
+- Storage hierarchy interpretation.
+- Mount-point recognition.
+- Filesystem capacity inspection.
+- Human-readable capacity interpretation.
 
 ### LVM Inspection & Capacity Interpretation
 
-- Physical volume identification
-- Volume group identification
-- Logical volume identification
-- LVM storage relationship interpretation
-- Volume group capacity inspection
-- Logical volume allocation inspection
-- Allocated versus unallocated capacity interpretation
+- Physical volume identification.
+- Volume group identification.
+- Logical volume identification.
+- LVM storage relationship interpretation.
+- Volume group capacity inspection.
+- Logical volume allocation inspection.
+- Allocated versus unallocated capacity interpretation.
 
 ### Infrastructure Troubleshooting
 
-- Storage baseline establishment
-- Storage-layer differentiation
-- Filesystem versus block-device analysis
-- Evidence-based capacity assessment
-- Storage configuration interpretation
+- Establishing a storage configuration baseline.
+- Distinguishing storage infrastructure layers.
+- Selecting appropriate capacity inspection commands.
+- Interpreting block-device and filesystem information.
+- Recognizing the need for evidence before modifying storage.
 
-### Security & Operational Awareness
+### Supplementary Operational Knowledge
 
-- Sensitive storage information awareness
-- Storage metadata integrity considerations
-- Device-target verification principles
-- Storage availability considerations
-- Recognition of destructive administration risks
-- Storage expansion planning principles
+- Filesystem block capacity versus inode availability.
+- Storage consumption investigation.
+- Mount-point verification.
+- Storage metadata and data backup distinctions.
+- Storage expansion planning.
+- Recognition of destructive administration risks.
 
-The demonstrated practical LVM skills consist of
-storage inspection, architecture recognition, and
-capacity interpretation.
+The demonstrated practical LVM skills consist of inspection, architecture recognition, and capacity interpretation.
 
-Manual LVM creation, resizing, repair, and other
-advanced storage modifications are not claimed as
-completed practical activities.
+Supplementary knowledge is not presented as independently completed advanced storage administration.
 
-## Professional Relevance
+---
 
-This exercise demonstrates foundational Linux
-storage inspection and troubleshooting skills
-relevant to:
+## 21. Professional Relevance
 
-- Linux Support Technician
-- Linux Support Engineer
-- Technical Support Engineer
-- Application Support Analyst
-- Network Operations Center (NOC) Technician
-- IT Infrastructure Support
-- Junior Linux System Administrator
+The documented activities are relevant to entry-level Linux administration, Network Operations Center support, infrastructure operations, technical support, and application support.
 
-Storage capacity and filesystem problems can
-affect application availability, system logging,
-package management, and scheduled operations.
+Examples of related responsibilities include:
 
-Understanding the relationship between virtual
-disks, partitions, LVM allocation, and mounted
-filesystems supports more accurate investigation
-of capacity-related problems.
+- Investigating storage-capacity alerts.
+- Inspecting filesystem utilization.
+- Identifying affected storage devices.
+- Investigating failed application writes.
+- Troubleshooting scheduled-task output failures.
+- Recognizing filesystem and LVM capacity relationships.
+- Collecting diagnostic evidence before storage changes.
+- Escalating storage expansion requirements with supporting information.
 
-The documented exercise provides a foundation
-for identifying storage configuration conditions
-before performing potentially disruptive
-administrative changes.
+Understanding the relationship between virtual disks, partitions, LVM allocation, and mounted filesystems supports more accurate investigation of infrastructure problems.
 
-## Documentation & Evidence
+The exercise demonstrates foundational storage administration knowledge supported by practical inspection.
 
-This document is based on the original written
-Homelab 1 administration records.
+---
 
-Relevant sections of the primary lab document include:
+## 22. Documentation & Evidence
 
-- Section 2 — Lab environment.
-- Section 3 — Ubuntu Server deployment and LVM architecture.
-- Section 8 — System baseline and storage inspection.
-- Section 56 — Final lab environment.
-- Section 57 — Filesystem inspection and LVM recognition.
-- Section 60 — Lab result and future storage expansion.
+This document is based on the original Homelab 1 written records.
 
-The virtual disk capacity, approximate LVM capacity
-relationships, volume group name, logical volume
-name, and root filesystem relationship are retained
-from the original written records.
+### Primary Source
 
-The following storage inspection commands are
-explicitly documented:
+- Lab-1 Primary Lab Document
+  - Section 2: Lab environment.
+  - Section 3: Ubuntu Server deployment and LVM architecture.
+  - Section 8: System baseline and storage inspection.
+  - Section 56: Final lab environment.
+  - Section 57: Filesystem inspection and LVM recognition.
+  - Section 60: Lab result and future storage expansion.
 
-```bash
-lsblk
-df -h
-sudo pvs
-sudo vgs
-sudo lvs
-```
+### Documented Evidence
 
-The Mermaid storage architecture diagram reconstructs
-the documented approximate storage relationships.
+The original written records establish:
 
-The troubleshooting diagram represents supplementary
-methodology rather than an additional completed
-procedure.
+- The provisioned virtual disk capacity.
+- The approximate LVM capacity relationships.
+- The LVM partition.
+- The volume group name.
+- The logical volume name.
+- The root filesystem relationship.
+- The five original storage inspection commands.
 
-Supplementary diagnostic commands and security
-recommendations are distinguished from confirmed
-original lab activities.
+The storage architecture diagram reconstructs the documented approximate storage relationships.
 
-## Lab Scope & Limitations
+The troubleshooting and expansion diagrams represent supplementary methodology rather than additional completed practical procedures.
 
-This exercise was completed within a controlled
-local virtualization environment.
+Supplementary diagnostic commands and operational recommendations are identified separately from the original practical activities.
 
-The activities represent guided practical storage
-inspection rather than professional production
-experience or an independently completed incident.
+---
 
-The original primary lab document establishes
-an LVM-based storage configuration and successful
-inspection of its storage relationships.
+## 23. Lab Scope & Limitations
 
-The recorded capacity values are approximate.
+The documented exercise established foundational storage inspection within a controlled virtualization environment.
 
-Complete original command outputs, exact byte-level
-allocations, partition boundaries, filesystem
-metadata, and filesystem utilization percentages
-are not retained in the relevant source sections.
+The inspected primary source passages do not retain:
 
-The exact root filesystem type is not established
-by the primary storage documentation.
+- Complete original storage command output.
+- Exact byte-level storage allocations.
+- Complete partition-table information.
+- Exact root filesystem type.
+- Exact filesystem utilization percentages.
+- Exact available filesystem capacity.
+- Complete LVM attribute information.
+- Original inode availability measurements.
+- Physical storage health measurements.
+- Storage performance benchmarks.
 
-The following activities are not presented as
-completed procedures in this document:
+The following activities are not presented as completed procedures within this foundational storage exercise:
 
 - Manual physical volume initialization.
-- Manual volume group creation.
+- Manual volume group creation or extension.
 - Manual logical volume creation.
 - Logical volume expansion or reduction.
 - Filesystem expansion or reduction.
 - Filesystem integrity testing or repair.
 - Partition-table modification.
 - Physical storage health testing.
-- Storage performance benchmarking.
 - Storage encryption configuration.
 - LVM snapshot configuration.
 - Storage redundancy configuration.
 - Filesystem-capacity exhaustion remediation.
 - Inode-exhaustion remediation.
 
-Additional storage troubleshooting exercises
-documented in separate lab sources require
-independent source verification.
+Additional guided and independent storage troubleshooting activities are documented separately.
 
-The original lab records contain inconsistent
-Ubuntu point releases of 24.04.4 and 24.04.5.
+The original lab records contain inconsistent Ubuntu point releases of 24.04.4 and 24.04.5.
 
-Ubuntu Server 24.04 LTS is therefore used
-throughout this documentation.
+Ubuntu Server 24.04 LTS is therefore used throughout this documentation.
 
-Dedicated screenshots and complete raw terminal
-output are not included in the relevant written
-storage records.
+Dedicated screenshots and complete raw terminal output are not included in the relevant written storage records.
 
-Supplementary commands and security recommendations
-are not presented as additional completed
-lab activities.
+---
 
-## Final Status
+## 24. Final Status
 
-The documented storage inspection and LVM
-recognition exercises were successfully completed.
+**Status: Foundational practical exercises completed.**
 
-The final documented storage architecture
-incorporated:
+The documented storage configuration incorporated:
 
 - A 30 GB VirtualBox virtual disk.
 - An LVM physical volume on `/dev/sda3`.
@@ -1418,20 +1221,23 @@ incorporated:
 - Approximately 14 GB of allocated logical volume capacity.
 - Approximately 14 GB of unallocated volume group capacity.
 
-The storage configuration was inspected using
-block-device, filesystem, and LVM inspection
-utilities.
+The storage configuration was inspected using block-device, filesystem, and LVM inspection utilities.
 
-The completed activities established a practical
-foundation for Linux storage troubleshooting,
-capacity interpretation, and future logical volume
-and filesystem expansion.
+The completed activities established a practical foundation for Linux storage troubleshooting, capacity interpretation, and future storage expansion.
 
 ---
 
 ## Related Documentation
 
+- [System Administration Overview](README.md)
 - [Ubuntu Server Virtual Machine Deployment](../01-server-deployment/virtual-machine-deployment.md)
 - [Linux System Baseline & Resource Verification](../01-server-deployment/system-baseline.md)
-- [Linux Process & Service Management](process-and-service-management.md)
-- [Linux Users, Groups & Permissions](users-groups-and-permissions.md)
+- [Process & Service Management](process-and-service-management.md)
+- [Users, Groups & Permissions](users-groups-and-permissions.md)
+- [Package & File Management](package-and-file-management.md)
+- [Logging & Log Analysis](logging-and-log-analysis.md)
+- [Scheduled Task Administration](scheduled-task-administration.md)
+- [Guided Practice Scenarios](../04-troubleshooting/guided-practice/README.md)
+- [INC-006 — Application Logging Failure](../04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md)
+- [Command Reference](../documentation/command-reference.md)
+- [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
