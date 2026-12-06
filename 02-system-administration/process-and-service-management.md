@@ -1,41 +1,35 @@
+
 # Linux Process & Service Management
 
 ## Overview
 
-A hands-on Linux system administration exercise focused on process
-identification, process monitoring, shell job control, signal-based
-process termination, and systemd service administration.
+A hands-on Linux system administration and troubleshooting exercise focused on process identification, resource monitoring, shell job control, signal-based process termination, systemd service administration, and journal-based investigation.
 
-The exercise incorporated controlled process-management activities
-using temporary sleep processes and a controlled OpenSSH service-level
-outage within an Ubuntu Server virtual machine.
+The foundational exercises used temporary sleep processes to demonstrate process control and the OpenSSH service to demonstrate service-state inspection, controlled service shutdown, recovery, and verification.
 
-Service recovery was performed after inspecting service state,
-underlying processes, and relevant system journal entries.
+The troubleshooting approach emphasized identifying affected components, collecting diagnostic evidence, understanding observed behavior, implementing targeted corrective actions, and verifying recovery.
 
-The troubleshooting methodology emphasized identifying affected
-components, collecting diagnostic evidence, implementing targeted
-corrective actions, and verifying recovery.
+These activities established practical administration skills applicable to Linux support, infrastructure troubleshooting, application support, and service availability investigations.
 
 ## Administration Objectives
 
-- Identify and inspect Linux processes.
-- Inspect process ownership, identifiers, and resource consumption.
-- Filter process information using command-line utilities.
+- Identify and inspect running Linux processes.
+- Interpret process identifiers, ownership, states, and resource utilization.
+- Filter process information using command pipelines.
+- Identify processes using name-based matching.
+- Monitor CPU, memory, swap, and system load.
+- Manage foreground, suspended, and background shell jobs.
 - Distinguish shell job identifiers from process identifiers.
-- Manage foreground, background, and suspended jobs.
-- Practice controlled process termination using Linux signals.
-- Distinguish SIGTERM from SIGKILL.
-- Inspect systemd service state.
-- Establish a known-good OpenSSH service baseline.
-- Investigate a controlled service-level outage.
-- Correlate service state, process existence, and journal evidence.
-- Restore the affected service.
+- Practice SIGTERM and SIGKILL using disposable processes.
+- Apply appropriate process termination and escalation principles.
+- Inspect systemd service state and associated processes.
+- Investigate a controlled OpenSSH service shutdown.
+- Analyze service-specific and system-wide journal entries.
+- Restore service functionality and verify recovery.
 - Distinguish runtime service state from unit enablement.
-- Verify process identifier changes following service restart.
-- Apply structured process and service troubleshooting methodology.
+- Verify process replacement following a service restart.
 
-## Lab Environment
+## 1. Lab Environment
 
 | Component | Configuration |
 |---|---|
@@ -45,37 +39,72 @@ corrective actions, and verifying recovery.
 | Linux hostname | `ubuntu-server01` |
 | Guest operating system | Ubuntu Server 24.04 LTS |
 | CPU allocation | 2 vCPUs |
-| Memory allocation | 3 GB RAM |
-| Virtual disk capacity | 30 GB |
-| Service manager | systemd |
-| Service under investigation | OpenSSH |
+| Configured memory | 3 GB RAM |
+| Virtual disk | 30 GB |
+| Storage management | LVM |
+| Network adapter mode | NAT |
+| Service management | systemd |
+| Service investigated | OpenSSH |
 | Service unit | `ssh.service` |
-| Service process | `sshd` |
-| Guest SSH port | TCP/22 |
+| Associated process | `sshd` |
+| Process-control workload | Temporary `sleep` processes |
 | Administrative access during outage | VirtualBox console |
-| Exercise classification | Guided administration and troubleshooting |
+| Exercise classification | Foundational guided administration and troubleshooting |
+| Source incident reference | Primary Lab Document, Section 55.4 |
+| Lab period | August–September 2026 |
 
-## Technologies & Tools
+Ubuntu Server 24.04 LTS is used throughout this documentation because the original lab records contain inconsistent point-release references.
+
+The controlled SSH service outage was performed through the VirtualBox console rather than relying on the affected SSH service for administrative access.
+
+## 2. Technologies & Tools
 
 | Technology or Tool | Application |
 |---|---|
-| Ubuntu Server | Linux system administration |
-| Linux shell | Command execution and job control |
+| Ubuntu Server | Linux administration |
 | `ps` | Process enumeration and inspection |
 | `grep` | Process-output filtering |
+| `head` | Output limitation |
 | `pgrep` | Process identification |
-| `top` | Interactive process monitoring |
-| `jobs` | Shell job inspection |
-| `bg` | Background job continuation |
-| `fg` | Foreground job continuation |
-| `sleep` | Temporary process creation |
-| `kill` | Process signal delivery |
+| `top` | System and process monitoring |
+| `uptime` | System uptime and load-average inspection |
+| `sleep` | Disposable process-control workload |
+| Shell job control | Foreground and background execution |
+| Linux signals | Process interruption, suspension, and termination |
+| `kill` | Signal delivery |
 | systemd | Service management |
-| `systemctl` | Service inspection and administration |
-| `journalctl` | System and service log investigation |
-| OpenSSH | Remote administration service |
+| `systemctl` | Service inspection and control |
+| `journalctl` | System and service journal investigation |
+| OpenSSH | Service administration and controlled recovery |
+| VirtualBox console | Independent administrative access |
 
-## Linux Process Inspection
+## 3. Process Administration Methodology
+
+The original lab established a structured approach to process administration.
+
+```mermaid
+flowchart TD
+    A["Identify Process"]
+    B["Inspect Process and Resource Usage"]
+    C["Determine Appropriate Action"]
+    D["Apply Targeted Process Control"]
+    E["Verify Result"]
+    F{"Additional Action Required?"}
+    G["Document Outcome"]
+    H["Investigate and Escalate if Appropriate"]
+
+    A --> B --> C --> D --> E --> F
+    F -->|No| G
+    F -->|Yes| H --> B
+```
+
+The methodology emphasizes understanding process behavior before implementing corrective actions.
+
+A process consuming substantial CPU or memory is not automatically malfunctioning.
+
+Its operational purpose, workload, dependencies, and effect on system functionality should be evaluated before termination.
+
+## 4. Process Identification & Inspection
 
 ### Process Enumeration
 
@@ -85,304 +114,309 @@ The following command was executed to inspect the Linux process table:
 ps aux
 ```
 
-The command provides a snapshot of processes visible to the utility.
+The command provides a snapshot of process information, including process ownership, identifiers, resource utilization, process states, and associated commands.
 
-Relevant information includes:
+### Process Information Fields
 
 | Field | Interpretation |
 |---|---|
-| USER | Effective user associated with the process |
-| PID | Process identifier |
-| %CPU | Reported CPU utilization |
-| %MEM | Reported memory utilization |
-| VSZ | Virtual memory size |
-| RSS | Resident memory size |
-| STAT | Process state and additional flags |
-| COMMAND | Command associated with the process |
+| `USER` | Process user |
+| `PID` | Process identifier |
+| `%CPU` | CPU utilization measurement |
+| `%MEM` | Percentage of physical memory represented by resident memory |
+| `VSZ` | Virtual memory size |
+| `RSS` | Resident memory size |
+| `TTY` | Associated terminal, when applicable |
+| `STAT` | Process state and additional flags |
+| `START` | Process start information |
+| `TIME` | Accumulated CPU time |
+| `COMMAND` | Associated command information |
 
-Virtual memory size represents the process's virtual address-space
-usage rather than its actual physical memory consumption.
+The complete process table can contain substantial information.
 
-Resident memory size represents memory currently resident in RAM
-and can include shared memory pages.
+Filtering and targeted process identification provide more efficient methods for investigating specific workloads.
 
-Summing resident memory values across multiple processes can count
-shared memory more than once.
-
-Process identifiers distinguish individual process instances.
-
-A PID is not a permanent application identifier and can be reused
-after the associated process terminates.
-
-The process table was inspected before performing process-control
-operations.
-
-### Limiting Process Output
-
-The following command was practiced:
+### Limit Process Output
 
 ```bash
 ps aux | head
 ```
 
-The pipe passes the output of `ps aux` to the `head` utility.
+The command passes process information to `head`, which displays the first ten lines by default.
 
-By default, `head` displays the first ten lines of its input.
+When the process output includes a header, the result normally contains the header and up to nine process entries.
 
-With the normal process-list header present, this produces the
-header and up to nine process entries.
+The command does not automatically identify the processes consuming the most resources unless the output is explicitly sorted.
 
-This provides a manageable view of a potentially large process
-listing.
+### Filter Process Output
 
-### Filtering Process Information
-
-The following command pattern was practiced:
-
-```text
+```bash
 ps aux | grep <name>
 ```
 
-The placeholder `<name>` represents the process-related search
-pattern and must be replaced before execution.
+The placeholder `<name>` represents the process name or search pattern being investigated.
 
-Commands containing angle-bracket placeholders are illustrative
-syntax and must not be entered literally into the shell.
-
-Angle brackets have special shell meanings associated with
-input and output redirection.
-
-The following executable example illustrates process-output
-filtering:
+The original lab used SSH-related process filtering as an example:
 
 ```bash
 ps aux | grep ssh
 ```
 
-The command filters the process listing for lines matching
-the supplied pattern.
+The pipe operator passes the standard output of `ps aux` to the standard input of `grep`.
 
-Because `grep` searches text rather than process identities,
-its results can include unrelated commands containing the
-same pattern or the filtering command itself.
+The resulting output contains lines matching the supplied pattern.
 
-A matching line should therefore be inspected before treating
-it as the intended process.
+Because `grep` searches the complete input line, it can match text appearing in command arguments or other displayed fields.
 
-### Process Identification Using pgrep
+It may also match its own command line.
 
-The following command patterns were practiced:
+A matching output line should therefore be inspected before being treated as evidence of the intended process.
 
-```text
+### Direct Process Identification
+
+The following commands were practiced:
+
+```bash
 pgrep <process>
 pgrep -a <process>
 ```
 
-The placeholder `<process>` represents the process-name pattern
-and must be replaced before execution.
+| Command | Purpose |
+|---|---|
+| `pgrep <process>` | Identify process IDs matching the supplied pattern |
+| `pgrep -a <process>` | Display matching process IDs and associated command lines |
+
+By default, `pgrep` matches process names using extended regular expressions.
+
+On Linux, the process name used for default matching is normally limited to 15 characters.
+
+The `-a` option displays the associated command line but does not change the default matching scope.
+
+### Supplementary Process Matching Options
+
+```bash
+pgrep -x sshd
+pgrep -af sshd
+```
 
 | Command | Purpose |
 |---|---|
-| `pgrep` | Identify matching process IDs |
-| `pgrep -a` | Display matching PIDs and associated command lines |
+| `pgrep -x sshd` | Match the complete process name |
+| `pgrep -af sshd` | Match the full command line and display matching command lines |
 
-By default, `pgrep` uses a regular expression to match process
-names.
+These commands provide additional process-identification options.
 
-On Linux, the process name used for default matching is normally
-limited to 15 characters.
+Their execution is not claimed during the original foundational process exercise.
 
-The `-a` option displays the associated command line but does
-not change the default matching scope to the full command line.
+Full-command-line matching can return additional processes containing the supplied pattern.
 
-The `-f` option can be used when full command-line matching
-is required.
+The intended process instance should be verified before sending a signal or performing another administrative action.
 
-A matching process name alone does not guarantee identification
-of the intended process instance.
+## 5. System Performance & Process Monitoring
 
-Multiple processes can share the same name or match the same
-regular expression.
-
-The associated PID, ownership, command line, and operational
-role should be considered before performing process-control
-operations.
-
-Full command-line matching is supplementary guidance rather
-than an additional procedure confirmed during this exercise.
-
-## Process Resource Monitoring
-
-Process activity was inspected using:
+The following command was executed to inspect system activity:
 
 ```bash
 top
 ```
 
-The utility provides periodically refreshed information about
-system resource utilization and process activity.
+The original exercise included six performance monitoring areas.
 
-The broader system baseline exercise also incorporated:
+| Monitoring Area | Investigation Purpose |
+|---|---|
+| Load averages | Evaluate recent system workload |
+| CPU idle percentage | Inspect CPU activity |
+| Available memory | Evaluate memory availability |
+| Swap utilization | Inspect swap consumption |
+| Process states | Review running, sleeping, stopped, and zombie processes |
+| Process resource utilization | Identify CPU- or memory-consuming processes |
+
+The original written records establish that these areas were reviewed but do not retain exact numerical measurements.
+
+Detailed interpretation of CPU activity, load averages, memory, swap, and storage resources is available in [Linux System Baseline & Resource Verification](../01-server-deployment/system-baseline.md).
+
+### Process State Interpretation
+
+| State | Interpretation |
+|---|---|
+| `R` | Running or runnable |
+| `S` | Interruptible sleep |
+| `D` | Uninterruptible sleep |
+| `T` | Stopped by a signal |
+| `t` | Stopped during tracing |
+| `Z` | Zombie process awaiting collection of its exit status |
+| `I` | Idle kernel thread |
+
+The table provides supplementary interpretation of common Linux process-state indicators.
+
+It does not establish that every listed state was individually observed during the original exercise.
+
+Sleeping processes are normal on a functioning Linux system.
+
+A stopped process remains present but is not currently executing normally.
+
+A zombie process has already terminated but retains a process-table entry until its exit status is collected.
+
+Sending another termination signal to a zombie does not resolve the underlying issue.
+
+Investigation may instead involve the parent process and its handling of child-process termination.
+
+### Identify CPU-Consuming Processes
 
 ```bash
 ps aux --sort=-%cpu | head
+```
+
+The command sorts process information by descending CPU utilization and displays the first lines of the resulting output.
+
+The `%CPU` value reported by `ps` generally represents accumulated CPU time relative to elapsed process lifetime.
+
+It differs from the interval-based CPU utilization measurements commonly displayed by `top`.
+
+### Identify Memory-Consuming Processes
+
+```bash
 ps aux --sort=-%mem | head
 ```
 
-These commands helped identify processes with relatively high
-reported CPU or memory utilization.
+The command sorts process information by descending memory utilization.
 
-Resource consumption was evaluated as diagnostic information
-rather than automatic evidence of a defective process.
+This provides a starting point for identifying processes with substantial resident memory consumption.
 
-The `%CPU` value reported by `ps` generally reflects CPU usage
-relative to the process lifetime, while `top` provides sampled
-activity over applicable measurement intervals.
+Resident memory can include shared pages.
 
-Detailed CPU, memory, swap, and load-average interpretation
-is documented in the Linux system baseline document.
+Summing RSS values across multiple processes can therefore double-count shared memory.
 
-The process-management exercise builds on that baseline by
-introducing controlled process inspection and termination.
+### Performance Investigation Workflow
 
-## Shell Job Control
+The original Primary Lab Document establishes the following diagnostic sequence:
 
-The following activities demonstrate Bash-style interactive
-shell job control.
+```mermaid
+flowchart TD
+    A["Server Reported Slow"]
+    B["Inspect top and uptime"]
+    C["Evaluate CPU, Load, Memory and Swap"]
+    D["Identify Suspicious Resource Consumption"]
+    E["Inspect Processes Sorted by CPU or Memory"]
+    F["Investigate the Specific Process"]
 
-The demonstrated keyboard shortcuts and job-management commands
-depend on an interactive shell with job control enabled and
-appropriate terminal settings.
+    A --> B --> C --> D --> E --> F
+```
 
-### Foreground Process Creation
+The workflow represents documented troubleshooting methodology rather than a separately completed slow-server incident.
 
-A temporary process was created using:
+It reinforces that resource consumption should be investigated before terminating processes.
+
+## 6. Shell Job Control
+
+The foundational exercises used harmless temporary sleep processes to demonstrate foreground execution, process suspension, background execution, and shell job management.
+
+### Step 1 — Start a Foreground Process
 
 ```bash
 sleep 1000
 ```
 
-The command normally waits for 1,000 seconds unless interrupted
-or otherwise terminated.
+The command starts a process that waits for approximately 1,000 seconds unless interrupted or terminated.
 
-Because the command was started in the foreground, the
-interactive shell waited for the foreground job to complete.
+When executed normally in an interactive shell, the process occupies the foreground and the shell waits for it to finish or change state.
 
-The sleep process provided a controlled workload for practicing
-job management without intentionally disrupting a system service.
+### Step 2 — Suspend the Foreground Process
 
-### Suspend the Foreground Job
-
-While the sleep process was running, the following keyboard
-shortcut was used:
+While the process was running, the following keyboard combination was used:
 
 ```text
 Ctrl+Z
 ```
 
-Under normal interactive terminal settings, this causes the
-terminal to send SIGTSTP to the foreground process group.
+Under normal interactive terminal job-control settings, this sends SIGTSTP to the foreground process group.
 
-The sleep job was suspended rather than terminated.
+The sleep process was suspended rather than terminated.
 
-The suspended job remained available for subsequent continuation.
+A suspended process remains present and can subsequently be resumed.
 
-### Inspect Shell Jobs
-
-The suspended job was inspected using:
+### Step 3 — Inspect Shell Jobs
 
 ```bash
 jobs
 jobs -l
 ```
 
-| Command | Purpose |
-|---|---|
-| `jobs` | Display jobs managed by the current shell |
-| `jobs -l` | Display job information with process identifiers |
+The commands were used to inspect the suspended job.
 
-The commands provided visibility into the suspended job and
-its associated process identifier.
+The original exercise documented:
+
+| Identifier | Recorded Value |
+|---|---|
+| Shell job ID | 1 |
+| Process ID | 1344 |
+
+The `jobs -l` command also displays process identifiers associated with the shell's jobs.
 
 ### Job ID vs. Process ID
 
-The exercise established an important distinction between
-shell job identifiers and operating system process identifiers.
+| Identifier | Purpose |
+|---|---|
+| Job ID | Identifies a job within the current shell |
+| PID | Identifies a process within its applicable PID namespace |
 
-| Identifier | Scope | Application |
-|---|---|---|
-| Job ID | Current shell | Shell job-control operations |
-| PID | Operating system process namespace | Process inspection and signaling |
+Shell job identifiers are used with job-control commands such as `bg` and `fg`.
 
-The original documentation illustrates this distinction using
-job ID `[1]` and PID `1344`.
+Process identifiers are used with process-management tools such as `ps` and `kill`.
 
-These values represent the documented example rather than
-permanent identifiers.
+A shell job can contain multiple processes, such as those participating in a pipeline.
 
-A shell job can contain one process or multiple processes,
-such as those associated with a pipeline.
+A job ID and PID therefore represent related but different concepts.
 
-A job identifier therefore does not necessarily correspond
-to a single process in every situation.
+The documented PID of 1344 belongs to the original temporary process and should not be reused as a current process target.
 
-### Resume the Job in the Background
-
-The suspended job was resumed using:
+### Step 4 — Resume the Job in the Background
 
 ```bash
 bg %1
 ```
 
-The command continued job number 1 in the background.
+The suspended job resumed execution in the background.
 
-The sleep process resumed execution while the shell became
-available for additional commands.
+The shell became available for additional commands while the sleep process continued running.
 
-The job number must correspond to the intended job in the
-current shell.
+The `%1` argument refers to job number 1 within the current shell.
 
-### Return the Job to the Foreground
-
-The background job was returned to the foreground using:
+### Step 5 — Return the Job to the Foreground
 
 ```bash
 fg %1
 ```
 
-The command brought the selected job into the foreground.
+The background job was returned to the foreground.
 
-The shell again waited for the foreground job.
+The shell again waited for the foreground job to finish or change state.
 
-### Interrupt the Foreground Process
-
-The foreground sleep process was interrupted using:
+### Step 6 — Interrupt the Foreground Process
 
 ```text
 Ctrl+C
 ```
 
-Under normal interactive terminal settings, this causes the
-terminal to send SIGINT to the foreground process group.
+Under normal interactive terminal settings, this sends SIGINT to the foreground process group.
 
-The temporary sleep process terminated.
+The sleep process was interrupted and terminated.
 
-The shell job list was subsequently inspected:
+SIGINT does not universally guarantee process termination because applications can handle or ignore the signal.
+
+### Step 7 — Verify Job Completion
 
 ```bash
 jobs
 ```
 
-The documented result indicated that no active jobs remained
-in the current shell.
+The original documentation reports that no active jobs remained in the current shell.
 
-This verified completion of the controlled job-management
-sequence.
+This verified the outcome of the temporary job-control exercise.
 
-An empty shell job list does not establish that no other
-processes are running elsewhere on the system.
+It did not establish that no other processes existed elsewhere on the system.
 
-### Start a Background Process Directly
+### Direct Background Execution
 
 The following command was also practiced:
 
@@ -390,124 +424,97 @@ The following command was also practiced:
 sleep 1000 &
 ```
 
-The trailing ampersand starts the command asynchronously,
-allowing the shell to continue accepting commands.
+The ampersand starts the command asynchronously as a background job.
 
-This differs from starting a foreground process, suspending
-it, and subsequently resuming it with `bg`.
+The shell remains available for additional commands.
 
-### Job Control Workflow
+Background execution does not independently establish that a process will continue after logout or terminal closure.
+
+### Shell Job Control Workflow
 
 ```mermaid
 flowchart TD
     A["sleep 1000"]
-    B["Foreground Job"]
+    B["Foreground Process"]
     C["Ctrl+Z"]
     D["Suspended Job"]
     E["bg %1"]
-    F["Background Job"]
+    F["Background Execution"]
     G["fg %1"]
-    H["Foreground Job"]
+    H["Foreground Execution"]
     I["Ctrl+C"]
     J["Process Terminated"]
-    K["Verify with jobs"]
+    K["jobs - Verify"]
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G --> H
-    H --> I
-    I --> J
-    J --> K
+    A --> B --> C --> D
+    D --> E --> F --> G --> H
+    D --> G
+    H --> I --> J --> K
 ```
 
-The diagram represents the documented controlled job-management
-sequence.
+The diagram represents the documented job-control relationships and practical exercise sequence.
 
-### Job Control Verification Summary
+### Job Control Summary
 
-| Activity | Documented Outcome |
+| Operation | Effect |
 |---|---|
-| Foreground process creation | Successful |
-| Process suspension | Successful |
-| Shell job inspection | Completed |
-| Job ID and PID identification | Completed |
-| Background continuation | Successful |
-| Foreground continuation | Successful |
-| Foreground interruption | Successful |
-| Final shell job inspection | No active jobs remained |
-| Direct background execution | Successful |
+| `sleep 1000` | Start a foreground process |
+| `Ctrl+Z` | Suspend the foreground job under normal terminal settings |
+| `jobs` | Inspect jobs managed by the current shell |
+| `jobs -l` | Inspect jobs with process identifiers |
+| `bg %1` | Resume the selected job in the background |
+| `fg %1` | Bring the selected job to the foreground |
+| `Ctrl+C` | Interrupt the foreground process group |
+| `sleep 1000 &` | Start a background job directly |
 
-## Process Termination with Signals
+## 7. Signal-Based Process Termination
 
-The signal-handling exercise used temporary sleep processes
-to practice controlled process termination.
+The original lab included separate practical exercises involving SIGTERM and SIGKILL.
 
-SIGTERM and SIGKILL were tested on separate processes.
+Disposable sleep processes were used to avoid intentionally terminating unrelated workloads.
 
-The exercise did not involve terminating a production
-application or a critical operating system process.
+### Identify the Target Process
 
-### SIGTERM — Termination Request
-
-#### Step 1 — Create a Temporary Process
+A temporary background process was created:
 
 ```bash
 sleep 1000 &
 ```
 
-A temporary background process was created for the termination
-exercise.
-
-#### Step 2 — Identify the Process
+The process was identified using:
 
 ```bash
 jobs -l
 pgrep -a sleep
 ```
 
-The commands were used to inspect the shell job and identify
-the associated sleep process.
+The commands provided shell job and process information before signal delivery.
 
-The process identifier was confirmed before sending a signal.
+If multiple matching processes exist, the intended process must be distinguished from unrelated instances.
 
-Process identification is important because multiple processes
-can share the same executable name.
+Process identifiers can also be reused after a process terminates.
 
-#### Step 3 — Send SIGTERM
+A previously recorded PID should not be assumed to identify the same process indefinitely.
 
-The documented command pattern was:
+### Exercise 1 — SIGTERM
 
-```text
+The temporary process was terminated using:
+
+```bash
 kill <PID>
 ```
 
-The placeholder `<PID>` must be replaced with the verified
-numeric process identifier.
+The placeholder `<PID>` represents the verified process identifier.
 
-By default, `kill` sends SIGTERM, signal number 15.
+By default, `kill` sends SIGTERM, signal 15.
 
-SIGTERM requests process termination.
+SIGTERM requests termination and allows an application an opportunity to perform cleanup.
 
-A process can handle SIGTERM and perform appropriate cleanup
-before exiting.
+An application may handle, block, or ignore SIGTERM.
 
-However, graceful cleanup is not guaranteed.
+Successful signal delivery does not independently establish that termination or cleanup has completed.
 
-Depending on its implementation and current state, a process
-may ignore, block, or delay handling the signal.
-
-Sending a signal requires appropriate permissions.
-
-On Linux, signal-delivery authorization generally depends
-on the relationship between the sending and receiving
-process credentials or applicable capabilities.
-
-Successful signal delivery does not independently establish
-that the target process has completed termination.
+### Documented SIGTERM Result
 
 The shell reported:
 
@@ -515,48 +522,35 @@ The shell reported:
 Terminated
 ```
 
-This represents the documented shell notification rather than
-a complete terminal-output capture.
-
-#### Step 4 — Verify Process Termination
+The process was subsequently checked using:
 
 ```bash
 pgrep -a sleep
 ```
 
-The documented verification returned no matching sleep
-processes.
+The original documentation reports that no matching sleep process remained.
 
-This supported the conclusion that the temporary process
-had terminated.
+This provided post-termination verification within the observed lab environment.
 
-The verification applied to the controlled lab environment
-at the time of the exercise.
+### Exercise 2 — SIGKILL
 
-### SIGKILL — Forced Termination
+A separate temporary sleep process was created for the forced-termination exercise.
 
-#### Step 1 — Create a Separate Temporary Process
+The following command was used:
 
-Another temporary sleep process was created.
-
-This was a separate exercise rather than an escalation
-following unsuccessful SIGTERM delivery.
-
-#### Step 2 — Send SIGKILL
-
-The documented command pattern was:
-
-```text
+```bash
 kill -9 <PID>
 ```
 
-The `-9` option specifies SIGKILL.
+The `-9` option sends SIGKILL, signal 9.
 
-SIGKILL cannot be caught, blocked, or ignored by the target
-process.
+SIGKILL cannot be caught, blocked, or ignored by the target process.
 
-It does not allow the application to execute its normal
-user-space cleanup handlers.
+It prevents the application from performing its normal signal-handling and cleanup procedures.
+
+Although SIGKILL is a forced-termination mechanism, process exit may be delayed under certain kernel conditions, such as uninterruptible sleep.
+
+### Documented SIGKILL Result
 
 The shell reported:
 
@@ -564,142 +558,124 @@ The shell reported:
 Killed
 ```
 
-This represents the documented notification from the
-controlled termination exercise.
+The original written documentation does not retain a separate post-SIGKILL `pgrep` result.
 
-SIGKILL is intended to force termination, but process
-disappearance is not necessarily immediate in every
-operating system condition.
+The exercise is therefore documented using the recorded shell notification rather than an invented additional verification command.
 
-For example, a process waiting in uninterruptible sleep
-may remain present until the relevant kernel operation
-allows termination to complete.
+SIGTERM and SIGKILL were tested against separate temporary processes.
 
-#### Step 3 — Interpret the Result
-
-The recorded shell notification established that the
-temporary job was killed.
-
-A separate post-SIGKILL `pgrep` result is not reproduced
-because it is not explicitly recorded in the relevant
-source section.
+No actual escalation following unsuccessful SIGTERM delivery is claimed.
 
 ### Signal Comparison
 
-| Signal | Purpose |
-|---|---|
-| SIGINT | Interrupt a process |
-| SIGTERM | Request process termination |
-| SIGKILL | Force process termination |
-| SIGTSTP | Request process suspension |
-| SIGCONT | Continue a stopped process |
+| Signal | Number | Typical Purpose |
+|---|---:|---|
+| SIGINT | 2 | Interrupt a process |
+| SIGTERM | 15 | Request termination |
+| SIGKILL | 9 | Force termination |
+| SIGTSTP | 20 on common Linux architectures | Request terminal-generated suspension |
+| SIGCONT | Architecture-dependent | Resume a stopped process |
 
-Symbolic signal names improve readability and portability.
+Signal numbers can vary across architectures.
 
-Signal numbers are not necessarily identical across every
-operating system and processor architecture.
+Symbolic signal names are useful when writing portable administrative procedures.
 
-### Process Termination Methodology
+### SIGTERM vs. SIGKILL
 
-The exercise provides a foundation for selecting appropriate
-signals during process-related troubleshooting.
+| Consideration | SIGTERM | SIGKILL |
+|---|---|---|
+| Requests termination | Yes | Forced termination |
+| Application can handle signal | Yes | No |
+| Application can block or ignore signal | Yes | No |
+| Opportunity for normal application cleanup | Yes | No |
+| Preferred initial termination approach | Generally | No |
+| Appropriate escalation mechanism | Not applicable | When justified |
+
+The opportunity for cleanup does not guarantee that an application will successfully complete cleanup.
+
+### Recommended Termination Workflow
 
 ```mermaid
 flowchart TD
-    A["Identify Affected Process"]
-    B["Inspect Process and Confirm PID"]
-    C["Assess Permissions and Operational Impact"]
-    D["Send SIGTERM"]
-    E["Verify Process State"]
-    F{"Process Terminated?"}
-    G["Verify Expected Outcome"]
+    A["Problematic Process"]
+    B["Identify and Inspect Process"]
+    C["Confirm Current PID and Dependencies"]
+    D["Attempt SIGTERM if Appropriate"]
+    E["Allow Appropriate Time and Verify"]
+    F{"Process Still Running?"}
+    G["Document Result"]
     H["Investigate Remaining Process"]
-    I{"Forced Termination Appropriate?"}
+    I{"Forced Termination Justified?"}
     J["Send SIGKILL"]
-    K["Verify Process State"]
+    K["Verify Termination and Service Impact"]
     L["Continue Investigation"]
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F -->|Yes| G
-    F -->|No| H
-    H --> I
-    I -->|Yes| J
+    A --> B --> C --> D --> E --> F
+    F -->|No| G
+    F -->|Yes| H --> I
+    I -->|Yes| J --> K --> G
     I -->|No| L
-    J --> K
 ```
 
-The diagram represents supplementary troubleshooting methodology
-derived from the documented signal-handling exercises.
+The workflow represents the troubleshooting methodology established during the lab.
 
-It does not establish that SIGTERM failed or that actual
-signal escalation was required during the original exercise.
+It is not presented as a single executed escalation sequence.
 
-## systemd Service Administration
+For systemd-managed services, the applicable service-management interface is generally preferable to directly terminating an arbitrary associated process.
 
-The OpenSSH server was used to practice systemd service
-inspection and administration.
+Service restart policies and dependencies can affect the outcome of direct process termination.
 
-The service was managed through the `ssh.service` unit.
+## 8. systemd Service Administration
 
-A systemd service unit can manage multiple processes.
+The OpenSSH service was used to demonstrate the relationship between service units, associated processes, and process identifiers.
 
-The main PID identifies the process systemd recognizes
-as the primary process for the service, where applicable.
+### Service Architecture
 
-The service unit name can remain consistent while its
-underlying process identifiers change.
+```mermaid
+flowchart TD
+    A["systemd"]
+    B["ssh.service"]
+    C["sshd Main Process"]
+    D["Current Main PID"]
+    E["Associated Processes"]
 
-The exercise investigated the relationship between service
-state, process existence, journal history, and administrative
-service-control operations.
+    A --> B --> C --> D
+    B --> E
+```
 
-## Controlled SSH Service-Level Outage
+A systemd service unit represents a managed service configuration and lifecycle.
 
-### Incident Overview
+A service can contain one or more associated processes.
 
-| Parameter | Description |
+The service unit identity can remain consistent while the underlying process identifiers change.
+
+The service name `ssh.service` identifies the OpenSSH service unit used during the lab.
+
+The process name `sshd` identifies the OpenSSH server process.
+
+### Service and Process Inspection
+
+| Command | Diagnostic Purpose |
 |---|---|
-| Exercise type | Controlled service-level outage |
-| Affected service | OpenSSH |
-| Service unit | `ssh.service` |
-| Initial condition | Active and running |
-| Fault introduction | Intentional service shutdown |
-| Administrative access | VirtualBox console |
-| Investigation tools | `systemctl`, `pgrep`, `journalctl` |
-| Final condition | Service and process recovery |
-| Classification | Guided troubleshooting |
+| `systemctl status ssh` | Inspect service state and associated information |
+| `pgrep -a sshd` | Identify matching OpenSSH server processes |
+| `journalctl -u ssh` | Inspect journal entries associated with the SSH service |
 
-The service was intentionally stopped to practice diagnosing
-a service availability condition.
+These commands provide complementary diagnostic information.
 
-This was not an unexpected production outage.
+A service-state check does not independently establish that a network listener is available.
 
-The exercise was performed through the VirtualBox console,
-providing an administrative access path independent of SSH.
+Similarly, process existence does not establish successful authentication or end-to-end application functionality.
 
-The term service-level outage refers to the documented
-inactive service and absent matching sshd process.
+## 9. Establishing the SSH Service Baseline
 
-Network listener unavailability and failed client connectivity
-were not separately verified during this controlled exercise.
-
-## Initial SSH Service Baseline
-
-### Step 1 — Inspect the Working Service
-
-Before introducing the controlled outage, the following
-command was executed:
+Before intentionally stopping the service, its working state was inspected using:
 
 ```bash
 systemctl status ssh
 ```
 
-The original lab documentation records the following
-relevant service information:
+The original documentation recorded:
 
 ```text
 Loaded: loaded
@@ -707,59 +683,51 @@ Active: active (running)
 Main PID: 832
 ```
 
-These values represent documented excerpts rather than
-a complete raw terminal-output capture.
+The excerpt represents the relevant recorded service fields rather than a complete terminal-output capture.
 
-### Baseline Interpretation
+### Service Status Interpretation
 
 | Field | Interpretation |
 |---|---|
-| Loaded | systemd successfully loaded the unit |
-| Active | Current high-level unit state |
-| running | Service runtime substate |
-| Main PID | Primary process associated with the service |
+| `Loaded: loaded` | systemd successfully loaded the unit definition |
+| `Active: active (running)` | The service was active with a running process |
+| `Main PID: 832` | Main process associated with that service instance |
 
-The service was active and running before the controlled
-outage was introduced.
+The PID of 832 identified the documented OpenSSH process instance at the time of inspection.
 
-PID 832 identified the documented process instance at
-that point in the exercise.
+It was not a permanent service identifier.
 
-The working state provided a reference against which
-the stopped service could be compared.
+The initial service state established a known operational baseline for the controlled service-level outage.
 
-## Fault Introduction
+A separate network listener or remote SSH login test was not documented as part of this specific baseline inspection.
 
-The OpenSSH service was intentionally stopped using:
+## 10. Controlled SSH Service Outage
+
+### Exercise Context
+
+The original lab intentionally stopped the OpenSSH service to practice structured service troubleshooting.
+
+Administrative access was maintained through the VirtualBox console.
+
+This prevented the exercise from depending exclusively on the service being investigated.
+
+### Step 1 — Introduce the Controlled Service Shutdown
 
 ```bash
 sudo systemctl stop ssh
 ```
 
-The command requested that systemd stop the service unit.
+The command requested that systemd stop the OpenSSH service.
 
-Because administrative access was available through the
-VirtualBox console, the exercise did not depend on an
-active SSH connection.
+Rather than immediately restarting it, the resulting service and process states were investigated.
 
-The service shutdown created a controlled condition for
-investigating service state, process existence, and
-journal evidence.
-
-No external attack or application crash was introduced.
-
-## Troubleshooting Investigation
-
-### Step 1 — Inspect Service State
-
-Following the controlled shutdown, the service was inspected:
+### Step 2 — Inspect Service State
 
 ```bash
 systemctl status ssh
 ```
 
-The original lab documentation records an approximate
-result containing:
+The original source records an approximate service-status result:
 
 ```text
 Active: inactive (dead)
@@ -769,75 +737,78 @@ code=exited
 status=0/SUCCESS
 ```
 
-This is a reconstructed excerpt based on the documented
-observations rather than verbatim `systemctl` output.
+This excerpt is a reconstruction of the relevant written observations rather than verbatim terminal output.
 
-The service was no longer active.
+The service was inactive.
 
-The recorded exit information indicated that the process
-had exited successfully.
+The recorded successful exit status indicated that the previous main process exited successfully.
 
-A successful exit status does not independently identify
-who or what initiated a service shutdown.
+The exit status alone would not identify the shutdown initiator.
 
-The known intentional stop operation provided the
-additional context required for this exercise.
+In this controlled exercise, the initiator was known because the service had intentionally been stopped.
 
-### Step 2 — Verify Underlying Process State
-
-The following command was executed:
+### Step 3 — Inspect the Associated Process
 
 ```bash
 pgrep -a sshd
 ```
 
-The documented result returned no output.
+The command returned no output.
 
-No matching sshd process was identified by the command
-at the time of verification.
+This established that no matching OpenSSH server process was reported by the command at the time of inspection.
 
-The investigation therefore established two separate
-observations:
+### Diagnostic Evidence
 
-| Diagnostic Source | Documented Finding |
+| Diagnostic Check | Documented Result |
 |---|---|
 | `systemctl status ssh` | Service inactive |
-| `pgrep -a sshd` | No matching process identified |
+| Previous process exit status | `0/SUCCESS` |
+| `pgrep -a sshd` | No matching output |
+| Shutdown initiator | Known controlled service-stop operation |
 
-Service state and process existence were evaluated
-together rather than relying on a single diagnostic
-command.
+The service and process checks provided complementary evidence of the controlled service shutdown.
 
-Process absence alone does not establish that every
-possible socket or network listener associated with
-a service is unavailable.
+### Socket Activation Consideration
 
-### Step 3 — Inspect Service Journal
+Ubuntu OpenSSH installations can use systemd socket activation.
 
-Before restoring the service, the following command
-was executed:
+Under an applicable socket-activated configuration, `ssh.socket` can remain available even when `ssh.service` is inactive.
+
+An incoming connection can potentially activate the service.
+
+The original controlled outage does not retain separate verification of:
+
+- `ssh.socket` state.
+- TCP port 22 listener availability.
+- Host-side NAT port forwarding.
+- A failed remote SSH connection.
+- Existing SSH session behavior.
+
+The documented outcome is therefore classified as a controlled SSH service-level outage rather than independently verified loss of every SSH access path.
+
+## 11. Service Journal Investigation
+
+Before restoring the OpenSSH service, the journal was investigated.
+
+### Inspect Service-Specific Journal Entries
 
 ```bash
 journalctl -u ssh
 ```
 
-The command displays accessible journal entries associated
-with the specified service unit.
+The command displays available journal entries associated with the SSH service unit.
 
-The investigation was then narrowed to recent entries:
+### Inspect Recent Service Entries
 
 ```bash
 journalctl -u ssh -n 10
 ```
 
-The `-n 10` option limits the output to the ten most
-recent matching journal entries, where available.
+The command limits the displayed results to the ten most recent matching entries, subject to available records and access permissions.
 
-Journal visibility depends on the permissions of the
-calling user and the journal records retained by the system.
+### Documented Journal Findings
 
-The original lab documentation describes a sequence
-similar to:
+The original lab records describe a sequence similar to:
 
 ```text
 Stopping ssh.service - OpenBSD Secure Shell server...
@@ -845,189 +816,124 @@ ssh.service: Deactivated successfully.
 Stopped ssh.service - OpenBSD Secure Shell server.
 ```
 
-The messages represent approximate documented journal
-content rather than a verbatim log export.
+These messages represent approximate excerpts retained in the written documentation.
 
-The sequence supported the conclusion that systemd
-completed a clean service shutdown.
+They are not presented as a complete raw journal export.
 
-The journal findings were correlated with the known
-intentional stop operation and recorded exit status.
+### Interpretation
 
-### Step 4 — Correlate Diagnostic Findings
+The recorded journal sequence supported the conclusion that the service underwent a clean shutdown.
 
-| Evidence | Documented Finding |
+This was consistent with:
+
+- The intentional service-stop command.
+- The inactive service state.
+- The successful process exit status.
+- The absence of a matching `sshd` process.
+
+The combined evidence did not indicate that an unexpected crash caused this controlled outage.
+
+### Troubleshooting Assessment
+
+| Evidence | Significance |
 |---|---|
-| Initial service state | Active and running |
-| Fault introduction | Intentional systemctl stop |
-| Subsequent service state | Inactive |
-| Process inspection | No matching sshd process |
-| Process exit status | `0/SUCCESS` |
-| Service journal | Successful deactivation |
+| Intentional stop operation | Established the known shutdown initiator |
+| Inactive service state | Confirmed the service was no longer active |
+| Successful exit status | Supported successful process exit |
+| No matching `sshd` output | Supported the process-level observation |
+| Clean journal shutdown sequence | Corroborated the controlled service shutdown |
 
-The combined findings supported the documented
-conclusion that the service had been intentionally
-stopped and had shut down cleanly.
+The investigation was completed before corrective action was applied.
 
-The recorded evidence was consistent with an orderly
-shutdown rather than an unexpected application crash.
+This reinforced the importance of understanding the current service condition rather than immediately restarting an affected service without collecting diagnostic evidence.
 
-## Root Cause Assessment
+## 12. SSH Service Recovery
 
-The immediate cause of the controlled service-level outage
-was the intentional execution of:
-
-```bash
-sudo systemctl stop ssh
-```
-
-The service subsequently became inactive, and no
-matching sshd process was identified.
-
-The recorded exit status and journal messages supported
-a successful service shutdown.
-
-No underlying OpenSSH configuration defect, package
-failure, authentication failure, or network fault was
-established as part of this exercise.
-
-The objective was to practice investigating a known
-service availability condition before implementing
-recovery.
-
-## Resolution
-
-After inspecting the service state, underlying process,
-and journal evidence, the OpenSSH service was restored.
-
-The following command was executed:
+### Step 1 — Restore the Service
 
 ```bash
 sudo systemctl start ssh
 ```
 
-The command requested that systemd start the service unit.
+The command requested that systemd start the OpenSSH service.
 
-Successful completion of a service-management command
-was not treated as sufficient proof of recovery.
+Successful command completion was not treated as sufficient proof of recovery.
 
-Additional service, process, and journal verification
-was performed.
-
-## Post-Resolution Verification
-
-### Step 1 — Verify Service State
+### Step 2 — Verify Service State
 
 ```bash
 systemctl status ssh
 ```
 
-The documented result included:
+The service returned to:
 
 ```text
 Active: active (running)
 ```
 
-The service returned to its active running state.
-
-This established recovery at the systemd service-state
-level.
-
-### Step 2 — Verify Process Existence
+### Step 3 — Verify Process Existence
 
 ```bash
 pgrep -a sshd
 ```
 
-A new sshd process identifier appeared following
-service restoration.
+A new OpenSSH server process identifier was reported.
 
-This established that a matching OpenSSH process
-was present after recovery.
+The exact new PID from this recovery step is not retained.
 
-The exact new PID from this particular start operation
-is not reproduced because it is not specified in the
-relevant source section.
+The later documented restart PIDs of 1479 and 1494 belong to a separate service-restart exercise.
 
-### Step 3 — Inspect Recent Service Journal Entries
+### Step 4 — Inspect Recent Journal Entries
 
 ```bash
 journalctl -u ssh -n 5
 ```
 
-The recent service journal was inspected as part of
-the recovery verification.
+Recent service journal entries were inspected as part of recovery verification.
 
-The original lab documentation records successful
-service restoration but does not reproduce the complete
-five-entry journal output.
+The complete post-recovery journal output is not retained.
 
-No additional startup messages or timestamps are
-invented.
-
-### Recovery Verification Summary
-
-| Verification Layer | Command | Documented Result |
-|---|---|---|
-| Service state | `systemctl status ssh` | Active and running |
-| Process existence | `pgrep -a sshd` | New process identified |
-| Journal history | `journalctl -u ssh -n 5` | Reviewed |
-
-The documented verification established service and
-process recovery within Ubuntu Server.
-
-A dedicated TCP listener test and end-to-end SSH
-connection test are not claimed as part of this
-specific controlled outage procedure.
-
-Subsequent remote SSH administration was successfully
-established during a separate lab activity.
-
-## Service Troubleshooting Methodology
+### Recovery Verification Architecture
 
 ```mermaid
 flowchart TD
-    A["Service-Level Failure"]
-    B["Inspect Service State"]
-    C["Inspect Associated Processes"]
-    D["Review Recent Journal Entries"]
-    E["Correlate Findings"]
-    F["Determine Appropriate Corrective Action"]
-    G["Restore Service"]
-    H["Verify Service State"]
-    I["Verify Process State"]
-    J["Review Recent Logs"]
+    A["Start SSH Service"]
+    B["systemctl status ssh"]
+    C["pgrep -a sshd"]
+    D["journalctl -u ssh -n 5"]
+    E["Service-Level Recovery Verified"]
 
     A --> B
-    B --> C
-    C --> D
+    A --> C
+    A --> D
+
+    B --> E
+    C --> E
     D --> E
-    E --> F
-    F --> G
-    G --> H
-    H --> I
-    I --> J
 ```
 
-The exercise emphasized investigating a service failure
-before immediately restarting the affected service.
+### Documented Recovery Results
 
-Collecting evidence before remediation can preserve
-useful diagnostic context and help distinguish between
-different failure conditions.
+| Verification Area | Result |
+|---|---|
+| Service startup | Successful |
+| Runtime service state | Active and running |
+| Associated process | New matching `sshd` process reported |
+| Recent service journal | Inspected |
+| TCP listener verification | Not separately documented |
+| Immediate remote SSH login | Not separately documented |
 
-Additional listener and application connectivity testing
-may be required to establish complete service recovery
-in an operational environment.
+The service state, process information, and journal inspection established functional recovery at the service level.
 
-## Active vs. Enabled Service State
+Complete end-to-end SSH access was investigated separately during the subsequent remote administration exercise.
 
-Runtime service state and unit-file enablement were inspected
-separately.
+Detailed network listener, port forwarding, and remote connection verification are available in [SSH Configuration and Troubleshooting](../03-remote-administration/ssh-configuration-and-troubleshooting.md).
+
+## 13. Active vs. Enabled Service State
+
+The original lab separately investigated runtime service state and unit enablement.
 
 ### Runtime State Verification
-
-The following command was executed:
 
 ```bash
 systemctl is-active ssh
@@ -1039,19 +945,9 @@ Documented result:
 active
 ```
 
-The command reports the current active state of the
-specified unit.
-
-For this OpenSSH service, the previously documented
-status output also established the running substate.
-
-An active unit is not necessarily associated with
-a continuously running process in every systemd
-service type.
+The command established that the SSH service unit was active at the time of inspection.
 
 ### Unit Enablement Verification
-
-The following command was executed:
 
 ```bash
 systemctl is-enabled ssh
@@ -1063,682 +959,640 @@ Documented result:
 enabled
 ```
 
-Enablement describes the unit-file installation state.
+The command established that the unit was enabled according to its systemd installation configuration.
 
-For a typical enabled service, the applicable unit
-installation links support activation through relevant
-systemd targets or dependencies.
+### Runtime State vs. Enablement
 
-This commonly supports automatic service activation
-during system startup.
+| Property | Meaning |
+|---|---|
+| Active | Unit is currently in an active runtime state |
+| Enabled | Unit is configured for activation through its applicable installation relationships |
 
-An enabled service is not necessarily running at the
-current moment.
+For a conventional enabled service, these installation relationships commonly cause the service to be started as part of system startup.
 
-Enablement does not guarantee successful startup
-following a reboot.
+However, enablement does not independently establish that a service will successfully start after reboot.
 
-A disabled service may still be started manually or
-activated through another mechanism.
+A disabled service can also be activated manually, through dependencies, through socket activation, or through other applicable activation mechanisms.
 
-### Service State Comparison
+### Common State Combinations
 
-| Runtime State | Unit-File State | Interpretation |
+| Runtime State | Enablement | Interpretation |
 |---|---|---|
-| Active | Enabled | Active now and enabled |
-| Active | Disabled | Active now despite being disabled |
-| Inactive | Enabled | Not active despite being enabled |
-| Inactive | Disabled | Not active and disabled |
+| Active | Enabled | Active now and enabled for configured activation |
+| Active | Disabled | Active now without conventional unit enablement |
+| Inactive | Enabled | Not active now despite unit enablement |
+| Inactive | Disabled | Not active now and not conventionally enabled |
 
-These combinations illustrate the distinction between
-runtime state and unit-file enablement.
+These represent common combinations rather than every possible systemd unit state.
 
-They are not an exhaustive list of every possible
-systemd unit state.
+Other enablement states can include static, indirect, masked, or generated configurations.
 
-Services can also be activated through dependencies,
-sockets, timers, or other mechanisms.
+### Supplementary Service Management Commands
 
-The exercise verified that `ssh.service` was active
-and enabled.
-
-It did not establish that every alternative activation
-mechanism had been inspected.
-
-No separate enablement configuration change is claimed
-as part of this procedure.
-
-## Service Restart & PID Verification
-
-### Step 1 — Establish the Existing Process Identifier
-
-During a subsequent service-restart exercise, the
-documented SSH service process had PID:
-
-```text
-1479
+```bash
+sudo systemctl enable ssh
+sudo systemctl disable ssh
 ```
 
-### Step 2 — Restart the Service
+| Command | Purpose |
+|---|---|
+| `systemctl enable` | Configure applicable unit installation relationships |
+| `systemctl disable` | Remove applicable unit installation relationships |
 
-The following command was executed:
+These commands are provided for conceptual comparison.
+
+Their execution is not claimed during this specific controlled SSH service exercise.
+
+Enabling a service does not normally start it immediately unless an appropriate option such as `--now` is supplied.
+
+Disabling a service does not normally stop an already active service unless explicitly requested.
+
+### Documented Outcome
+
+The SSH service was verified as both active and enabled.
+
+A separate post-reboot SSH service verification was not documented as part of this particular exercise.
+
+## 14. Service Restart & PID Verification
+
+The original lab also included a separate OpenSSH service-restart exercise.
+
+### Restart the Service
 
 ```bash
 sudo systemctl restart ssh
 ```
 
-The command requested a service restart through systemd.
+The command requested a restart of the OpenSSH service.
 
-### Step 3 — Inspect the New Process Identifier
+### Documented PID Comparison
 
-Following the restart, the documented service process
-had PID:
+| Verification Stage | Main PID |
+|---|---:|
+| Before restart | 1479 |
+| After restart | 1494 |
 
-```text
-1494
+The PID change demonstrated that the service's underlying process instance was replaced during the documented restart.
+
+### Service Identity vs. Process Instance
+
+```mermaid
+flowchart TD
+    A["ssh.service"]
+    B["Main PID 1479"]
+    C["systemctl restart ssh"]
+    D["Main PID 1494"]
+    E["ssh.service Identity Retained"]
+
+    A --> B --> C --> D --> E
 ```
 
-### Restart Verification Results
+The service unit retained its identity while the associated main process changed.
 
-| Parameter | Before Restart | After Restart |
-|---|---|---|
-| Service unit | `ssh.service` | `ssh.service` |
-| Process identifier | 1479 | 1494 |
+The documented PID comparison does not independently establish that every dependent connection or application operation remained functional.
 
-The observed PID change demonstrated that the service
-unit retained its identity while the underlying
-process instance changed.
+### Recorded SSH Process Identifiers
 
-The PID values belong to this separate restart exercise.
+| Exercise | Recorded PID |
+|---|---:|
+| Initial service baseline | 832 |
+| Controlled service recovery | New PID reported; exact value not retained |
+| Before separate restart | 1479 |
+| After separate restart | 1494 |
 
-They are not presented as the initial PID and recovery
-PID from the earlier controlled outage.
+These identifiers belong to distinct stages of the original lab.
 
-A changed PID supports identification of a new process
-instance but does not independently establish complete
-application functionality.
+They should not be combined into an unsupported continuous process history.
 
-## Broader Journal Investigation
+## 15. Broader System Journal Investigation
 
-The lab also incorporated system journal inspection
-beyond the OpenSSH service.
+Beyond the service-specific SSH investigation, the original lab included system-wide journal filtering.
 
-### Error-Priority and Boot-Specific Inspection
-
-The following commands were executed:
+### Inspect Recent Error-Priority Entries
 
 ```bash
 journalctl -p err -n 20
+```
+
+The command displays up to twenty recent matching journal entries at error priority or higher severity.
+
+### Journal Priority Levels
+
+| Numeric Priority | Name |
+|---:|---|
+| 0 | emerg |
+| 1 | alert |
+| 2 | crit |
+| 3 | err |
+| 4 | warning |
+| 5 | notice |
+| 6 | info |
+| 7 | debug |
+
+The `-p err` filter includes priorities 0 through 3.
+
+It does not exclusively select entries with priority 3.
+
+### Historical Journal Findings
+
+The original lab records identified historical messages associated with:
+
+| Message Category | General Technical Context |
+|---|---|
+| PAM / `pam_lastlog.so` | Authentication and session-management components |
+| `vmwgfx` | Linux graphics-driver activity relevant to certain virtual graphics environments |
+| RETBleed | CPU speculative-execution security mitigation context |
+
+The complete original messages, timestamps, and associated diagnostic context are not retained.
+
+The listed categories are not presented as confirmed causes of the controlled SSH service outage.
+
+They also do not independently establish a current authentication failure, graphics malfunction, or exploitable CPU vulnerability.
+
+### Evidence Correlation
+
+Journal entries should be evaluated against:
+
+- Event timestamps.
+- Relevant service or application.
+- Reported symptoms.
+- Current system state.
+- Other diagnostic observations.
+- Available historical context.
+
+An error appearing in a journal does not automatically establish the root cause of a current problem.
+
+No corrective changes were made solely because these historical errors appeared in the journal.
+
+## 16. Current-Boot & Previous-Boot Investigation
+
+The original lab included boot-specific journal filtering.
+
+### Inspect Current-Boot Errors
+
+```bash
 journalctl -b -p err
+```
+
+The command displays available current-boot journal entries at error priority or higher severity.
+
+### Inspect Previous-Boot Errors
+
+```bash
 journalctl -b -1 -p err
 ```
 
-| Command | Investigation Scope |
-|---|---|
-| `journalctl -p err -n 20` | Up to twenty recent error-priority or more severe entries |
-| `journalctl -b -p err` | Current-boot entries at error priority or higher severity |
-| `journalctl -b -1 -p err` | Previous-boot entries at error priority or higher severity |
+The command displays matching entries associated with the preceding available boot in the journal.
 
-The selected priority includes emergency, alert, critical,
-and error messages.
+Previous-boot investigation can assist when a problem occurred before a system restart.
 
-Previous-boot investigation depends on retained journal
-records being available.
+However, previous-boot records may be unavailable because of journal storage configuration, retention limits, access permissions, or other environmental conditions.
 
-Journal visibility also depends on the calling user's
-permissions.
-
-### Documented Historical Observations
-
-Historical journal entries included references associated
-with:
-
-- PAM and `pam_lastlog.so`.
-- `vmwgfx`.
-- RETBleed.
-
-The original documentation records these categories
-without reproducing complete log messages.
-
-The entries were treated as diagnostic information
-requiring correlation rather than automatically
-identifying them as the cause of a current problem.
-
-No corrective changes were made solely because these
-historical entries appeared in the journal.
-
-The historical journal entries were not attributed
-to the controlled SSH service outage.
-
-Detailed application logging and broader log-analysis
-procedures are separate administration activities.
-
-## Supplementary Diagnostic Commands
-
-The following commands provide additional diagnostic
-options for similar process and service investigations.
-
-Unless explicitly identified otherwise, they represent
-supplementary examples rather than additional procedures
-confirmed during the original exercise.
-
-### Targeted Process Inspection
-
-```text
-ps -p <PID> -o pid,ppid,user,stat,etime,%cpu,%mem,cmd
-```
-
-The placeholder `<PID>` must be replaced with the
-verified numeric process identifier.
-
-The command provides a focused view of a selected process.
-
-| Field | Purpose |
-|---|---|
-| PID | Process identifier |
-| PPID | Parent process identifier |
-| USER | Effective user |
-| STAT | Process state and additional flags |
-| ETIME | Elapsed process lifetime |
-| %CPU | Reported CPU utilization |
-| %MEM | Reported memory utilization |
-| CMD | Associated command line |
-
-### Exact Process-Name Matching
+### Supplementary Boot Inspection
 
 ```bash
-pgrep -x sshd
-pgrep -a -x sshd
+journalctl --list-boots
 ```
 
-The `-x` option requires the supplied pattern to match
-the complete process name.
+The command lists boots represented in the available journal records.
 
-This can reduce unintended partial-name matches during
-process identification.
+Its execution is not claimed during the original foundational journal exercise.
 
-The `-a` option additionally displays the associated
-command line.
+### Journal Investigation Boundaries
 
-Exact process-name matching does not independently
-establish that a particular matching process is the
-intended administrative target.
+| Observation | Interpretation |
+|---|---|
+| Current-boot error | Requires correlation with current symptoms |
+| Previous-boot error | Provides historical diagnostic context |
+| No matching journal entries | Does not independently establish that no problem occurred |
+| Clean service shutdown message | Supports successful shutdown but may not identify the initiator |
+| Successful service startup message | Supports startup but does not independently establish complete application functionality |
 
-### Explicit Signal Names
+Detailed journal interpretation and application log investigation are available in [Logging and Log Analysis](logging-and-log-analysis.md).
 
-```text
-kill -TERM <PID>
-kill -KILL <PID>
+## 17. Structured Service Troubleshooting Methodology
+
+The controlled SSH service exercise established a repeatable approach to service troubleshooting.
+
+```mermaid
+flowchart TD
+    A["Service Reported Unavailable"]
+    B["Inspect Service State"]
+    C["Inspect Associated Processes"]
+    D["Review Relevant Journal Entries"]
+    E["Correlate Diagnostic Evidence"]
+    F["Determine Likely Cause"]
+    G["Apply Targeted Corrective Action"]
+    H["Verify Service and Process State"]
+    I["Inspect Post-Recovery Logs"]
+    J["Verify Required Listener and Application Functionality"]
+    K["Document Outcome"]
+
+    A --> B --> C --> D --> E --> F
+    F --> G --> H --> I --> J --> K
 ```
 
-These command patterns use symbolic signal names rather
-than numeric signal identifiers.
+The original controlled exercise established the service-state, process, journal, and recovery portions of this workflow.
 
-They correspond to SIGTERM and SIGKILL respectively.
+Listener and end-to-end application verification represent additional recommended checks when investigating a network-accessible service.
 
-The placeholders must be replaced with verified numeric
-process identifiers before execution.
+### Verification Layers
 
-Signals should only be sent with appropriate permissions
-and after assessing operational impact.
+| Layer | Example Diagnostic | Purpose |
+|---|---|---|
+| Service state | `systemctl status ssh` | Inspect systemd unit state |
+| Process | `pgrep -a sshd` | Identify matching server processes |
+| Journal | `journalctl -u ssh` | Investigate service events |
+| Socket activation | `systemctl status ssh.socket` | Inspect applicable socket unit state |
+| Network listener | `sudo ss -tlnp` | Inspect listening TCP sockets |
+| Client connectivity | SSH connection test | Verify the required remote access path |
+| Enablement | `systemctl is-enabled ssh` | Inspect unit enablement |
+| Persistence | Post-reboot verification | Establish startup behavior |
 
-### Service Properties and Unit Configuration
+The socket, listener, client connectivity, and persistence checks are included as supplementary verification guidance for this specific controlled outage.
+
+Some of these checks were practiced during separate remote administration and troubleshooting exercises.
+
+The required verification layers should be selected according to the reported symptom and operational objective.
+
+## 18. Documented Command Reference
+
+### Process Administration
+
+| Command | Documented Purpose |
+|---|---|
+| `ps aux` | Inspect the process table |
+| `ps aux \| head` | Limit process output |
+| `ps aux \| grep <name>` | Filter process information |
+| `pgrep <process>` | Identify matching process IDs |
+| `pgrep -a <process>` | Display matching processes and command lines |
+| `top` | Monitor system and process activity |
+| `ps aux --sort=-%cpu \| head` | Identify CPU-consuming processes |
+| `ps aux --sort=-%mem \| head` | Identify memory-consuming processes |
+
+### Shell Job Control and Signals
+
+| Command or Operation | Documented Purpose |
+|---|---|
+| `sleep 1000` | Start a temporary foreground process |
+| `Ctrl+Z` | Suspend the foreground job |
+| `jobs` | Inspect current shell jobs |
+| `jobs -l` | Inspect jobs and process identifiers |
+| `bg %1` | Resume the selected job in the background |
+| `fg %1` | Return the selected job to the foreground |
+| `Ctrl+C` | Interrupt the foreground process |
+| `sleep 1000 &` | Start a temporary background process |
+| `kill <PID>` | Send SIGTERM to the selected process |
+| `kill -9 <PID>` | Send SIGKILL to a separate temporary process |
+| `pgrep -a sleep` | Identify or verify matching sleep processes |
+
+### Service Administration and Journal Investigation
+
+| Command | Documented Purpose |
+|---|---|
+| `systemctl status ssh` | Inspect SSH service state |
+| `sudo systemctl stop ssh` | Introduce the controlled service shutdown |
+| `pgrep -a sshd` | Inspect matching SSH server processes |
+| `journalctl -u ssh` | Inspect service journal entries |
+| `journalctl -u ssh -n 10` | Inspect recent service shutdown entries |
+| `sudo systemctl start ssh` | Restore the service |
+| `journalctl -u ssh -n 5` | Inspect recent entries following recovery |
+| `systemctl is-active ssh` | Verify runtime state |
+| `systemctl is-enabled ssh` | Verify unit enablement |
+| `sudo systemctl restart ssh` | Practice service restart |
+| `journalctl -p err -n 20` | Inspect recent error-priority entries |
+| `journalctl -b -p err` | Inspect current-boot errors |
+| `journalctl -b -1 -p err` | Inspect previous-boot errors |
+
+The commands represent documented activities across multiple foundational exercises rather than a single continuous administrative session.
+
+## 19. Supplementary Diagnostic Commands
+
+The following commands provide additional diagnostic options for similar process and service incidents.
+
+Their execution is not claimed during the specific foundational exercises described in this document.
+
+### Inspect a Specific Process
 
 ```bash
-systemctl show ssh -p ActiveState -p SubState -p MainPID
-systemctl cat ssh
+ps -p <PID> -o pid,ppid,user,stat,%cpu,%mem,comm
+```
+
+The command displays selected information about a specified process, including its parent-process identifier, owner, state, and resource utilization.
+
+### Inspect Service Unit Configuration
+
+```bash
+systemctl cat ssh.service
+systemctl show ssh.service -p ActiveState -p SubState -p MainPID
 ```
 
 | Command | Purpose |
 |---|---|
-| `systemctl show` | Inspect selected systemd unit properties |
-| `systemctl cat` | Display backing unit files and applicable drop-ins |
+| `systemctl cat ssh.service` | Inspect unit files and applicable drop-in configuration |
+| `systemctl show` | Inspect selected service properties |
 
-These commands can provide additional visibility into
-service runtime state, main process identifiers, unit
-definitions, and configuration overrides.
+Unit configuration and runtime properties provide different views of service behavior.
 
-### Socket Activation Inspection
+### Inspect Failed Units
+
+```bash
+systemctl --failed
+```
+
+The command lists units currently in a failed state.
+
+An intentionally stopped inactive service is not necessarily a failed unit.
+
+### Inspect Socket Activation and Network Listeners
 
 ```bash
 systemctl status ssh.socket
-systemctl list-sockets --all
-```
-
-These commands can help identify socket-based activation
-mechanisms where applicable.
-
-The presence and configuration of `ssh.socket` depend
-on the installed OpenSSH package and system configuration.
-
-Stopping `ssh.service` does not necessarily disable
-a separately active socket capable of triggering
-service activation.
-
-No socket activation configuration change is claimed
-during the original controlled outage.
-
-### Network Listener Verification
-
-The following command provides a supplementary method
-of inspecting listening TCP sockets:
-
-```bash
+systemctl is-active ssh.socket
 sudo ss -tlnp
 ```
 
-| Option | Purpose |
-|---|---|
-| `-t` | Display TCP sockets |
-| `-l` | Display listening sockets |
-| `-n` | Display numerical addresses and ports |
-| `-p` | Display associated process information where available |
+These commands can assist with distinguishing service state from socket activation and TCP listener availability.
 
-The command can help distinguish service-state recovery
-from network listener availability.
-
-During subsequent SSH troubleshooting in Homelab 1,
-the documented command was:
+### Inspect Recent Service Events
 
 ```bash
-sudo ss -tlnp | grep :22
+journalctl -u ssh --since "10 minutes ago"
 ```
 
-This filtered the listening TCP socket output for
-lines containing the specified text pattern.
+The command filters available SSH service journal entries by a specified recent time window.
 
-The filter is a textual search rather than an exact
-TCP port comparison.
+Time-based filtering can assist with correlating journal events with a reported incident.
 
-Matching output must therefore be inspected to confirm
-the intended local listening port.
+These supplementary commands are diagnostic examples rather than additional completed practical activities.
 
-The filtered command belongs to the subsequent SSH
-connectivity exercise.
+## 20. Relationship to Subsequent Troubleshooting Exercises
 
-Neither listener command is presented as a confirmed
-verification step during the original controlled
-service-level outage.
+The foundational process and service exercises established concepts used in later guided practice and independent troubleshooting.
 
-### Current-Boot Service Journal
+### Foundational SSH Service Outage
 
-```bash
-journalctl -u ssh -b -n 20 --no-pager
-```
+The original Primary Lab Document identifies the controlled SSH service outage as foundational incident 55.4.
 
-The command limits journal inspection to the current
-boot, the specified service unit, and up to twenty
-recent matching entries.
+The exercise involved:
 
-The `--no-pager` option displays output without
-opening the configured pager.
+- Establishing an initial service baseline.
+- Intentionally stopping the SSH service.
+- Inspecting service and process state.
+- Investigating the service journal.
+- Restoring the service.
+- Verifying service-level recovery.
 
-Results depend on accessible and retained journal
-records.
+### Guided Troubleshooting Practice
 
-## Documented Verification Results
+Related guided practice exercises include:
 
-| Verification Area | Documented Outcome |
+| Exercise | Relevant Foundational Skill |
 |---|---|
-| Process enumeration and filtering | Completed |
-| Process identification | Completed |
-| Process resource inspection | Completed |
-| Foreground and background execution | Successful |
-| Process suspension and continuation | Successful |
-| Shell job inspection | Completed |
-| Foreground interruption | Successful |
-| SIGTERM exercise | Successful |
-| Post-SIGTERM process inspection | No matching process |
-| Separate SIGKILL exercise | Successful |
-| Initial SSH service baseline | Active and running |
-| Controlled service shutdown | Completed |
-| Stopped service-state verification | Inactive |
-| Stopped process-state verification | No matching sshd process |
-| Service journal investigation | Completed |
-| Clean shutdown assessment | Supported |
-| Service restoration | Successful |
-| Post-recovery service state | Active and running |
-| Post-recovery process inspection | New process identified |
-| Post-recovery journal inspection | Completed |
-| Runtime state verification | Active |
-| Unit enablement verification | Enabled |
-| Service restart | Completed |
-| Restart PID verification | 1479 to 1494 |
-| Broader journal investigation | Completed |
-| Current and previous boot inspection | Completed |
+| SSH Service/Socket Inactive | Service, socket, and process investigation |
+| Service Stopped (cron) | Runtime service inspection and recovery |
+| Service Disabled at Boot (cron) | Unit enablement investigation |
+| Service Fails Due to Bad Configuration (SSH) | Service startup and configuration investigation |
+| Process Consuming Excessive CPU | Process resource inspection and targeted termination |
+| Historical Service Failure Investigation | Journal-based troubleshooting |
+| System-Wide Log Investigation | System journal filtering and evidence correlation |
 
-The documented results establish successful controlled
-process-management exercises and OpenSSH service-level
-recovery.
+These exercises belong to the separate six guided practice scenarios containing 21 individual troubleshooting exercises.
 
-They do not establish comprehensive network service
-availability, application security, or production
-infrastructure validation.
+They are documented in [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/README.md).
 
-## Evidence-Based Troubleshooting
+### Independent Troubleshooting Tickets
 
-The exercise reinforced several practical distinctions:
+| Ticket | Related Administration Skills |
+|---|---|
+| [INC-003 — Scheduled Task Failure](../04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md) | Service state, process inspection, enablement, and recovery |
+| [INC-004 — SSH and Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md) | SSH service, socket, listener, and remote access investigation |
+| [INC-005 — Scheduled Log Update Failure](../04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md) | Scheduler service state and enablement investigation |
+| [INC-006 — Application Logging Failure](../04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md) | Service investigation combined with storage and application log troubleshooting |
 
-- Shell job identifiers and process IDs have different scopes.
-- A suspended process has not necessarily terminated.
-- Process-name matching requires verification of the intended
-  process instance.
-- Successful signal delivery does not independently establish
-  completed process termination.
-- SIGTERM requests termination without guaranteeing cleanup.
-- SIGKILL does not permit normal application cleanup.
-- Service state, process existence, and listener availability
-  provide different diagnostic information.
-- Successful process exit does not independently identify
-  the shutdown initiator.
-- Unit enablement is distinct from runtime service state.
-- A changed PID does not establish complete application
-  functionality.
-- Historical journal errors require correlation before
-  being attributed to a current incident.
+The foundational exercises, guided practice scenarios, and independently completed troubleshooting tickets represent separate activities.
 
-The documented methodology emphasized investigation,
-targeted remediation, and verification at the affected
-infrastructure layer.
+The independent tickets extend foundational administration concepts into more structured troubleshooting investigations.
 
-## Supplementary Security Considerations
+## 21. Supplementary Security & Operational Considerations
+
+The following considerations represent recommended practices rather than additional security controls verified during the original exercises.
 
 ### Confidentiality
 
-Process listings and system journal entries can contain
-environment-specific or sensitive information.
-
-Potentially sensitive information includes:
+Process listings and journal entries can contain environment-specific or sensitive information, including:
 
 - Usernames.
 - Process command-line arguments.
+- Credentials supplied as command arguments.
 - Authentication tokens.
-- Credentials passed as command arguments.
 - Internal filesystem paths.
-- Service configuration details.
+- Service configuration information.
 - Network addresses.
 - Authentication-related journal entries.
 
-Complete process listings and journal exports should
-be reviewed before public disclosure.
+Complete process listings and journal exports should be reviewed before public disclosure.
 
-The documentation includes only the process identifiers,
-service information, and recorded observations necessary
-to explain the controlled exercises.
+The documented process identifiers are retained only where necessary to explain the controlled exercises.
 
-Credentials, authentication tokens, private keys, and
-unnecessary host-specific identifiers are not reproduced.
+Credentials, private keys, authentication tokens, and unnecessary host identifiers are not reproduced.
 
 ### Integrity
 
-Process and service management operations can affect
-application behavior and system configuration.
+Process termination and service-management operations can affect application behavior and system configuration.
 
-Before sending a signal, the intended process should
-be identified and its operational role understood.
+Recommended practices include:
 
-Process identifiers can be reused after termination.
+- Verify the intended process and its current PID.
+- Understand the process's operational purpose.
+- Investigate service dependencies before corrective actions.
+- Use appropriate administrative permissions.
+- Preserve relevant diagnostic evidence.
+- Prefer appropriate service-management procedures for managed services.
+- Allow applications an opportunity for normal cleanup where possible.
+- Avoid forced termination unless justified.
+- Verify the outcome of corrective actions.
 
-An outdated PID can therefore refer to a different
-process from the one originally investigated.
+Forced termination can interrupt pending writes, transactions, and application cleanup.
 
-Forced termination can interrupt application cleanup,
-pending writes, transactions, and other operations.
-
-Process signals and service-management operations should
-be performed with appropriate authorization and
-operating system permissions.
-
-Administrative privileges should not be used to bypass
-process or service access restrictions without an
-authorized operational requirement.
-
-The controlled exercise used disposable sleep processes
-and an intentionally stopped lab service.
-
-No critical production process or unrelated application
-was intentionally terminated.
+The original exercises used disposable sleep processes and a deliberately stopped lab service.
 
 ### Availability
 
-Stopping or restarting a service can affect dependent
-applications and active users.
+Stopping or restarting a service can affect active users, dependent applications, and remote administrative access.
 
-OpenSSH service changes can also affect remote
-administrative access.
+The controlled SSH service outage was performed through the VirtualBox console.
 
-The controlled SSH outage was performed through the
-VirtualBox console, providing an access path that
-did not depend on the affected SSH service.
+This provided an administrative access path independent of the affected service.
 
-Similar operations in remotely administered environments
-should incorporate:
+Similar operations in remotely administered environments should incorporate:
 
-- Identification of affected services and dependencies.
-- Assessment of active users and connections.
+- Assessment of affected workloads and users.
+- Identification of service dependencies.
 - Appropriate change authorization.
-- Preservation of relevant diagnostic evidence.
 - Alternative administrative access.
 - Recovery and rollback planning.
-- Post-change service and process verification.
-- Network listener and application connectivity testing.
+- Service and process verification.
+- Listener and application connectivity verification where applicable.
 
-These considerations represent supplementary operational
-guidance rather than additional production procedures
-performed during the lab.
+Restoring an active service state does not independently establish complete application availability.
 
-## Technical Skills Demonstrated
+## 22. Technical Skills Demonstrated
 
-### Linux Process Administration
+| Technical Area | Demonstrated Skills |
+|---|---|
+| Process administration | Process enumeration, ownership inspection, PID identification, output filtering |
+| Performance monitoring | CPU, load, memory, swap, process states, and resource-based sorting |
+| Shell job control | Foreground execution, suspension, background execution, continuation |
+| Signal-based administration | SIGINT, SIGTSTP, SIGTERM, and SIGKILL concepts and practical process control |
+| systemd administration | Service inspection, controlled shutdown, startup, and restart |
+| Service verification | Runtime state, associated process inspection, and PID comparison |
+| Unit enablement | Distinguishing active state from enabled configuration |
+| Journal investigation | Service-specific, recent-entry, severity, and boot-based filtering |
+| Troubleshooting | Evidence collection, diagnostic correlation, targeted recovery, verification |
+| Operational awareness | Maintaining administrative access and evaluating service dependencies |
+| Security awareness | Sensitive diagnostic information and controlled administrative operations |
+| Technical documentation | Command interpretation, recorded observations, and verification limitations |
 
-- Process enumeration
-- Process ownership inspection
-- Process identifier verification
-- Process-output filtering
-- Process resource inspection
-- Process-state interpretation
-- Targeted process identification
+These competencies are relevant to Linux support, technical support, NOC, application support, IT infrastructure support, and junior system administration roles.
 
-### Shell Job Management
+The exercises emphasize investigating process and service behavior before implementing corrective actions.
 
-- Foreground process execution
-- Background process execution
-- Process suspension
-- Shell job inspection
-- Background job continuation
-- Foreground job continuation
-- Job ID and PID differentiation
+## 23. Documentation & Evidence
 
-### Signal-Based Process Management
+### Primary Source
 
-- SIGINT interpretation
-- SIGTSTP interpretation
-- SIGTERM-based termination
-- SIGKILL-based termination
-- Process termination verification
-- Signal selection and escalation principles
+`Lab-1 Primary Lab Document.docx`
 
-### systemd Service Administration
-
-- Service-state inspection
-- Service baseline establishment
-- Controlled service shutdown
-- Service startup and restart
-- Main process identification
-- Runtime state verification
-- Unit enablement verification
-- Service restart PID comparison
-
-### Logging & Troubleshooting
-
-- Service-specific journal inspection
-- Recent journal-entry filtering
-- Error-priority filtering
-- Current-boot investigation
-- Previous-boot investigation
-- Service and process evidence correlation
-- Root cause assessment
-- Post-resolution verification
-
-### Security & Operational Awareness
-
-- Process and journal confidentiality
-- Process-target verification
-- Controlled administrative operations
-- Signal authorization awareness
-- Remote access availability awareness
-- Service dependency considerations
-- Evidence-based remediation
-
-## Professional Relevance
-
-This exercise demonstrates practical Linux administration
-and infrastructure troubleshooting skills relevant to:
-
-- Linux Support Technician
-- Linux Support Engineer
-- Technical Support Engineer
-- Network Operations Center (NOC) Technician
-- IT Infrastructure Support
-- Junior Linux System Administrator
-
-The exercise emphasizes investigating process and service
-conditions before implementing corrective actions.
-
-These skills are applicable to initial server health
-investigations, application support, service availability
-troubleshooting, and remote infrastructure administration.
-
-The controlled OpenSSH outage also demonstrates the
-importance of preserving administrative access while
-investigating an affected service.
-
-## Documentation & Evidence
-
-This document is based on the original written Homelab 1
-administration and troubleshooting records.
-
-Relevant sections of the primary lab document include:
+Relevant sections:
 
 - Section 10 — Process administration.
-- Section 11 — System performance and process monitoring.
+- Section 11 — Real-time performance and process monitoring.
 - Section 12 — Shell job control.
 - Section 13 — Process termination with signals.
 - Section 14 — systemd service administration.
-- Section 15 — SSH service baseline.
+- Section 15 — Establishing the SSH service baseline.
 - Section 16 — Controlled SSH service outage.
-- Section 17 — Service journal investigation.
+- Section 17 — Investigating the service with journalctl.
 - Section 18 — SSH service recovery.
 - Section 19 — Active versus enabled service state.
 - Section 20 — Service restart and PID verification.
 - Section 21 — Broader journal investigation.
-- Sections 22–23 — Subsequent SSH connectivity investigation.
 - Section 55.4 — Consolidated controlled SSH service outage.
 - Section 56 — Final lab environment.
 
-The documented process identifiers and service-state
-observations are retained from the original written
-lab records.
+### Related Supporting Sources
 
-Approximate service-status excerpts and journal messages
-are identified as reconstructed representations rather
-than verbatim terminal captures.
+- `Lab-1 Linux Command Reference.docx`
+- `Lab-1 Linux Concepts, Command Understanding & Extensions.docx`
+- `Lab-1 Guided Practice Scenarios.docx`
+- `(DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.docx`
+- `(DailyReview)Lab-1 Linux Troubleshooting Quick reference & Decision Guide.docx`
 
-The Mermaid diagrams represent reconstructed workflows
-and supplementary troubleshooting methodology.
+The supporting sources provide related command knowledge, troubleshooting exercises, and diagnostic methodology.
 
-Supplementary diagnostic commands and operational
-considerations are distinguished from procedures
-confirmed during the original guided exercise.
+### Evidence Classification
 
-## Lab Scope & Limitations
+| Content Type | Evidence Basis |
+|---|---|
+| Process enumeration and filtering | Documented practical activities |
+| Performance monitoring areas | Original written observations |
+| Shell job-control sequence | Documented practical exercise |
+| Job ID 1 and PID 1344 | Recorded identifiers |
+| SIGTERM exercise | Documented command and verification result |
+| SIGKILL exercise | Documented command and shell notification |
+| Initial SSH service PID 832 | Recorded service observation |
+| Controlled service shutdown | Documented administrative action |
+| Inactive service and successful exit status | Approximate recorded service-status excerpt |
+| Clean shutdown journal messages | Approximate written journal excerpts |
+| SSH service recovery | Documented service, process, and journal verification |
+| Active and enabled state | Documented command results |
+| Restart PIDs 1479 and 1494 | Recorded process identifiers |
+| Historical journal categories | Original written observations |
+| Boot-specific journal filtering | Documented practical activities |
+| Mermaid diagrams | Reconstructed technical representations |
+| Supplementary commands | Additional diagnostic guidance |
+| Security considerations | Recommended operational practices |
 
-This exercise was completed within a controlled local
-virtualization environment.
+Dedicated screenshots and complete raw terminal-output captures are not available for these foundational exercises.
 
-The activities represent guided practical administration
-and troubleshooting rather than professional production
-experience or an independently completed incident.
+Verification statements reflect the original written lab observations rather than independently reproduced command output.
 
-The process-management exercises used temporary sleep
-processes.
+### Scope & Limitations
 
-SIGTERM and SIGKILL were tested separately.
+- The activities represent foundational guided administration and troubleshooting within a controlled local homelab.
+- They are separate from the six guided practice scenarios and six independently completed troubleshooting tickets.
+- The process-control exercises used temporary sleep processes.
+- SIGTERM and SIGKILL were practiced against separate process instances.
+- No actual escalation following unsuccessful SIGTERM delivery is claimed.
+- A separate post-SIGKILL process check is not retained.
+- Exact numerical performance measurements are not retained.
+- The controlled SSH service shutdown was intentionally introduced through systemd.
+- Administrative access was maintained through the VirtualBox console.
+- Service recovery was verified through service state, process existence, and journal inspection.
+- The exact new process identifier from the controlled service recovery is not retained.
+- The later restart PIDs belong to a separate exercise.
+- Socket activation and network listener availability were not independently verified during the controlled service outage.
+- Immediate end-to-end remote SSH recovery was not independently established during that specific exercise.
+- Active and enabled states were verified, but a separate post-reboot SSH service test is not retained.
+- Historical journal errors were not treated as confirmed causes of the current incident.
+- No corrective changes were made solely because historical journal errors were observed.
+- Supplementary commands and security recommendations are not presented as additional completed practical activities.
+- Production-grade service monitoring, automated alerting, and formal availability testing are not claimed.
 
-No actual escalation following unsuccessful SIGTERM
-delivery is claimed.
+## 24. Final Status
 
-The controlled OpenSSH service-level outage was
-intentionally introduced through systemd service
-administration.
+The foundational Linux process and service administration exercises were successfully completed.
 
-Service recovery was verified through service state,
-process existence, and journal inspection.
+### Process Administration Outcomes
 
-A complete network listener and end-to-end SSH connectivity
-test was not documented as part of this specific recovery
-procedure.
+| Verification Area | Documented Outcome |
+|---|---|
+| Process enumeration | Completed |
+| Process filtering | Completed |
+| Name-based process identification | Completed |
+| Performance monitoring | Completed |
+| CPU and memory process sorting | Completed |
+| Foreground and background job control | Completed |
+| Job suspension and continuation | Completed |
+| SIGTERM exercise | Completed and verified |
+| SIGKILL exercise | Completed with recorded shell notification |
 
-The subsequent remote SSH administration exercise provides
-separate evidence of functional remote access.
+### Service Administration Outcomes
 
-The original documentation does not establish that
-every socket activation mechanism, service dependency,
-or affected connection was inspected during the outage.
+| Verification Area | Documented Outcome |
+|---|---|
+| Initial SSH service baseline | Active and running |
+| Controlled service shutdown | Completed |
+| Inactive service state | Verified |
+| Associated process absence | Verified through `pgrep` |
+| Clean shutdown journal evidence | Inspected |
+| SSH service recovery | Successful at service level |
+| Recovered service state | Active and running |
+| Associated process recovery | New matching process reported |
+| Unit enablement | Enabled |
+| Separate restart PID comparison | 1479 to 1494 |
+| Historical journal investigation | Completed |
+| Current and previous boot filtering | Completed |
 
-Historical journal entries were reviewed without
-implementing unsupported corrective changes.
+The completed activities established practical experience with Linux process management, service administration, resource investigation, journal analysis, controlled recovery, and evidence-based troubleshooting.
 
-Dedicated screenshots and complete raw terminal-output
-records are not included in the relevant written
-lab documentation.
-
-The original lab records contain inconsistent Ubuntu
-point releases of 24.04.4 and 24.04.5.
-
-Ubuntu Server 24.04 LTS is therefore used throughout
-this document.
-
-Supplementary commands and security recommendations
-are not presented as additional completed lab activities.
-
-## Final Status
-
-The documented process and service administration
-exercises were successfully completed.
-
-The temporary process-management exercises established
-practical experience with:
-
-- Process identification and inspection.
-- Foreground and background execution.
-- Shell job control.
-- Process suspension and continuation.
-- SIGTERM and SIGKILL.
-- Process termination verification.
-
-The controlled OpenSSH service-level outage was
-investigated and successfully resolved.
-
-The final documented service state was:
-
-```text
-Active: active (running)
-```
-
-The service was also verified as enabled.
-
-The subsequent restart exercise demonstrated a process
-identifier change from 1479 to 1494.
-
-The completed activities provided a foundation for
-subsequent Linux service administration, remote access
-troubleshooting, application support, and structured
-incident investigation.
+These skills provided the foundation for subsequent remote administration, scheduled task administration, application log investigation, guided troubleshooting practice, and independently completed troubleshooting tickets.
 
 ---
 
 ## Related Documentation
 
+- [System Administration Overview](README.md)
 - [Linux System Baseline & Resource Verification](../01-server-deployment/system-baseline.md)
-- [Linux Network Configuration & Connectivity Verification](../01-server-deployment/network-configuration.md)
+- [Linux Network Configuration](../01-server-deployment/network-configuration.md)
+- [Logging and Log Analysis](logging-and-log-analysis.md)
+- [Scheduled Task Administration](scheduled-task-administration.md)
+- [SSH Configuration and Troubleshooting](../03-remote-administration/ssh-configuration-and-troubleshooting.md)
+- [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/README.md)
+- [INC-003 — Scheduled Task Failure](../04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md)
+- [INC-004 — SSH and Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md)
+- [Linux Command Reference](../documentation/command-reference.md)
+- [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
+- [Troubleshooting Overview](../04-troubleshooting/README.md)
+- [Main Repository README](../README.md)
