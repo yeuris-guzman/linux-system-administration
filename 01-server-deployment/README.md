@@ -6,9 +6,18 @@ This section documents the deployment, configuration, troubleshooting, and basel
 
 The deployment establishes the foundational Linux environment used throughout the Ubuntu Server & Remote Administration homelab.
 
-The work includes virtual machine provisioning, operating system installation, host virtualization troubleshooting, persistent network configuration, connectivity verification, and system resource inspection.
+The work includes:
 
-The resulting environment supports subsequent system administration, remote administration, guided troubleshooting practice, and six independently completed troubleshooting tickets.
+- Virtual machine provisioning.
+- Ubuntu Server installation.
+- Host virtualization troubleshooting.
+- Persistent network configuration.
+- Network connectivity verification.
+- System resource inspection.
+- Storage and LVM inspection.
+- Technical documentation and functional verification.
+
+The resulting environment supports subsequent system administration, remote administration, six guided practice scenarios comprising 21 individual troubleshooting exercises, and six independently completed troubleshooting tickets.
 
 ## Objectives
 
@@ -20,6 +29,7 @@ The resulting environment supports subsequent system administration, remote admi
 - Establish external network connectivity and name resolution.
 - Verify persistent network configuration following reboot.
 - Inspect system resources, filesystems, and LVM allocation.
+- Establish an initial system performance baseline.
 - Establish a functional Linux administration environment.
 - Document technical findings, corrective actions, and verification results.
 
@@ -31,7 +41,7 @@ The resulting environment supports subsequent system administration, remote admi
 
 | Component | Configuration |
 |---|---|
-| Operating system | Windows 10 Pro |
+| Operating system | Windows 10 |
 | Virtualization platform | Oracle VirtualBox 7.2.14 |
 | Host administration interface | Windows PowerShell |
 | Guest administration | VirtualBox console and subsequent SSH access |
@@ -58,13 +68,15 @@ The configured memory allocation is distinct from the memory available to guest 
 
 The virtual disk capacity represents the configured virtual storage capacity rather than the actual storage consumed on the Windows host.
 
+Ubuntu Server is identified as version 24.04 LTS because the exact point release is not consistently established in the original lab documentation.
+
 ---
 
 ## 2. Infrastructure Architecture
 
 ```mermaid
 flowchart TD
-    A["Windows 10 Pro Host"]
+    A["Windows 10 Host"]
     B["Oracle VirtualBox 7.2.14"]
     C["Ubuntu-Server01"]
     D["2 vCPUs"]
@@ -88,7 +100,15 @@ flowchart TD
     J --> K
 ```
 
-The architecture illustrates the relationship between the physical host, virtualization platform, guest operating system, allocated resources, storage configuration, and network connectivity.
+The architecture illustrates the relationship between:
+
+- Physical host infrastructure.
+- Host operating system.
+- Virtualization platform.
+- Guest operating system.
+- Allocated processing and memory resources.
+- Virtual storage and filesystem configuration.
+- Virtual networking and external connectivity.
 
 It represents the controlled homelab environment rather than a production infrastructure deployment.
 
@@ -120,7 +140,11 @@ Technical activities include:
 - Initial guest configuration.
 - Post-installation resource verification.
 
-The offline installation workaround enabled installation to proceed without establishing the definitive underlying cause of the original installation difficulty.
+The original installation experienced difficulties while loading components and accessing package-mirror information.
+
+An offline installation approach allowed the operating system installation to complete without depending on package-mirror access during setup.
+
+The successful workaround did not independently establish the definitive underlying cause of the original installation difficulty.
 
 [View Virtual Machine Deployment](virtual-machine-deployment.md)
 
@@ -134,19 +158,19 @@ Technical activities include:
 - Reviewing VirtualBox diagnostic logs.
 - Investigating the Microsoft hypervisor environment.
 - Evaluating virtualization-based security and WSL2 dependencies.
-- Correcting a separate VirtualBox Extension Pack version mismatch.
 - Adjusting the Windows host virtualization configuration.
 - Rebooting the host.
 - Restoring successful multi-vCPU operation.
 - Verifying the available guest processing resources.
+- Correcting a separate VirtualBox Extension Pack version mismatch.
 
 The documented recovery established successful operation with two vCPUs.
 
 The host virtualization changes also affected WSL2 functionality, demonstrating an operational tradeoff between virtualization requirements.
 
-The investigation does not establish a universal incompatibility between VirtualBox and Microsoft virtualization technologies.
+The exact host settings modified and the final virtualization backend were not independently established in the retained documentation.
 
-The exact post-recovery virtualization backend was not independently established.
+The investigation does not establish a universal incompatibility between VirtualBox and Microsoft virtualization technologies.
 
 [View Virtualization Troubleshooting](virtualization-troubleshooting.md)
 
@@ -163,12 +187,16 @@ Technical activities include:
 - DHCP configuration.
 - Persistent network configuration using Netplan.
 - Routing table inspection.
-- Gateway and external IPv4 connectivity testing.
-- Resolver configuration and name-resolution verification.
+- Gateway reachability testing.
+- External IPv4 connectivity testing.
+- Resolver configuration inspection.
+- Hostname resolution verification.
 - HTTPS connectivity verification.
 - Network configuration persistence testing.
 
-The documented recovery established functional network connectivity and verified persistence following reboot.
+The documented recovery established functional network connectivity and verified persistent network configuration following reboot.
+
+The available evidence and verification boundaries are summarized in Section 4.
 
 [View Network Configuration](network-configuration.md)
 
@@ -183,12 +211,23 @@ Technical activities include:
 - Memory and swap inspection.
 - Block device identification.
 - Mounted filesystem capacity inspection.
-- LVM physical volume, volume group, and logical volume inspection.
-- System load and process inspection.
+- LVM physical volume inspection.
+- LVM volume group inspection.
+- LVM logical volume inspection.
+- System performance and process inspection.
+
+The original performance baseline included:
+
+- CPU idle percentage.
+- Available memory.
+- Swap utilization.
+- System load averages.
+- Running and sleeping process states.
+- Processes consuming CPU or memory.
 
 The baseline establishes an initial understanding of the server's allocated resources and observed operating state.
 
-It does not represent a formal performance benchmark, stress test, or continuous monitoring deployment.
+It provides a reference for subsequent troubleshooting but does not represent a formal performance benchmark, stress test, or continuous monitoring deployment.
 
 [View System Baseline](system-baseline.md)
 
@@ -209,9 +248,9 @@ It does not represent a formal performance benchmark, stress test, or continuous
 | Persistent configuration | Netplan |
 | Resolver inspection | `resolvectl` |
 
-The IPv4 address represents the observed DHCP assignment within the lab environment.
+The IPv4 address represents the observed DHCP assignment within the controlled lab environment.
 
-It is not presented as a permanently reserved or statically configured address.
+The retained documentation does not establish whether a permanent DHCP reservation existed.
 
 ### Network Connectivity Path
 
@@ -237,7 +276,29 @@ NAT should not be treated as a substitute for appropriate host and guest securit
 
 Following the offline installation, the server lacked the expected network connectivity and persistent Netplan configuration.
 
-The investigation addressed the virtual network connection, interface state, IPv4 configuration, and persistent DHCP settings.
+The investigation addressed:
+
+- Virtual network adapter connectivity.
+- Virtual cable connection state.
+- Guest interface state.
+- Missing IPv4 configuration.
+- Persistent DHCP configuration.
+- Routing and external connectivity.
+- Name resolution.
+
+Representative DHCP-based Netplan configuration:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: true
+```
+
+This configuration illustrates the documented DHCP-based configuration approach.
+
+It does not establish the exact original configuration filename or renderer.
 
 Representative Netplan configuration operations include:
 
@@ -248,7 +309,37 @@ sudo netplan apply
 
 These commands illustrate the configuration generation and application stages.
 
-The detailed network configuration document distinguishes reconstructed command examples from retained execution history.
+Applying network configuration can interrupt existing network connectivity.
+
+An appropriate console or recovery path should be available before making significant network configuration changes.
+
+The detailed network configuration document distinguishes reconstructed command examples from documented commands and reported results.
+
+### Layered Network Verification
+
+```mermaid
+flowchart TD
+    A["Inspect network interface"]
+    B["Verify IPv4 configuration"]
+    C["Inspect routing table"]
+    D["Test gateway reachability"]
+    E["Test external IPv4 reachability"]
+    F["Inspect DNS configuration"]
+    G["Verify hostname resolution"]
+    H["Verify application-layer connectivity"]
+    I["Verify required configuration persistence"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+```
+
+The sequence represents a structured verification approach rather than an assertion that every command was executed in this exact order during every investigation.
 
 ### Connectivity Verification
 
@@ -261,16 +352,46 @@ The detailed network configuration document distinguishes reconstructed command 
 | External IPv4 reachability | Verified |
 | Resolver configuration | Inspected |
 | Name resolution | Verified |
-| HTTPS connectivity | Recorded as successful |
+| HTTPS connectivity | Reported as successful |
 | Network configuration persistence | Verified following reboot |
 
 Administrative interface activation alone does not establish working network connectivity.
 
-Similarly, successful ICMP testing does not establish the availability of every application or transport protocol.
+Successful ICMP testing does not establish the availability of every application or transport protocol.
 
-The exact HTTPS command, destination, response status, and TLS details were not retained in the deployment documentation.
+A failed ICMP test also does not independently establish that every form of connectivity to the destination is unavailable.
 
-A complete command-by-command repetition of every connectivity test following reboot was not documented.
+### HTTPS Verification
+
+The original Primary Lab Document reports successful connectivity, DNS resolution, and HTTPS access verification.
+
+The supporting Linux Command Reference includes the following HTTPS diagnostic example:
+
+```bash
+curl -I https://changelogs.ubuntu.com/meta-release-lts
+```
+
+This command requests HTTP response headers from the specified HTTPS endpoint.
+
+It illustrates application-layer connectivity verification beyond basic ICMP testing.
+
+The retained documentation does not independently establish:
+
+- Whether this exact command was used for the reported successful deployment test.
+- The exact HTTP response status.
+- Detailed TLS negotiation results.
+- A complete command-by-command repetition of every connectivity test following reboot.
+
+### Runtime vs. Persistent Configuration
+
+| Configuration Type | Purpose |
+|---|---|
+| Runtime interface configuration | Changes the current interface state |
+| Persistent Netplan configuration | Defines network configuration for subsequent application and startup |
+| Functional connectivity verification | Establishes the result of the tested network operation |
+| Post-reboot verification | Establishes observed persistence following reboot |
+
+A temporary network correction does not independently establish persistent configuration.
 
 ---
 
@@ -297,13 +418,13 @@ They are not presented as exact byte measurements.
 
 ```mermaid
 flowchart TD
-    A["Virtual Disk /dev/sda"]
-    B["Partition /dev/sda3"]
+    A["Virtual Disk /dev/sda - 30 GB"]
+    B["Partition /dev/sda3 - Approx. 28 GB"]
     C["LVM Physical Volume"]
-    D["Volume Group ubuntu-vg"]
-    E["Logical Volume ubuntu-lv"]
+    D["Volume Group ubuntu-vg - Approx. 28 GB"]
+    E["Logical Volume ubuntu-lv - Approx. 14 GB"]
     F["Root Filesystem /"]
-    G["Unallocated Volume Group Extents"]
+    G["Unallocated VG Extents - Approx. 14 GB"]
 
     A --> B
     B --> C
@@ -331,17 +452,45 @@ These commands inspect different layers of the storage configuration.
 
 | Storage Layer | Purpose |
 |---|---|
-| Block devices | Identify disks and partitions |
-| Mounted filesystems | Inspect filesystem capacity |
+| Block devices | Identify disks, partitions, and device relationships |
+| Mounted filesystems | Inspect filesystem capacity and utilization |
 | Physical volumes | Inspect storage assigned to LVM |
-| Volume groups | Inspect aggregated LVM capacity |
+| Volume groups | Inspect aggregated LVM capacity and free extents |
 | Logical volumes | Inspect allocated logical storage |
+
+### Storage Capacity Interpretation
+
+The following measurements represent different storage layers:
+
+- Configured virtual disk capacity.
+- Physical volume capacity.
+- Volume group capacity.
+- Logical volume allocation.
+- Unallocated volume group capacity.
+- Mounted filesystem capacity.
+- Available filesystem space.
 
 Unallocated volume group capacity is not equivalent to available space within the mounted root filesystem.
 
-The foundational storage exercise focused on inspection and interpretation of the existing LVM configuration.
+The approximately 14 GB of unallocated volume group capacity represents storage not yet assigned to logical volumes within the documented configuration.
 
-Manual logical volume extension and filesystem resizing were not documented as completed activities.
+It does not represent an additional 14 GB of immediately available root filesystem space.
+
+### Practical Scope
+
+The Ubuntu installer established the LVM-based storage configuration.
+
+The foundational storage exercise focused on inspection and interpretation of that configuration.
+
+The original deployment activities do not establish completed manual:
+
+- Physical volume creation.
+- Volume group creation.
+- Logical volume creation.
+- Logical volume extension.
+- Filesystem resizing.
+
+Subsequent guided and independent storage troubleshooting activities are documented separately.
 
 ---
 
@@ -362,13 +511,49 @@ The deployment involved several technical challenges requiring investigation, co
 | Missing persistent network configuration | Netplan configuration established |
 | Network configuration persistence | Verified following reboot |
 
-The Extension Pack mismatch and multi-vCPU boot failure are treated as separate technical findings.
+### Installation Recovery
 
-The documentation does not establish that the Extension Pack mismatch caused the multi-vCPU failure.
+The original installation repeatedly encountered difficulties while loading components and reading package information.
+
+Package-mirror access also experienced problems during the installation process.
+
+The deployment approach was changed to an offline installation.
+
+This allowed Ubuntu Server installation to complete, after which networking was configured from the installed operating system.
+
+The workaround demonstrated dependency isolation and an alternative deployment approach.
+
+It did not independently establish the definitive cause of the original installer behavior.
 
 ### Virtualization Recovery
 
 The multi-vCPU investigation involved the Windows host virtualization environment, including Microsoft hypervisor-related components and virtualization-based security dependencies.
+
+The investigation progressed beyond the guest operating system to the underlying virtualization infrastructure.
+
+```mermaid
+flowchart TD
+    A["Ubuntu Server boot failure"]
+    B["Compare one-vCPU and two-vCPU behavior"]
+    C["Inspect virtual machine configuration"]
+    D["Review VirtualBox diagnostic logs"]
+    E["Investigate Windows virtualization dependencies"]
+    F["Modify relevant host virtualization configuration"]
+    G["Reboot Windows host"]
+    H["Restore two-vCPU configuration"]
+    I["Verify successful guest operation"]
+    J["Verify guest processing resources"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+```
 
 Following host configuration changes and a host reboot, the Ubuntu Server virtual machine successfully operated with two vCPUs.
 
@@ -388,66 +573,61 @@ This result confirms two processing units available to the command within the gu
 
 It does not establish the number of physical CPU cores assigned exclusively to the virtual machine.
 
-### Host Virtualization Tradeoffs
+### Host Virtualization Dependencies
 
 The host virtualization changes affected WSL2 functionality.
 
-This demonstrates that resolving a virtualization problem can introduce compatibility or availability consequences for other host applications.
+The lab prioritized VirtualBox operation for the current Ubuntu Server homelab environment.
 
-Changes involving Microsoft virtualization components or virtualization-based security may also affect host security features.
+The investigation demonstrated that changes to host virtualization configuration can affect multiple dependent applications.
 
-Such changes should be evaluated according to the affected environment, application dependencies, security requirements, and available recovery options.
+The exact host settings modified and the final virtualization backend were not independently established in the retained documentation.
 
-The lab-specific recovery should not be interpreted as a universal recommendation to disable Microsoft virtualization technologies.
+Microsoft hypervisor-related diagnostic messages alone do not establish that a virtualization failure exists.
 
-### Troubleshooting Methodology
+The observed recovery supports the relevance of host virtualization dependencies in this particular environment rather than a universal incompatibility between VirtualBox and Microsoft virtualization technologies.
 
-```mermaid
-flowchart TD
-    A["Identify Deployment Failure"]
-    B["Inspect Guest and VM Configuration"]
-    C["Collect Relevant Diagnostic Evidence"]
-    D["Identify Affected Technical Layer"]
-    E["Apply Justified Corrective Action"]
-    F["Retest Original Functionality"]
-    G{"Expected Functionality Restored?"}
-    H["Verify Relevant System State"]
-    I["Document Findings and Limitations"]
-    J["Investigate Remaining Causes or Escalate"]
+### Extension Pack Compatibility
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G -->|"Yes"| H
-    H --> I
-    G -->|"No"| J
-    J --> C
-```
+A separate VirtualBox Extension Pack version mismatch was discovered during the deployment investigation.
 
-The workflow represents the troubleshooting principles reinforced throughout the deployment.
+The mismatched Extension Pack was removed and replaced with a version matching the installed VirtualBox version.
 
-It emphasizes evidence collection, fault isolation, targeted remediation, functional verification, and documentation.
+The Extension Pack mismatch and multi-vCPU boot failure remain separate technical findings.
+
+The documentation does not establish that the Extension Pack mismatch caused the multi-vCPU failure.
+
+### Troubleshooting Lessons
+
+The deployment reinforced several infrastructure troubleshooting principles:
+
+- Investigate relevant dependencies before repeatedly attempting the same failing operation.
+- Distinguish successful workarounds from confirmed root causes.
+- Compare working and failing configurations.
+- Investigate guest, hypervisor, and host-level conditions.
+- Verify compatibility between platform components.
+- Consider the impact of changes on dependent applications.
+- Distinguish runtime recovery from persistent configuration.
+- Retest the original affected operation.
+- Verify actual system state following corrective action.
 
 ---
 
 ## 7. Technologies & Tools
 
-### Platforms & Technologies
+### Platforms and Technologies
 
-| Technology | Application |
+| Technology | Purpose |
 |---|---|
-| Windows 10 Pro | Host operating system |
-| Oracle VirtualBox 7.2.14 | Virtual machine provisioning and management |
-| Ubuntu Server 24.04 LTS | Linux guest operating system |
-| Windows PowerShell | Host-side administration |
-| Netplan | Persistent network configuration |
+| Windows 10 | Host operating system |
+| Oracle VirtualBox | Virtual machine deployment and management |
+| VirtualBox Extension Pack | Platform extension compatibility |
+| Ubuntu Server 24.04 LTS | Guest operating system |
+| Windows PowerShell | Host administration and subsequent SSH client access |
+| VirtualBox NAT | Guest network connectivity |
 | DHCP | Dynamic IPv4 configuration |
-| VirtualBox NAT | Guest external network connectivity |
-| LVM | Logical storage allocation |
-| systemd | Linux system and service management |
+| Netplan | Persistent network configuration |
+| LVM | Logical storage management |
 | systemd-resolved | Resolver configuration and name-resolution investigation |
 | OpenSSH | Subsequent remote administration |
 
@@ -471,6 +651,7 @@ It emphasizes evidence collection, fault isolation, targeted remediation, functi
 | `ping` | Test ICMP reachability |
 | `resolvectl status` | Inspect resolver configuration |
 | `resolvectl query` | Investigate name resolution |
+| `curl -I` | Request HTTP response headers |
 | `top` | Inspect system and process activity |
 | `uptime` | Inspect uptime and load averages |
 | `ps` | Inspect process information |
@@ -485,7 +666,14 @@ It emphasizes evidence collection, fault isolation, targeted remediation, functi
 
 The commands summarize relevant diagnostic and configuration utilities associated with the deployment documentation.
 
-Exact arguments, execution context, reconstructed examples, and documented results are covered in the individual technical documents.
+Exact arguments, execution context, reconstructed examples, and documented results are covered in the individual technical documents and supporting command reference.
+
+The inclusion of a command does not independently establish that it was executed during every deployment investigation.
+
+### Supporting Documentation
+
+- [Linux Command Reference](../documentation/command-reference.md)
+- [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
 
 ---
 
@@ -507,14 +695,39 @@ The deployment established a functional Linux server environment for subsequent 
 | Default routing | Established |
 | Gateway reachability | Verified |
 | External IPv4 reachability | Verified |
+| Resolver configuration | Inspected |
 | Name resolution | Verified |
-| HTTPS connectivity | Recorded as successful |
+| HTTPS connectivity | Reported as successful |
 | Network configuration persistence | Verified following reboot |
 | Initial system resource baseline | Established |
 
-These results describe the foundational deployment exercises.
+### Verification Approach
 
-They do not establish continuous availability, production readiness, complete root-cause certainty, or successful execution of every possible network and application operation.
+The deployment verification distinguished between:
+
+- Configured virtual machine resources.
+- Resources recognized by the guest operating system.
+- Current network configuration.
+- Functional network connectivity.
+- Persistent network configuration.
+- Observed system performance and storage allocation.
+
+These verification levels establish different aspects of the resulting infrastructure state.
+
+### Verification Boundaries
+
+The documented results do not establish:
+
+- Continuous infrastructure availability.
+- Production readiness.
+- Complete root-cause certainty for every deployment challenge.
+- Exclusive assignment of physical CPU cores.
+- Independent confirmation of the final virtualization backend.
+- Successful execution of every possible network or application operation.
+- Repetition of every connectivity test following reboot.
+- Formal performance or capacity benchmarking.
+
+The detailed technical documents provide the investigation context and applicable evidence limitations.
 
 ---
 
@@ -551,7 +764,17 @@ The deployment documentation incorporates operational security considerations re
 - Verify network connectivity following configuration changes.
 - Verify required persistence following reboot.
 
-These considerations represent recommended administrative safeguards rather than claims that every safeguard was implemented during deployment.
+### Security-Aware Infrastructure Administration
+
+Infrastructure configuration changes can affect security, application compatibility, and service availability.
+
+Changes involving host virtualization or virtualization-based security should be evaluated according to the requirements of the environment.
+
+A successful virtualization recovery does not independently establish that the resulting host configuration provides the same security protections as the previous configuration.
+
+These considerations represent documented security principles and recommended administrative safeguards.
+
+They do not establish that every safeguard was implemented during deployment or that comprehensive infrastructure hardening was completed.
 
 ---
 
@@ -565,17 +788,31 @@ These considerations represent recommended administrative safeguards rather than
 | Compatibility investigation | Virtualization components and Extension Pack compatibility |
 | Networking | Interface, IPv4, DHCP, routing, and DNS diagnostics |
 | Persistent configuration | Netplan configuration and reboot verification |
-| Storage administration | Block device, filesystem, and LVM inspection |
+| Storage and LVM inspection | Block device, filesystem, and logical storage inspection |
 | System administration | System resource and operating-state inspection |
+| Performance investigation | CPU, memory, swap, load, and process inspection |
 | Dependency analysis | Host virtualization and application compatibility |
-| Technical documentation | Structured findings and verification reporting |
-| Operational security | Configuration safety and infrastructure availability |
+| Functional verification | Verification of guest operation and network connectivity |
+| Technical documentation | Structured findings, corrective actions, and verification results |
+
+### Supporting Security Knowledge
+
+The deployment documentation also reinforces:
+
+- Configuration change safety.
+- Infrastructure availability considerations.
+- Host virtualization security tradeoffs.
+- Sensitive-data protection.
+- Evidence accuracy.
+- Authorized and targeted remediation.
+
+These represent supporting security knowledge rather than claims of comprehensive security-control implementation.
 
 ### Professional Relevance
 
 The deployment activities reinforce practical competencies relevant to:
 
-- Network Operations Center operations.
+- Network Operations Center technician roles.
 - Linux technical support.
 - Infrastructure support.
 - Application support.
@@ -584,6 +821,8 @@ The deployment activities reinforce practical competencies relevant to:
 - Junior Linux system administration.
 
 The section demonstrates the ability to establish a Linux administration environment, investigate deployment failures, restore network connectivity, inspect infrastructure resources, and verify the resulting system configuration.
+
+These competencies were developed within a controlled homelab environment rather than a production infrastructure environment.
 
 ---
 
@@ -595,12 +834,38 @@ The deployed Ubuntu Server environment provides the foundation for the remaining
 |---|---|
 | [System Administration](../02-system-administration/) | Administration of users, groups, processes, services, files, storage, logs, and scheduled tasks |
 | [Remote Administration](../03-remote-administration/) | SSH connectivity, remote access, and session verification |
-| [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/) | Structured Linux troubleshooting exercises |
-| [Completed Independent Incidents](../04-troubleshooting/completed-incidents/) | Six independently completed troubleshooting tickets |
+| [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/) | Six guided practice scenarios comprising 21 individual troubleshooting exercises |
+| [Independently Completed Troubleshooting Tickets](../04-troubleshooting/completed-incidents/) | Six independently completed troubleshooting tickets |
 
-The foundational deployment activities, guided troubleshooting exercises, and independent troubleshooting tickets remain distinct classifications.
+### Practical Activity Classifications
 
-The deployment challenges are not counted as additional independent troubleshooting tickets.
+The original Homelab 1 documentation distinguishes three categories of troubleshooting activities.
+
+| Classification | Scope |
+|---|---|
+| Foundational troubleshooting incidents | Six incidents embedded within the original primary lab activities |
+| Guided practice scenarios | Six scenarios comprising 21 individual troubleshooting exercises |
+| Independent troubleshooting tickets | Six separately documented, independently completed troubleshooting tickets |
+
+The six foundational troubleshooting incidents span the broader Homelab 1 activities and are not limited to server deployment.
+
+The deployment challenges documented in this section form part of the foundational infrastructure work.
+
+They are not counted as additional independently completed troubleshooting tickets.
+
+### Infrastructure Foundation
+
+The resulting Ubuntu Server environment supports subsequent investigation of:
+
+- Linux processes and services.
+- SSH and remote connectivity.
+- User and group configuration.
+- Filesystem ownership and permissions.
+- Package and file management.
+- Storage capacity and inode availability.
+- Log and journal analysis.
+- Cron and scheduled task execution.
+- Multi-fault troubleshooting.
 
 ---
 
@@ -614,21 +879,46 @@ The deployment challenges are not counted as additional independent troubleshoot
 | Environment | Controlled Ubuntu Server homelab |
 | Documentation scope | Deployment, configuration, troubleshooting, and verification |
 | Technical documents | 4 |
-| Evidence type | Documented observations and retained command history |
+| Evidence type | Documented commands, reported observations, and verification results |
 
-The detailed technical documents consolidate the relevant deployment activities from the original lab documentation.
+### Supporting Documentation Sources
 
-They distinguish:
+The deployment documentation is additionally supported by:
 
-- Documented commands and observations.
+- Lab-1 Linux Command Reference.
+- Lab-1 Linux Concepts, Command Understanding & Extensions.
+- Lab-1 Guided Practice Scenarios.
+- (DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.
+- (DailyReview)Lab-1 Linux Troubleshooting Quick reference & Decision Guide.
+
+The Primary Lab Document establishes the foundational deployment activities.
+
+The supporting documents provide relevant command explanations, conceptual knowledge, troubleshooting procedures, and relationships to subsequent practical exercises.
+
+### Evidence Classification
+
+The detailed technical documents distinguish:
+
+- Documented command execution.
+- Reported command output.
+- Reported observations.
 - Reconstructed command examples.
 - Derived technical findings.
 - Supplementary technical guidance.
+- Expected results.
 - Unverified conditions.
 
-Architecture diagrams are explanatory representations rather than original terminal captures.
+Architecture and troubleshooting diagrams are explanatory representations rather than original terminal captures.
 
-The documentation does not claim the availability of a complete screenshot collection or raw terminal transcript.
+The documentation does not claim the availability of a complete screenshot collection, original shell-history export, or raw terminal transcript.
+
+### Source Consistency
+
+Ubuntu Server is identified as version 24.04 LTS because the original documentation contains inconsistent point-release references.
+
+The host operating system is identified as Windows 10, consistent with the original primary lab environment documentation.
+
+Approximate storage capacity values preserve the original documented notation rather than introducing unsupported exact measurements.
 
 ### Scope & Limitations
 
@@ -643,9 +933,10 @@ This section does not claim:
 - Comprehensive backup and disaster recovery testing.
 - Complete identification of every underlying deployment failure mechanism.
 - Independent confirmation of the exact post-recovery virtualization backend.
+- Comprehensive host or guest infrastructure hardening.
 - Implementation of every recommended operational safeguard.
 
-Ubuntu Server is identified as version 24.04 LTS because the exact point release is not consistently established in the retained documentation.
+The documented deployment activities establish foundational infrastructure administration and troubleshooting experience within a controlled homelab environment.
 
 ---
 
@@ -662,10 +953,11 @@ Ubuntu Server is identified as version 24.04 LTS because the exact point release
 | Network connectivity | Verified |
 | Network configuration persistence | Verified |
 | System resource inspection | Completed |
+| Initial performance baseline | Established |
 | Storage and LVM inspection | Completed |
 | Technical documentation | Prepared |
 
-The foundational Ubuntu Server environment was successfully established for subsequent Linux administration and troubleshooting activities.
+The foundational Ubuntu Server environment was successfully established for subsequent Linux administration, remote administration, guided troubleshooting practice, and independently completed troubleshooting tickets.
 
 **Classification: Foundational Infrastructure Deployment & Configuration.**
 
