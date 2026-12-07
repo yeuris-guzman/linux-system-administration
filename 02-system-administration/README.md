@@ -1,59 +1,98 @@
-# Linux System Administration
+# System Administration
 
 ## Overview
 
-This section documents hands-on Linux system administration activities performed within the Ubuntu Server & Remote Administration homelab.
+This section documents the foundational Linux system administration activities completed within the Ubuntu Server & Remote Administration homelab.
 
-The exercises focus on managing processes, services, users, groups, permissions, storage, packages, files, logs, and scheduled tasks within an Ubuntu Server environment.
+The practical activities build upon the Ubuntu Server environment established during the server deployment phase.
 
-The objective is to develop practical Linux administration competencies while reinforcing structured troubleshooting, system-state interpretation, targeted configuration changes, and functional verification.
+The section focuses on:
 
-These foundational activities support subsequent remote administration, guided troubleshooting practice, and six independently completed troubleshooting tickets.
+- Linux process identification and management.
+- Shell job control.
+- Systemd service administration.
+- User and group administration.
+- Filesystem ownership and permissions.
+- Shared-directory access and group inheritance.
+- Storage and LVM inspection.
+- Package management.
+- File and directory management.
+- Log and journal investigation.
+- Live application log monitoring.
+- Cron and scheduled task administration.
+- Structured troubleshooting and functional verification.
+
+These activities establish the administrative foundation supporting subsequent remote administration, guided troubleshooting practice, and independently completed troubleshooting tickets.
 
 ## Objectives
 
-- Inspect Linux system resources and running processes.
-- Manage foreground and background shell jobs.
+- Identify and investigate Linux processes.
+- Interpret process states and resource utilization.
 - Perform controlled process termination.
+- Manage foreground and background shell jobs.
 - Inspect and manage systemd services.
-- Distinguish runtime activity from unit enablement.
+- Distinguish runtime service state from startup configuration.
 - Administer local users and groups.
-- Configure file and directory ownership and permissions.
-- Implement shared-directory group inheritance.
-- Inspect block devices, filesystems, and LVM allocation.
-- Manage software packages using APT.
-- Perform filesystem navigation and file management.
-- Investigate file-based logs and systemd journal entries.
-- Configure and verify scheduled tasks using cron.
-- Apply structured troubleshooting and verification principles.
+- Investigate filesystem ownership and permission failures.
+- Configure and verify shared-directory group inheritance.
+- Inspect block devices, mounted filesystems, and LVM allocation.
+- Perform package installation, verification, and removal.
+- Manage files, directories, and configuration copies.
+- Investigate system and application logs.
+- Configure and verify scheduled task execution.
+- Apply structured troubleshooting and verification methodologies.
+- Document technical findings and evidence limitations.
 
 ---
 
 ## 1. Lab Environment
 
+### Host Environment
+
 | Component | Configuration |
 |---|---|
-| Operating system | Ubuntu Server 24.04 LTS |
+| Host operating system | Windows 10 |
 | Virtualization platform | Oracle VirtualBox 7.2.14 |
+| Host administration interface | Windows PowerShell |
+
+### Guest Environment
+
+| Component | Configuration |
+|---|---|
 | Virtual machine | Ubuntu-Server01 |
 | Guest hostname | `ubuntu-server01` |
+| Operating system | Ubuntu Server 24.04 LTS |
 | Virtual CPU allocation | 2 vCPUs |
 | Allocated memory | 3 GB |
 | Virtual disk capacity | 30 GB |
-| Storage management | LVM |
-| Administrative account | `labadmin` |
-| Practice account | `junior1` |
-| Foundational shared group | `linuxsupport` |
-| Service manager | systemd |
-| Task scheduler | cron |
-| Package manager | APT |
-| Remote administration | OpenSSH |
+| Storage configuration | LVM |
+| Network mode | NAT |
+| Network interface | `enp0s3` |
+| Observed IPv4 address | `10.0.2.15/24` |
+| IPv4 assignment | DHCP |
+| Observed default gateway | `10.0.2.2` |
 
-The system administration exercises were performed within the controlled Linux environment established during the server deployment phase.
+### Administrative Accounts and Groups
 
-The `linuxsupport` group used in the foundational exercises is distinct from the `support` group used in subsequent troubleshooting scenarios.
+| Account or Group | Purpose |
+|---|---|
+| `labadmin` | Primary administrative account |
+| `junior1` | Testing account used in permission exercises |
+| `linuxsupport` | Foundational shared-directory group |
+| `support` | Separate group used in guided and independent troubleshooting exercises |
 
-Additional infrastructure details are documented in the [Server Deployment & Configuration](../01-server-deployment/) section.
+The linuxsupport and support groups belong to distinct practical exercises and should not be treated as interchangeable.
+
+### Foundational Practice Resources
+
+| Resource | Purpose |
+|---|---|
+| `/srv/linuxsupport` | Shared-directory ownership, permissions, and group inheritance |
+| `/home/labadmin/support-lab/` | File and directory management workspace |
+| `/home/labadmin/support-lab/logs/application.log` | Controlled application log investigation |
+| `/home/labadmin/support-lab/cron-test.log` | Scheduled task output verification |
+
+These resources represent controlled homelab practice environments rather than production application infrastructure.
 
 ---
 
@@ -61,37 +100,44 @@ Additional infrastructure details are documented in the [Server Deployment & Con
 
 ```mermaid
 flowchart TD
-    A["Ubuntu Server 24.04 LTS"]
-    B["Linux Administration Environment"]
-    C["Processes and Services"]
-    D["Users, Groups and Permissions"]
-    E["Storage and Filesystems"]
-    F["Packages and Files"]
-    G["Logs and Journal"]
-    H["Scheduled Tasks"]
-    I["System Inspection and Functional Verification"]
+    A["Windows 10 Host"]
+    B["Oracle VirtualBox"]
+    C["Ubuntu Server 24.04 LTS"]
 
     A --> B
     B --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-    B --> H
 
-    C --> I
-    D --> I
-    E --> I
-    F --> I
-    G --> I
-    H --> I
+    C --> D["Process and Service Management"]
+    C --> E["Users, Groups and Permissions"]
+    C --> F["Storage and Filesystem Management"]
+    C --> G["Package and File Management"]
+    C --> H["Logging and Log Analysis"]
+    C --> I["Scheduled Task Administration"]
+
+    D --> J["Structured Troubleshooting"]
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    I --> J
+
+    J --> K["Functional Verification"]
+    K --> L["Technical Documentation"]
 ```
 
-The diagram illustrates the principal administration domains covered throughout this section.
+The architecture illustrates the relationship between the foundational system administration activities and the troubleshooting methodology developed throughout the homelab.
 
-These domains represent related areas of Linux administration rather than isolated system components.
+The administrative domains are interconnected.
 
-A single operational issue may involve dependencies across multiple domains, requiring investigation of service state, execution identity, permissions, storage availability, and diagnostic evidence.
+For example:
+
+- Service availability may depend on process state and valid configuration.
+- Application functionality may depend on filesystem access.
+- Scheduled tasks may depend on scheduler availability and destination permissions.
+- Application logging may depend on available storage resources.
+- Troubleshooting may require correlation between process state, service state, permissions, and historical log evidence.
+
+These relationships support structured investigation of both individual faults and multiple contributing technical conditions.
 
 ---
 
@@ -101,118 +147,197 @@ This section contains six detailed technical documents.
 
 | Document | Primary Focus |
 |---|---|
-| [Process & Service Management](process-and-service-management.md) | Process inspection, job control, signals, and systemd |
-| [Users, Groups & Permissions](users-groups-and-permissions.md) | Identity, ownership, permissions, and group inheritance |
-| [Storage & Filesystem Management](storage-and-filesystem-management.md) | Block devices, filesystem capacity, and LVM inspection |
-| [Package & File Management](package-and-file-management.md) | APT, package verification, and filesystem operations |
-| [Logging & Log Analysis](logging-and-log-analysis.md) | File-based logs, journal investigation, and live log observation |
-| [Scheduled Task Administration](scheduled-task-administration.md) | Cron configuration, execution, and output verification |
+| [Process & Service Management](process-and-service-management.md) | Processes, signals, shell jobs, systemd, and service verification |
+| [Users, Groups & Permissions](users-groups-and-permissions.md) | Account administration, ownership, permissions, and group inheritance |
+| [Storage & Filesystem Management](storage-and-filesystem-management.md) | Block devices, mounted filesystems, LVM, and storage interpretation |
+| [Package & File Management](package-and-file-management.md) | APT, package verification, file operations, and configuration copies |
+| [Logging & Log Analysis](logging-and-log-analysis.md) | System journals, file-based logs, filtering, and live log monitoring |
+| [Scheduled Task Administration](scheduled-task-administration.md) | Cron configuration, automatic execution, output verification, and task cleanup |
 
-The following sections summarize the practical activities and principal technical findings associated with each document.
+The individual technical documents provide detailed commands, technical explanations, investigation workflows, documented results, and applicable verification boundaries.
 
-Detailed command explanations, execution context, diagnostic findings, and verification procedures are maintained in the corresponding technical files.
+This README summarizes the administrative competencies and relationships between the technical domains.
 
 ---
 
 ## 4. Process & Service Management
 
-### Foundational Activities
+### 4.1 Process Identification
 
-The process and service management exercises included:
+The foundational process management activities focused on identifying running processes and interpreting their operating state.
 
-- Inspecting running processes using `ps` and `pgrep`.
-- Observing system and process activity using `top`.
-- Identifying processes with comparatively high CPU or memory utilization.
-- Running controlled foreground and background processes.
-- Suspending and resuming shell jobs.
-- Bringing background jobs into the foreground.
-- Practicing SIGTERM and SIGKILL in separate controlled exercises.
-- Inspecting SSH service state.
-- Stopping, starting, and restarting the SSH service.
-- Inspecting associated process identifiers and journal entries.
+Relevant diagnostic commands include:
 
-The exercises reinforce the distinction between shell jobs, operating-system processes, and systemd-managed units.
+```bash
+ps aux
+pgrep -a <process>
+top
+```
 
-### Process Management Commands
+The investigation reinforced:
 
-| Command | Administrative Purpose |
+- Process identifiers.
+- Process ownership.
+- Command-line identification.
+- Process states.
+- CPU utilization.
+- Memory utilization.
+- Identification of resource-consuming processes.
+
+Processes were also inspected using CPU and memory sorting.
+
+```bash
+ps aux --sort=-%cpu | head
+ps aux --sort=-%mem | head
+```
+
+These commands provide diagnostic snapshots rather than complete historical performance measurements.
+
+### 4.2 Shell Job Control
+
+The foundational lab used controlled sleep processes to demonstrate shell job management.
+
+The practical activities included:
+
+- Foreground execution.
+- Job suspension.
+- Background execution.
+- Foreground restoration.
+- Job interruption.
+- Job-state verification.
+
+| Operation | Purpose |
 |---|---|
-| `ps aux` | Inspect running processes |
-| `pgrep` | Identify matching process IDs |
-| `pgrep -a` | Display matching PIDs and full command lines |
-| `top` | Observe system and process activity |
-| `jobs` | Inspect jobs managed by the current shell |
-| `jobs -l` | Display shell jobs and associated PIDs |
-| `bg` | Resume a stopped job in the background |
-| `fg` | Bring a job into the foreground |
-| `kill` | Send a signal, defaulting to SIGTERM |
-| `kill -9` | Send SIGKILL to the specified process |
+| `jobs` | Display jobs managed by the current shell |
+| `jobs -l` | Display job information including process identifiers |
+| `Ctrl+Z` | Normally suspend the foreground job |
+| `bg %1` | Resume the specified job in the background |
+| `fg %1` | Bring the specified job into the foreground |
+| `Ctrl+C` | Normally interrupt the foreground process group |
 
-By default, `pgrep` matches process names using a pattern. The `-a` option displays the full command line alongside matching process IDs.
+The job identifier must correspond to the actual job being managed.
 
-Shell job identifiers are distinct from operating-system process identifiers.
+A shell job identifier is distinct from an operating-system process identifier.
 
-### Controlled Process Termination
+### 4.3 Controlled Process Termination
 
-SIGTERM requests termination and permits ordinary signal handling where supported by the target process.
+The foundational lab demonstrated SIGTERM and SIGKILL using separate controlled processes.
 
-SIGKILL cannot be caught, blocked, or ignored by the target process and prevents ordinary signal-handling cleanup.
+| Signal | Number | Purpose |
+|---|---|---|
+| SIGTERM | 15 | Request process termination |
+| SIGKILL | 9 | Force process termination |
 
-Successful signal delivery does not independently establish that the target process has exited.
+Representative command templates:
 
-Process identity, operational impact, and resulting process state should be evaluated before and after termination.
+```bash
+kill <PID>
+kill -9 <PID>
+```
 
-The foundational exercises used SIGTERM and SIGKILL in separate controlled demonstrations.
+The process identifier must be confirmed before executing a termination command.
 
-The SIGKILL exercise does not establish that SIGTERM failed against the same process.
+SIGTERM allows the process an opportunity to handle the termination request and perform appropriate cleanup.
 
-### Service Management
+SIGKILL does not allow normal application-level signal handling or cleanup.
 
-| Command | Administrative Purpose |
+Forced termination should be reserved for justified and authorized circumstances.
+
+### Documented Termination Results
+
+| Verification | SIGTERM Exercise | SIGKILL Exercise |
+|---|---|---|
+| Separate controlled process | Yes | Yes |
+| Termination command executed | Yes | Yes |
+| Reported shell response | `Terminated` | `Killed` |
+| Subsequent process-search result retained | Yes | No |
+
+The SIGKILL exercise was a separate demonstration.
+
+It was not an escalation against the same process following an unsuccessful SIGTERM attempt.
+
+A separate post-SIGKILL process-search result was not retained in the original documentation.
+
+Successful signal delivery alone does not independently establish that the intended process has terminated.
+
+### 4.4 Systemd Service Management
+
+The foundational lab used the SSH service to demonstrate service administration.
+
+Relevant commands include:
+
+```bash
+systemctl status ssh
+systemctl is-active ssh
+systemctl is-enabled ssh
+pgrep -a sshd
+```
+
+The practical activities included:
+
+- Service-state inspection.
+- Process identification.
+- Controlled service interruption.
+- Service journal investigation.
+- Service restoration.
+- Service restart.
+- Post-recovery verification.
+- Startup configuration inspection.
+
+The original documentation includes an initial SSH service process identifier of 832.
+
+A subsequent restart exercise documented a process identifier change from 1479 to 1494.
+
+These observations belong to different points in the practical activities.
+
+They should not be combined into a single undocumented process transition.
+
+### 4.5 Service Runtime State & Startup Configuration
+
+| State | Interpretation |
 |---|---|
-| `systemctl status` | Inspect unit state and related information |
-| `systemctl is-active` | Inspect current unit activity |
-| `systemctl is-enabled` | Inspect unit-file enablement state |
-| `systemctl start` | Request unit activation |
-| `systemctl stop` | Request unit deactivation |
-| `systemctl restart` | Request unit restart |
-| `systemctl enable` | Configure applicable unit enablement |
-| `journalctl -u` | Inspect unit-associated journal entries |
+| Loaded | The unit definition has been loaded |
+| Active | The unit is active according to systemd |
+| Inactive | The unit is not currently active |
+| Failed | The unit entered a failed state |
+| Enabled | Applicable unit-file enablement configuration exists |
+| Disabled | Applicable unit-file enablement configuration is absent |
 
-These commands summarize relevant operations across the foundational and troubleshooting exercises rather than a single execution sequence.
+Runtime state and startup configuration represent distinct administrative conditions.
 
-### Runtime State vs. Unit Enablement
+An enabled service is not guaranteed to start successfully.
+
+A disabled service may still be started manually or activated through dependencies, sockets, timers, or other mechanisms.
+
+An active unit does not necessarily maintain a continuously running process.
+
+### 4.6 Service Verification
 
 ```mermaid
 flowchart TD
-    A["systemd Unit"]
-    B["Runtime State"]
-    C["Unit-File State"]
-    D["Active, Inactive, Failed or Transitional"]
-    E["Enabled, Disabled, Static, Masked or Other"]
-    F["Inspect Processes, Logs and Relevant Resources"]
-    G["Evaluate Activation and Startup Configuration"]
-    H["Verify Required Functionality"]
+    A["Inspect systemd unit state"]
+    B["Inspect applicable process state"]
+    C["Inspect applicable listener availability"]
+    D["Review relevant service logs"]
+    E["Retest affected functionality"]
+    F["Verify persistence when required"]
 
     A --> B
-    A --> C
-    B --> D
-    C --> E
-    D --> F
-    E --> G
-    F --> H
-    G --> H
+    B --> C
+    C --> D
+    D --> E
+    E --> F
 ```
 
-Current activity and unit enablement are separate administrative properties.
+The workflow represents distinct verification levels.
 
-An active unit does not necessarily require a continuously running daemon.
+Not every service requires a network listener or a continuously running process.
 
-An enabled unit is not guaranteed to start successfully during a future boot.
+Service activity does not independently establish successful application operation or remote authentication.
 
-A disabled unit may still be activated through dependencies, socket activation, manual activation, or other mechanisms.
+The controlled foundational SSH service outage and subsequent SSH connectivity investigation are documented as separate practical activities.
 
-Service activity, process availability, listener availability, and application functionality represent distinct verification layers.
+### Technical Documentation
 
 [View Process & Service Management](process-and-service-management.md)
 
@@ -220,66 +345,103 @@ Service activity, process availability, listener availability, and application f
 
 ## 5. Users, Groups & Permissions
 
-### Foundational Activities
+### 5.1 Local Account Administration
 
-The identity and access administration exercises included:
+The foundational activities established practical experience with local Linux user and group administration.
 
-- Inspecting account identity and group membership.
-- Creating the `linuxsupport` group.
-- Establishing the `junior1` practice account.
-- Configuring supplementary group membership.
-- Inspecting file and directory ownership.
-- Investigating shared-directory access failures.
-- Configuring group ownership.
-- Applying targeted group write permission.
-- Testing file creation under the affected-user context.
-- Configuring directory setgid.
-- Verifying group inheritance for newly created files.
+Relevant commands include:
 
-### Shared-Directory Configuration
+```bash
+id
+id junior1
+getent group linuxsupport
+```
 
-| Component | Configuration |
-|---|---|
-| Administrative account | `labadmin` |
-| Practice account | `junior1` |
-| Shared group | `linuxsupport` |
-| Shared directory | `/srv/linuxsupport` |
-| Initial directory owner | `root` |
-| Initial directory group | `root` |
-| Configured directory group | `linuxsupport` |
-| Group write access | Configured |
-| Directory setgid | Configured |
+The activities included:
+
+- User identification.
+- User and group creation.
+- User identifier inspection.
+- Group identifier inspection.
+- Supplementary group membership.
+- Execution-context verification.
+- Shared-directory access testing.
+
+### 5.2 Filesystem Ownership & Permissions
+
+Linux filesystem access depends on the applicable execution identity, ownership, permissions, and additional access-control conditions.
+
+Relevant inspection commands include:
+
+```bash
+ls -l
+ls -ld /srv/linuxsupport
+```
+
+Traditional Linux permissions distinguish:
+
+| Permission | Regular File | Directory |
+|---|---|---|
+| Read | Read file contents | List directory entries |
+| Write | Modify file contents | Modify directory entries when other requirements are satisfied |
+| Execute | Execute an applicable file | Traverse or search the directory |
+
+Under ordinary traditional permission evaluation, the applicable owner, group, or other permission class is selected according to the execution identity and resource ownership.
+
+The three permission classes are not simply combined.
+
+Additional ACLs, privileges, filesystem attributes, mount options, and mandatory access-control policies may affect access decisions.
+
+### 5.3 Foundational Shared-Directory Troubleshooting
+
+The foundational permission exercise investigated write access for junior1 to:
+
+```text
+/srv/linuxsupport
+```
+
+The intended shared-access group was:
+
+```text
+linuxsupport
+```
+
+The investigation identified two contributing access conditions:
+
+1. Incorrect directory group ownership.
+2. Missing group write permission.
+
+Correcting the directory group ownership alone did not restore the intended write operation.
+
+The subsequent group-write correction restored the tested file-creation operation.
 
 ### Documented Permission Progression
 
-| Stage | Ownership | Permission Mode | Observed Result |
+| Stage | Directory Ownership | Numeric Mode | Observed Result |
 |---|---|---|---|
 | Initial configuration | `root:root` | `0755` | File creation failed |
 | Group ownership correction | `root:linuxsupport` | `0755` | File creation still failed |
 | Group write correction | `root:linuxsupport` | `0775` | File creation succeeded |
-| Directory setgid configuration | `root:linuxsupport` | `2775` | Group inheritance observed |
+| Directory setgid configuration | `root:linuxsupport` | `2775` | Expected group inheritance observed |
 
-The numeric permission progression represents the documented initial configuration and modes derived from the described permission changes.
+The numeric modes summarize the documented permission states and changes.
 
-It is not presented as a verbatim sequence of retained numeric command outputs.
+Some numeric representations are derived from the documented permission progression rather than independently retained numeric command output for every stage.
 
-### Shared-Directory Troubleshooting Sequence
+### Permission Investigation Workflow
 
 ```mermaid
 flowchart TD
-    A["Practice User Cannot Create File"]
-    B["Inspect User Identity and Group Membership"]
-    C["Inspect Directory Ownership and Permissions"]
-    D["Configure Intended Directory Group"]
-    E["Retest File Creation"]
-    F["File Creation Still Fails"]
-    G["Identify Missing Group Write Permission"]
-    H["Add Required Group Write Permission"]
-    I["Verify Successful File Creation"]
-    J["Inspect New File Group Ownership"]
-    K["Configure Directory setgid"]
-    L["Create Another File"]
-    M["Verify Shared Group Inheritance"]
+    A["Permission denied"]
+    B["Inspect execution identity and groups"]
+    C["Inspect directory ownership"]
+    D["Correct directory group ownership"]
+    E["Retest file creation"]
+    F["Write operation still fails"]
+    G["Inspect applicable group permissions"]
+    H["Add required group write permission"]
+    I["Retest original operation"]
+    J["File creation succeeds"]
 
     A --> B
     B --> C
@@ -290,57 +452,58 @@ flowchart TD
     G --> H
     H --> I
     I --> J
-    J --> K
-    K --> L
-    L --> M
 ```
 
-The diagram summarizes the documented foundational shared-directory exercise.
+The workflow illustrates the documented foundational two-stage permission investigation.
 
-The exercise demonstrates that correct group membership and directory group ownership do not independently establish sufficient write access.
+It demonstrates why correcting the first identified fault does not necessarily restore complete functionality.
 
-The applicable permission bits must also permit the intended operation.
+### 5.4 Directory Setgid & Group Inheritance
 
-### File and Directory Permissions
+The foundational lab subsequently investigated group inheritance for newly created files.
 
-| Permission | Regular File | Directory |
-|---|---|---|
-| Read (`r`) | Read file contents | List directory entry names |
-| Write (`w`) | Modify file contents | Create, remove, or rename directory entries, subject to applicable permissions |
-| Execute (`x`) | Permit execution | Traverse or search the directory |
+The directory setgid permission normally causes newly created filesystem objects to inherit the directory's group.
 
-Directory entry modification generally requires both write and execute access to the containing directory.
+Representative command:
 
-Access may also depend on parent-directory traversal, ACLs, sticky-bit restrictions, filesystem state, and other security controls.
+```bash
+sudo chmod g+s /srv/linuxsupport
+```
 
-For ordinary Unix permission checks, the applicable owner, group, or other permission class is selected according to the process identity and resource ownership.
+The resulting directory configuration was inspected using:
 
-These permission classes are not simply added together.
+```bash
+ls -ld /srv/linuxsupport
+```
 
-### Directory setgid
+### Documented Group Inheritance Results
 
-Directory setgid supports shared-group inheritance for newly created filesystem entries.
+| Practice File | Documented Ownership |
+|---|---|
+| `test.txt` | `junior1:junior1` |
+| `ticket2.txt` | `junior1:linuxsupport` |
 
-The foundational exercise demonstrated the difference between file creation before and after directory setgid was configured.
-
-Before setgid, the newly created practice file used the user's primary group.
-
-After setgid, a newly created file inherited the directory's `linuxsupport` group.
+The second file demonstrated the intended group inheritance following the directory setgid configuration.
 
 Directory setgid does not independently grant group write permission.
 
-Resulting access also depends on file creation modes, umask, applicable ACLs, and other access-control mechanisms.
+New file permissions may also depend on the creating process, requested creation mode, umask, and applicable default ACLs.
 
-### Foundational vs. Independent Permission Exercises
+### 5.5 Foundational vs. Independent Permission Exercises
 
-| Attribute | Foundational Exercise | Independent Shared-File Tickets |
+| Attribute | Foundational Exercise | Independent Troubleshooting Exercises |
 |---|---|---|
-| Group | `linuxsupport` | `support` |
+| Testing account | `junior1` | `junior1` |
+| Relevant group | `linuxsupport` | `support` |
 | Resource | `/srv/linuxsupport` | `/tmp/shared-team.txt` |
-| Primary focus | Directory access and inheritance | Existing file access and modification |
-| Classification | Foundational administration | Independent troubleshooting |
+| Primary operation | Directory access and file creation | Existing file modification |
+| Additional competency | Directory setgid and group inheritance | Targeted shared-file permission remediation |
 
-The foundational shared-directory exercise remains distinct from the later independent permission troubleshooting tickets.
+These are separate practical environments.
+
+The foundational shared-directory investigation must not be merged with the independent shared-file troubleshooting tickets.
+
+### Technical Documentation
 
 [View Users, Groups & Permissions](users-groups-and-permissions.md)
 
@@ -348,38 +511,48 @@ The foundational shared-directory exercise remains distinct from the later indep
 
 ## 6. Storage & Filesystem Management
 
-### Foundational Activities
+### 6.1 Foundational Storage Configuration
 
-The storage exercises focused on inspection and interpretation of the existing Linux storage configuration.
+The Ubuntu Server installation established an LVM-based storage configuration.
 
-Practical activities included:
+The foundational storage activities focused on inspecting and interpreting the resulting storage architecture.
 
-- Identifying virtual disks and partitions.
-- Inspecting mounted filesystems.
-- Reviewing filesystem capacity and utilization.
-- Inspecting LVM physical volumes.
-- Inspecting volume group allocation.
-- Inspecting logical volume allocation.
-- Distinguishing unallocated volume group capacity from available filesystem space.
-
-### Observed Storage Configuration
-
-| Component | Identifier | Approximate Capacity |
+| Component | Identifier | Approximate Allocation |
 |---|---|---|
 | Virtual disk | `/dev/sda` | 30 GB |
-| LVM partition | `/dev/sda3` | 28 GB |
+| LVM physical volume partition | `/dev/sda3` | 28 GB |
 | Volume group | `ubuntu-vg` | 28 GB |
 | Logical volume | `ubuntu-lv` | 14 GB |
 | Unallocated volume group capacity | `ubuntu-vg` | 14 GB |
 | Mounted root filesystem | `/` | Inspected |
 
-The values preserve the approximate capacity notation used in the original lab documentation.
+The capacity values preserve the approximate notation used in the original documentation.
 
 They are not presented as exact byte measurements.
 
-The configured virtual disk capacity is distinct from the actual storage consumed on the Windows host.
+### 6.2 Storage Architecture
 
-### Storage Inspection Commands
+```mermaid
+flowchart TD
+    A["Virtual Disk /dev/sda - 30 GB"]
+    B["Partition /dev/sda3 - Approx. 28 GB"]
+    C["LVM Physical Volume"]
+    D["Volume Group ubuntu-vg - Approx. 28 GB"]
+    E["Logical Volume ubuntu-lv - Approx. 14 GB"]
+    F["Mounted Root Filesystem /"]
+    G["Unallocated VG Extents - Approx. 14 GB"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    D --> G
+```
+
+The diagram illustrates the relationship between the virtual disk, partition, physical volume, volume group, logical volume, and mounted filesystem.
+
+### 6.3 Storage Inspection Commands
 
 ```bash
 lsblk
@@ -389,44 +562,71 @@ sudo vgs
 sudo lvs
 ```
 
-| Storage Layer | Inspection Purpose |
+| Command | Primary Purpose |
 |---|---|
-| Block devices | Identify disks and partitions |
-| Mounted filesystems | Inspect filesystem capacity |
-| Physical volumes | Inspect storage assigned to LVM |
-| Volume groups | Inspect storage capacity pooled from physical volumes |
-| Logical volumes | Inspect allocated logical storage |
+| `lsblk` | Inspect block devices and their relationships |
+| `df -h` | Inspect mounted filesystem capacity and utilization |
+| `sudo pvs` | Inspect LVM physical volumes |
+| `sudo vgs` | Inspect LVM volume groups and available extents |
+| `sudo lvs` | Inspect LVM logical volumes |
 
-Unallocated volume group extents represent capacity that may be available for additional logical volume allocation.
+These commands provide visibility into different storage layers.
 
-They are not equivalent to available space within an existing mounted filesystem.
+### 6.4 Storage Capacity Interpretation
 
-### Relationship to Storage Troubleshooting
+The following measurements must remain distinct:
 
-Subsequent guided and independent troubleshooting exercises extended these concepts to:
+- Virtual disk capacity.
+- Physical volume capacity.
+- Volume group capacity.
+- Logical volume allocation.
+- Unallocated volume group capacity.
+- Mounted filesystem capacity.
+- Available filesystem space.
 
-- Filesystem data-block exhaustion.
-- Filesystem inode exhaustion.
-- Missing mounted filesystems.
-- File creation failures.
-- Storage-related application output failures.
+The approximately 14 GB of unallocated volume group capacity does not represent an additional 14 GB of immediately available root filesystem space.
 
-Related filesystem troubleshooting commands include:
+The foundational activities demonstrated storage inspection and interpretation rather than manual logical volume expansion.
+
+### 6.5 Filesystem Capacity & Inode Troubleshooting
+
+Subsequent guided and independent troubleshooting exercises expanded the foundational storage knowledge.
+
+Relevant diagnostic commands include:
 
 ```bash
-df -h
-df -i
+df -h <path>
+df -i <path>
 ```
 
-The `df -h` command reports filesystem space usage in human-readable units.
+| Command | Investigation Focus |
+|---|---|
+| `df -h` | Filesystem block capacity and utilization |
+| `df -i` | Filesystem inode availability and utilization |
 
-The `df -i` command reports inode usage for filesystems that expose inode accounting.
+Block exhaustion and inode exhaustion can occur independently or simultaneously.
 
-These measurements help distinguish filesystem capacity problems from inode exhaustion.
+On an inode-based filesystem, new file creation generally requires an available inode.
 
-The inode exhaustion and storage remediation exercises are documented separately within the troubleshooting section.
+Appending to an existing regular file does not ordinarily require allocating another inode for that file.
 
-The foundational storage exercise did not include documented manual LVM provisioning, logical volume expansion, or filesystem resizing.
+Applications may nevertheless require additional inodes when creating temporary files, rotating logs, or replacing existing files.
+
+A filesystem can therefore report available block capacity while new file creation fails because no free inodes remain.
+
+### Practical Activity Distinctions
+
+| Activity | Classification |
+|---|---|
+| Block device and LVM inspection | Foundational administration |
+| Filesystem capacity exhaustion | Guided troubleshooting exercise |
+| Inode exhaustion investigation | Guided and independent troubleshooting |
+| Missing filesystem mount investigation | Guided troubleshooting exercise |
+| INC-006 storage remediation | Independently completed troubleshooting ticket |
+
+The foundational storage activities do not establish completed manual physical volume creation, volume group creation, logical volume creation, logical volume extension, or filesystem resizing.
+
+### Technical Documentation
 
 [View Storage & Filesystem Management](storage-and-filesystem-management.md)
 
@@ -434,39 +634,467 @@ The foundational storage exercise did not include documented manual LVM provisio
 
 ## 7. Package & File Management
 
-### Foundational Activities
+### 7.1 Linux Package Management
 
-The package and filesystem exercises included:
+The foundational package-management exercise used the tree package to demonstrate the package lifecycle.
 
-- Inspecting installed package status.
-- Searching available package metadata.
-- Reviewing package information.
-- Installing the `tree` package.
-- Verifying installed package state.
-- Inspecting executable version information.
-- Testing the utility's directory-listing functionality.
+The practical activities included:
+
+- Checking package installation state.
+- Searching available packages.
+- Inspecting package metadata.
+- Installing a package.
+- Verifying package installation.
+- Verifying executable availability.
+- Testing application functionality.
 - Removing the package.
-- Previewing automatically removable dependencies.
-- Navigating the filesystem.
-- Creating files and directories.
-- Copying files and directory structures.
-- Renaming and moving files.
-- Removing controlled practice files and directories.
+- Rechecking executable availability.
+- Previewing automatic dependency cleanup.
 
-### Package Management Lifecycle
+### Documented Package Operations
+
+```bash
+dpkg -l tree
+apt search '^tree$'
+apt show tree
+sudo apt install tree
+dpkg -l tree
+tree --version
+tree /srv/linuxsupport
+```
+
+The exercise reinforced the distinction between package database state, executable availability, and functional operation.
+
+### Package Verification Levels
+
+| Verification Level | Documented Example |
+|---|---|
+| Package database inspection | `dpkg -l tree` |
+| Executable availability | `tree --version` |
+| Functional application operation | `tree /srv/linuxsupport` |
+
+A package database entry does not independently establish that an application performs its intended function.
+
+### 7.2 Package Removal & Dependency-Cleanup Preview
+
+The foundational lab removed the tree package.
+
+```bash
+sudo apt remove tree
+```
+
+The original documentation reports that executable availability was checked following removal and that the executable was no longer available.
+
+The exact post-removal verification command was not retained.
+
+The exercise also included:
+
+```bash
+sudo apt autoremove --dry-run
+```
+
+This operation previews proposed package removals without performing actual dependency removal.
+
+The retained documentation does not establish an exact dependency count or subsequent execution of the actual removal operation.
+
+### Package Management Concepts
+
+| Operation | Purpose |
+|---|---|
+| `apt install` | Install an approved package |
+| `apt remove` | Remove a package while potentially retaining configuration |
+| `apt purge` | Remove a package and applicable package-managed configuration |
+| `apt autoremove` | Remove eligible automatically installed packages no longer required |
+| `apt autoremove --dry-run` | Preview proposed automatic package removals |
+
+Package purging and actual automatic dependency removal were studied concepts rather than independently established completed operations in the foundational exercise.
+
+### 7.3 File & Directory Management
+
+The foundational file-management activities used the practice workspace:
+
+```text
+/home/labadmin/support-lab/
+```
+
+The practical activities included:
+
+- Directory creation.
+- File creation.
+- Working-directory navigation.
+- File copying.
+- File renaming.
+- File movement.
+- Directory copying.
+- File removal.
+- Empty-directory removal.
+- Configuration-copy organization.
+
+Relevant commands include:
+
+```bash
+pwd
+cd
+mkdir
+touch
+cp
+mv
+rm
+rmdir
+ls
+```
+
+### Representative Practice Workspace
+
+```text
+support-lab/
+├── server.conf
+├── notes.txt
+├── configs/
+│   └── server.conf.backup
+└── logs/
+    └── application.log
+```
+
+The structure illustrates the organization developed during the foundational file-management activities.
+
+It is not presented as a complete final filesystem inventory.
+
+Additional files, including cron-test.log, were created during subsequent practical activities.
+
+### 7.4 Configuration Copies & Change Safety
+
+The foundational exercises demonstrated copying and organizing configuration files.
+
+Relevant concepts include:
+
+- Preserving an original configuration before modification.
+- Maintaining identifiable configuration copies.
+- Verifying the intended source and destination.
+- Applying targeted changes.
+- Testing the resulting configuration.
+- Restoring an appropriate copy when required.
+
+A configuration copy does not independently establish backup integrity or successful restoration.
+
+The original foundational file-management activities do not establish a complete backup-and-restore exercise or disaster-recovery implementation.
+
+### Technical Documentation
+
+[View Package & File Management](package-and-file-management.md)
+
+---
+
+## 8. Logging & Log Analysis
+
+### 8.1 Linux Log Investigation
+
+The foundational logging activities established practical experience with system journals and file-based application logs.
+
+Relevant investigation techniques include:
+
+- Identifying relevant log sources.
+- Locating files.
+- Inspecting log contents.
+- Filtering matching entries.
+- Inspecting recent messages.
+- Monitoring newly appended entries.
+- Correlating log timestamps with observed symptoms.
+
+### File-Based Investigation Commands
+
+| Command | Primary Purpose |
+|---|---|
+| `find` | Locate relevant filesystem objects |
+| `grep` | Search matching text |
+| `less` | Inspect file contents interactively |
+| `cat` | Display file contents |
+| `tail` | Inspect recent lines |
+| `tail -f` | Monitor appended file content |
+
+The practical activities reinforced the use of individual commands and command pipelines during investigation.
+
+### 8.2 Systemd Journal Investigation
+
+The foundational lab used journalctl to inspect service activity, historical messages, and relevant error conditions.
+
+Representative commands include:
+
+```bash
+journalctl -u ssh
+journalctl -u ssh -n 10
+journalctl -p err -n 20
+journalctl -b
+journalctl -b -1
+```
+
+| Command | Investigation Focus |
+|---|---|
+| `journalctl -u ssh` | SSH unit journal entries |
+| `journalctl -u ssh -n 10` | Recent SSH unit entries |
+| `journalctl -p err -n 20` | Recent error-priority or more severe entries |
+| `journalctl -b` | Current boot journal |
+| `journalctl -b -1` | Previous retained boot journal |
+
+Previous-boot investigation depends on available journal retention.
+
+### 8.3 Historical vs. Current Failure Evidence
+
+The presence of a historical error does not independently establish the cause of a current incident.
+
+Relevant correlation factors include:
+
+- Event timestamp.
+- Affected service.
+- Process identity.
+- Event severity.
+- Reported symptoms.
+- Current component state.
+- Supporting diagnostic evidence.
+
+The foundational investigation included PAM, vmwgfx, and RETBleed-related messages.
+
+These messages were not automatically classified as the cause of the investigated SSH condition.
+
+The controlled SSH service shutdown also demonstrated the distinction between an orderly service termination and an observed service crash.
+
+### 8.4 Live Application Log Monitoring
+
+The foundational lab used two simultaneous SSH sessions to demonstrate live log monitoring.
+
+The controlled application log was located at:
+
+```text
+/home/labadmin/support-lab/logs/application.log
+```
+
+From the practice workspace, the monitoring session executed:
+
+```bash
+tail -f logs/application.log
+```
+
+The second session appended a simulated application error:
+
+```bash
+echo "ERROR Web service health check failed" >> logs/application.log
+```
+
+The monitoring session displayed the newly appended message.
+
+Monitoring was subsequently stopped using:
+
+```text
+Ctrl+C
+```
+
+### Live Logging Architecture
+
+```mermaid
+flowchart LR
+    A["SSH Session 2"]
+    B["Append simulated application error"]
+    C["logs/application.log"]
+    D["SSH Session 1"]
+    E["Observe appended log entry"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+```
+
+The appended message was intentionally generated for the controlled exercise.
+
+It does not establish that an actual web-service health-check failure occurred.
+
+The exercise demonstrated live log observation and event correlation rather than deployment of a continuous monitoring platform.
+
+### 8.5 Logging Verification
+
+| Verification Area | Documented Activity |
+|---|---|
+| Service journal investigation | Completed |
+| Historical journal inspection | Completed |
+| Error-priority filtering | Completed |
+| File-based log inspection | Completed |
+| Text filtering | Completed |
+| Live log monitoring | Completed |
+| Controlled application message generation | Completed |
+| Observation of newly appended content | Completed |
+
+### Technical Documentation
+
+[View Logging & Log Analysis](logging-and-log-analysis.md)
+
+---
+
+## 9. Scheduled Task Administration
+
+### 9.1 Cron Service Investigation
+
+The foundational scheduled task activities used cron to demonstrate automated command execution.
+
+Initial investigation included:
+
+```bash
+systemctl status cron
+systemctl is-enabled cron
+```
+
+The original documentation reports that cron was active and enabled during the foundational exercise.
+
+Service activity and enablement represent different administrative conditions.
+
+Neither independently establishes successful execution of a particular scheduled workload.
+
+### 9.2 User Crontab Administration
+
+The foundational activities included inspecting and editing the user crontab.
+
+```bash
+crontab -l
+crontab -e
+```
+
+A user crontab is associated with its corresponding user account.
+
+System-wide scheduled task definitions may use different configuration locations and include an additional execution username.
+
+### Cron Schedule Structure
+
+```text
+minute hour day-of-month month day-of-week command
+```
+
+| Field | General Range |
+|---|---|
+| Minute | 0-59 |
+| Hour | 0-23 |
+| Day of month | 1-31 |
+| Month | 1-12 |
+| Day of week | 0-7 |
+
+In the documented cron implementation, both 0 and 7 represent Sunday.
+
+### 9.3 Foundational Scheduled Task
+
+The original foundational exercise configured the following scheduled task:
+
+```cron
+* * * * * date >> /home/labadmin/support-lab/cron-test.log
+```
+
+The task was configured to append a timestamp every minute.
+
+The absolute output path identifies the intended destination independently of the current interactive working directory.
+
+### Scheduled Task Execution Architecture
 
 ```mermaid
 flowchart TD
-    A["Inspect Existing Package State"]
-    B["Search Available Package Metadata"]
-    C["Review Package Information"]
-    D["Install Required Package"]
-    E["Verify Installed Package State"]
-    F["Inspect Executable Version"]
-    G["Test Intended Utility Functionality"]
-    H["Remove Package"]
-    I["Verify Executable Availability After Removal"]
-    J["Preview Dependency Cleanup"]
+    A["Active cron service"]
+    B["User crontab"]
+    C["Every-minute schedule"]
+    D["Execute date command"]
+    E["Append timestamp to cron-test.log"]
+    F["Inspect generated output"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+```
+
+Successful execution depends on the scheduler, task configuration, execution environment, required command, destination access, and available filesystem resources.
+
+### 9.4 Scheduled Task Verification
+
+The configured crontab was inspected after the test entry was added.
+
+```bash
+crontab -l
+```
+
+The resulting output was inspected using:
+
+```bash
+cat ~/support-lab/cron-test.log
+```
+
+The original documentation reports that multiple timestamps appeared without manually executing the date command.
+
+This supports successful automatic execution of the foundational scheduled test workload.
+
+Relevant scheduler activity was also investigated using:
+
+```bash
+journalctl -u cron --since "10 minutes ago"
+```
+
+Scheduler journal entries provide supporting execution evidence.
+
+A scheduler invocation record alone does not independently establish successful completion of the invoked command.
+
+### 9.5 Scheduled Task Cleanup
+
+Following the foundational test, the scheduled entry was removed using:
+
+```bash
+crontab -e
+```
+
+The crontab was inspected again:
+
+```bash
+crontab -l
+```
+
+The existing output file remained available.
+
+The recent output was inspected using:
+
+```bash
+tail -n 2 ~/support-lab/cron-test.log
+```
+
+The original documentation reports that no new timestamp appeared after waiting and checking again.
+
+This establishes cessation of observed test output during the documented observation period.
+
+It does not represent indefinite monitoring.
+
+### 9.6 Scheduled Task Troubleshooting
+
+Scheduled task failures may involve:
+
+- Inactive scheduler service.
+- Incorrect startup configuration.
+- Incorrect crontab account.
+- Invalid schedule syntax.
+- Incorrect command or executable path.
+- Different execution environment.
+- Incorrect destination ownership.
+- Insufficient filesystem permissions.
+- Filesystem block exhaustion.
+- Filesystem inode exhaustion.
+- Application-specific failures.
+
+```mermaid
+flowchart TD
+    A["Expected scheduled output missing"]
+    B["Inspect scheduler state"]
+    C["Inspect task configuration"]
+    D["Inspect execution identity and command"]
+    E["Inspect destination access"]
+    F["Inspect filesystem resources"]
+    G["Review relevant logs"]
+    H["Apply justified correction"]
+    I["Observe expected scheduled execution"]
+    J{"Expected output generated?"}
+    K["Verify applicable startup configuration"]
+    L["Document observed outcome"]
 
     A --> B
     B --> C
@@ -477,304 +1105,31 @@ flowchart TD
     G --> H
     H --> I
     I --> J
+    J -->|Yes| K
+    J -->|No| G
+    K --> L
 ```
 
-The diagram summarizes the foundational package-management exercise involving the `tree` package.
+The workflow is a supplementary troubleshooting model.
 
-### Package Management Commands
+It does not establish that every step was executed during the foundational cron exercise.
 
-| Command | Administrative Purpose |
+### 9.7 Foundational vs. Independent Scheduled Task Verification
+
+| Activity | Documented Verification |
 |---|---|
-| `dpkg -l tree` | Inspect package status |
-| `apt search '^tree$'` | Search available package metadata for the package name |
-| `apt show tree` | Inspect package information |
-| `sudo apt install tree` | Install the package |
-| `tree --version` | Execute the utility and inspect its version |
-| `tree /srv/linuxsupport` | Test directory-listing functionality |
-| `sudo apt remove tree` | Remove the package |
-| `sudo apt autoremove --dry-run` | Preview automatically removable dependencies |
+| Foundational cron exercise | Automatically generated timestamps observed |
+| INC-003 | Cron restored and enabled; automatic test timestamps reported |
+| INC-005 | Cron restored and enabled; manual append verified |
+| INC-006 | Cron restored; scheduled application output reported; enablement verified |
 
-The package-management exercise distinguished package installation status from executable availability and intended utility functionality.
+INC-005 does not independently establish automatic scheduled execution following remediation.
 
-The directory-listing operation provided additional functional verification beyond the executable version check.
+INC-006 does not establish that cron enablement required correction.
 
-APT searches and package information depend on the available local package metadata.
+These verification distinctions are maintained in the individual troubleshooting tickets.
 
-The dependency-cleanup dry run was used to preview proposed changes rather than remove packages.
-
-Package purging and actual dependency removal are not presented as completed activities in this exercise.
-
-### Foundational Practice Workspace
-
-The filesystem exercises established a working directory at:
-
-```text
-/home/labadmin/support-lab/
-```
-
-Representative files and directories used during the foundational exercises include:
-
-```text
-support-lab/
-├── server.conf
-├── notes.txt
-├── logs/
-│   └── application.log
-└── configs/
-    └── server.conf.backup
-```
-
-This tree summarizes documented workspace elements.
-
-It is not presented as an exact final filesystem inventory.
-
-The temporary backup directory used during the file-management exercise was removed following the controlled practice operations.
-
-### Filesystem Operations
-
-| Command | Administrative Purpose |
-|---|---|
-| `pwd` | Display the current working directory |
-| `cd` | Change the working directory |
-| `mkdir` | Create directories |
-| `touch` | Create an empty file or update timestamps |
-| `ls` | Inspect directory entries |
-| `cp` | Copy files or directory structures |
-| `mv` | Move or rename filesystem entries |
-| `rm` | Remove filesystem entries |
-| `rmdir` | Remove empty directories |
-| `find` | Locate filesystem entries |
-
-File removal, overwrite, and recursive operations require appropriate target and scope verification.
-
-A local configuration file copy was created during the foundational exercise.
-
-A local file copy does not independently establish a verified, resilient backup or a successful restoration procedure.
-
-[View Package & File Management](package-and-file-management.md)
-
----
-
-## 8. Logging & Log Analysis
-
-### Foundational Activities
-
-The logging and diagnostic investigation exercises included:
-
-- Creating and inspecting controlled application log files.
-- Searching log content using `grep`.
-- Inspecting recent file entries using `tail`.
-- Reviewing larger text files using `less`.
-- Locating files using `find`.
-- Filtering journal entries by service and severity.
-- Investigating current and previous boot entries.
-- Reviewing SSH service events.
-- Observing newly generated log content using `tail -f`.
-- Using separate SSH sessions for log observation and simulated log generation.
-
-### Log Sources
-
-| Log Source | Application |
-|---|---|
-| File-based application logs | Controlled text-based log investigation |
-| systemd journal | System and service event investigation |
-
-### File-Based Log Investigation
-
-Representative diagnostic commands include:
-
-```bash
-cat logs/application.log
-less logs/application.log
-grep -in "error" logs/application.log
-tail -n 10 logs/application.log
-tail -f logs/application.log
-```
-
-These commands illustrate relevant file inspection, text filtering, and live observation techniques.
-
-They assume execution from the appropriate practice working directory.
-
-They are not presented as a verbatim execution transcript.
-
-The `tail -f` command follows file content and displays newly available output.
-
-It does not independently establish a complete monitoring solution, guaranteed event collection, or reliable handling of every log rotation scenario.
-
-### systemd Journal Investigation
-
-Relevant journal operations include:
-
-```bash
-journalctl -u ssh
-journalctl -u ssh -n 10
-journalctl -p err -n 20
-journalctl -b -p err
-journalctl -b -1 -p err
-```
-
-The exercises reinforced service-specific, severity-based, and boot-specific investigation.
-
-The `journalctl -u ssh` command displays journal entries associated with the SSH unit. It does not necessarily include every relevant authentication, application, or system event.
-
-The `err` priority filter includes the following severity levels:
-
-| Priority | Severity |
-|---|---|
-| 0 | Emergency |
-| 1 | Alert |
-| 2 | Critical |
-| 3 | Error |
-
-Previous-boot evidence depends on journal availability, access permissions, and retention.
-
-Historical journal errors should be evaluated according to the affected service, event timing, reported symptoms, and corroborating evidence.
-
-Their presence alone does not establish the cause of a current incident.
-
-### Live Log Observation
-
-```mermaid
-flowchart TD
-    A["SSH Session 2"]
-    B["Append Simulated Log Entry"]
-    C["Controlled application.log File"]
-    D["Newly Appended Log Content"]
-    E["SSH Session 1 - tail -f"]
-
-    A --> B
-    B -->|"Write"| C
-    C --> D
-    D -->|"Display"| E
-```
-
-One SSH session monitored the controlled application log while another appended a simulated error entry.
-
-The exercise demonstrated observation of newly written log content across separate remote sessions.
-
-The simulated error messages do not establish that an actual production application or web service experienced a failure.
-
-The exercise did not establish deployment of centralized logging, a SIEM, automated alerting, or a production application monitoring service.
-
-[View Logging & Log Analysis](logging-and-log-analysis.md)
-
----
-
-## 9. Scheduled Task Administration
-
-### Foundational Activities
-
-The scheduled task administration exercises included:
-
-- Inspecting cron service state.
-- Inspecting cron startup enablement.
-- Reviewing the current user's crontab.
-- Configuring a recurring test task.
-- Observing automatically generated timestamps.
-- Reviewing scheduler journal entries.
-- Removing the controlled test entry.
-- Inspecting the crontab following removal.
-- Observing scheduled output cessation during the verification period.
-
-### Scheduler Configuration
-
-| Component | Configuration |
-|---|---|
-| Scheduler | cron |
-| Service manager | systemd |
-| Scheduling interface | User crontab |
-| Test command | `date` |
-| Test output | Timestamp entries |
-| Configured schedule | Once per minute |
-| Output destination | `/home/labadmin/support-lab/cron-test.log` |
-
-### Documented Scheduled Test
-
-```cron
-* * * * * date >> /home/labadmin/support-lab/cron-test.log
-```
-
-The entry schedules the `date` command once per minute and appends its output to the controlled test log.
-
-Actual execution depends on scheduler availability, the configured entry, execution identity, command availability, and access to the output destination.
-
-### Scheduling Verification Workflow
-
-```mermaid
-flowchart TD
-    A["Inspect Cron Service State"]
-    B["Inspect Unit Enablement"]
-    C["Inspect Current User Crontab"]
-    D["Configure Scheduled Test"]
-    E["Observe Scheduled Interval"]
-    F{"New Timestamp Entries Observed?"}
-    G["Review Scheduler Journal"]
-    H["Verify Test Workload Execution"]
-    I["Remove Controlled Test Entry"]
-    J["Verify Updated Crontab"]
-    K["Observe Output Cessation"]
-    L["Investigate Configuration, Identity, Logs and Destination"]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F -->|"Yes"| G
-    G --> H
-    H --> I
-    I --> J
-    J --> K
-    F -->|"No"| L
-    L --> E
-```
-
-The workflow summarizes the foundational scheduled task exercise and illustrates the investigation required if expected output is absent.
-
-The unsuccessful-output branch represents supplementary troubleshooting guidance rather than an additional failure documented during the foundational exercise.
-
-### Scheduled Task Verification
-
-| Verification Layer | Relevant Operation |
-|---|---|
-| Scheduler availability | `systemctl status cron` |
-| Unit enablement | `systemctl is-enabled cron` |
-| Scheduled configuration | `crontab -l` |
-| Scheduler activity | `journalctl -u cron` |
-| Functional output | Inspect `cron-test.log` |
-| Task removal | Inspect the updated crontab |
-| Post-removal behavior | Observe the output file during the verification period |
-
-### Scheduled Task Dependencies
-
-Successful scheduled execution may depend on:
-
-- Scheduler availability.
-- Correct task configuration.
-- Execution identity.
-- Command availability.
-- Environment variables and command search paths.
-- Working directory.
-- Destination ownership and permissions.
-- Filesystem capacity and inode availability.
-
-An active cron service does not independently establish successful execution of a particular task.
-
-Scheduler journal entries indicating command invocation do not independently establish successful command completion.
-
-The foundational timestamp exercise included observation of newly generated output as functional verification.
-
-### Scheduled Task Removal
-
-The controlled test entry was removed after the scheduled execution exercise.
-
-Removing a crontab entry prevents future matching invocations from that entry.
-
-It does not automatically delete previously generated output or necessarily terminate an invocation that is already running.
-
-The existing timestamp log remained available for inspection.
-
-Output cessation was verified during the documented observation period rather than established as an indefinite guarantee.
+### Technical Documentation
 
 [View Scheduled Task Administration](scheduled-task-administration.md)
 
@@ -782,214 +1137,489 @@ Output cessation was verified during the documented observation period rather th
 
 ## 10. Technologies & Tools
 
-### Administration Technologies
+### Operating Systems and Administrative Technologies
 
-| Technology | Application |
+| Technology | Purpose |
 |---|---|
-| Ubuntu Server | Linux administration environment |
-| Oracle VirtualBox | Controlled virtualized infrastructure |
-| Linux shell | Command-line administration |
-| systemd | Service and unit management |
-| systemd journal | System and service event investigation |
-| LVM | Logical storage allocation |
-| APT | Software package management |
-| dpkg | Package status inspection |
-| cron | Scheduled task administration |
+| Ubuntu Server 24.04 LTS | Linux administration environment |
+| Oracle VirtualBox | Virtualized infrastructure |
+| Windows PowerShell | Host-side administration and SSH client access |
+| Bash | Linux shell operations |
+| systemd | Service and unit administration |
 | OpenSSH | Remote administration |
+| LVM | Logical storage management |
+| APT | Package management |
+| dpkg | Package database inspection |
+| systemd journal | System and service log investigation |
+| cron | Scheduled task execution |
 
-### Command Categories
+### Process & Service Management Commands
 
-| Administration Domain | Relevant Commands |
+| Command | Primary Purpose |
 |---|---|
-| System resources | `top`, `uptime`, `free`, `lscpu`, `nproc` |
-| Process inspection | `ps`, `pgrep` |
-| Shell job control | `jobs`, `bg`, `fg` |
-| Process signaling | `kill` |
-| Service management | `systemctl` |
-| Account inspection | `id`, `getent` |
-| Account administration | `adduser`, `groupadd`, `usermod`, `su` |
-| Ownership and permissions | `ls`, `chown`, `chgrp`, `chmod` |
-| Storage inspection | `lsblk`, `df`, `pvs`, `vgs`, `lvs` |
-| Package administration | `apt`, `dpkg` |
-| File management | `mkdir`, `touch`, `cp`, `mv`, `rm`, `rmdir` |
-| Text inspection | `cat`, `less`, `head`, `tail` |
-| Searching and filtering | `find`, `grep` |
-| Journal investigation | `journalctl` |
-| Scheduled tasks | `crontab` |
+| `ps` | Inspect process information |
+| `pgrep` | Identify matching processes |
+| `top` | Inspect system and process activity |
+| `uptime` | Inspect uptime and load averages |
+| `free` | Inspect memory and swap |
+| `jobs` | Inspect shell-managed jobs |
+| `bg` | Resume an appropriate job in the background |
+| `fg` | Bring a job into the foreground |
+| `kill` | Send a signal to a process |
+| `systemctl` | Inspect and manage systemd units |
+| `journalctl` | Inspect system journal entries |
+| `ss` | Inspect socket information |
 
-These categories summarize relevant utilities across the foundational exercises, troubleshooting activities, and supporting command documentation.
+### User, Group & Permission Commands
 
-They do not establish that every listed command or possible command variation was executed during the foundational exercises.
+| Command | Primary Purpose |
+|---|---|
+| `whoami` | Display the current effective username |
+| `id` | Inspect user and group identity |
+| `getent` | Query configured system account databases |
+| `adduser` | Create and configure a local user |
+| `groupadd` | Create a local group |
+| `usermod` | Modify user account configuration |
+| `su` | Change execution identity or start another user session |
+| `ls -l` | Inspect file metadata and permissions |
+| `ls -ld` | Inspect directory metadata and permissions |
+| `chown` | Modify filesystem ownership |
+| `chmod` | Modify filesystem permission bits |
 
-Exact command arguments, execution context, documented results, and supplementary examples are covered in the individual technical documents and the [Linux Command Reference](../documentation/command-reference.md).
+### Storage Inspection Commands
+
+| Command | Primary Purpose |
+|---|---|
+| `lsblk` | Inspect block devices |
+| `df -h` | Inspect filesystem block capacity |
+| `df -i` | Inspect filesystem inode availability |
+| `pvs` | Inspect LVM physical volumes |
+| `vgs` | Inspect LVM volume groups |
+| `lvs` | Inspect LVM logical volumes |
+
+Inode inspection is associated with subsequent guided and independent troubleshooting activities.
+
+### Package & File Management Commands
+
+| Command | Primary Purpose |
+|---|---|
+| `dpkg -l` | Inspect package database state |
+| `apt search` | Search available packages |
+| `apt show` | Inspect package metadata |
+| `apt install` | Install approved packages |
+| `apt remove` | Remove packages |
+| `apt autoremove --dry-run` | Preview proposed dependency removals |
+| `tree` | Display a directory hierarchy |
+| `pwd` | Display the current working directory |
+| `cd` | Change the working directory |
+| `mkdir` | Create directories |
+| `touch` | Update file timestamps or create files when applicable |
+| `cp` | Copy files or directories |
+| `mv` | Move or rename filesystem objects |
+| `rm` | Remove filesystem objects |
+| `rmdir` | Remove empty directories |
+
+### Logging & Scheduled Task Commands
+
+| Command | Primary Purpose |
+|---|---|
+| `find` | Locate filesystem objects |
+| `grep` | Search matching text |
+| `less` | Inspect text interactively |
+| `cat` | Display file contents |
+| `tail` | Inspect recent file content |
+| `tail -f` | Monitor appended file content |
+| `echo` | Produce text output |
+| `date` | Display date and time information |
+| `crontab -l` | Inspect the current user's crontab |
+| `crontab -e` | Edit the current user's crontab |
+
+These commands summarize the tools associated with the administrative activities and supporting troubleshooting documentation.
+
+The individual technical documents distinguish documented command execution, reconstructed examples, and supplementary diagnostic recommendations.
+
+### Supporting References
+
+- [Linux Command Reference](../documentation/command-reference.md)
+- [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
 
 ---
 
 ## 11. Administration Verification
 
-The foundational exercises emphasized verification following administrative operations.
+The foundational activities incorporated verification of administrative changes and affected functionality.
 
-| Administration Activity | Documented Verification |
+### Documented Verification Results
+
+| Administrative Area | Documented Result |
 |---|---|
-| Process inspection | Process information and identifiers inspected |
-| Shell job control | Foreground, stopped, and background job states observed |
-| Controlled process termination | Termination behavior observed |
-| SSH service administration | Unit state, process information, and journal entries inspected |
-| Account administration | Identity and group membership inspected |
-| Shared-directory configuration | Successful affected-user file creation |
-| Directory setgid | Shared-group inheritance observed |
-| Storage inspection | Device, filesystem, and LVM information reviewed |
-| Package installation | Installed status, executable version, and intended utility functionality verified |
-| Package removal | Executable availability rechecked |
-| Dependency cleanup | Proposed removals previewed |
-| File management | Resulting filesystem entries inspected |
-| Live log observation | Newly appended log content observed |
-| Scheduled task configuration | Automatically generated timestamps observed |
-| Scheduled task removal | Updated crontab and output cessation inspected |
+| Process identification | Verified |
+| Shell job control | Demonstrated |
+| SIGTERM-based termination | Demonstrated and subsequently checked |
+| SIGKILL-based termination | Demonstrated; separate post-termination process search not retained |
+| SSH service interruption | Demonstrated |
+| SSH service restoration | Verified through service and process inspection |
+| Service restart | Verified through service and process information |
+| Runtime state and enablement | Inspected |
+| Local account administration | Completed |
+| Group membership | Verified |
+| Directory group ownership | Corrected |
+| Intermediate permission retest | Documented failure |
+| Group write permission | Corrected |
+| Shared-directory file creation | Verified |
+| Directory setgid | Configured |
+| Group inheritance | Verified |
+| Block device inspection | Completed |
+| Filesystem capacity inspection | Completed |
+| LVM allocation inspection | Completed |
+| Package installation | Verified |
+| Package functionality | Verified |
+| Package removal | Completed |
+| Executable availability following removal | Rechecked |
+| Dependency-cleanup preview | Proposed removals reviewed without removing packages |
+| File and directory management | Completed |
+| Configuration-copy organization | Demonstrated |
+| System journal investigation | Completed |
+| Live application log monitoring | Demonstrated |
+| Controlled application log entry | Observed |
+| Foundational automatic cron execution | Verified through generated timestamps |
+| Scheduled test entry removal | Completed |
+| Post-removal output observation | No new timestamp observed during the documented period |
 
-These results describe the foundational administration exercises.
+### Verification Methodology
 
-They do not establish that every possible verification method was performed after every administrative action.
+```mermaid
+flowchart TD
+    A["Identify intended administrative outcome"]
+    B["Inspect existing configuration and state"]
+    C["Apply targeted administrative change"]
+    D["Inspect resulting component state"]
+    E["Retest affected operation"]
+    F{"Expected result established?"}
+    G["Investigate remaining condition"]
+    H["Verify persistence when required"]
+    I["Document findings and limitations"]
 
-### Verification Principles
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F -->|No| G
+    G --> B
+    F -->|Yes| H
+    H --> I
+```
 
-- Confirm the intended system, process, service, account, or filesystem target.
-- Inspect relevant state before making changes.
-- Identify the affected technical layer.
-- Apply the smallest justified administrative change.
-- Inspect resulting system state.
-- Retest the originally affected operation.
-- Distinguish configuration changes from functional recovery.
-- Document remaining verification limitations.
+The methodology distinguishes:
 
-The broader troubleshooting methodology is documented in the [Linux Troubleshooting Methodology](../documentation/troubleshooting-methodology.md).
+- Command execution.
+- Configuration state.
+- Runtime component state.
+- Functional operation.
+- Persistence.
+- Supporting evidence.
+
+Successful command execution alone does not establish complete functional recovery.
+
+### Verification Boundaries
+
+The foundational activities do not independently establish:
+
+- Successful remote authentication based solely on service activity.
+- Successful service startup after reboot based solely on enablement.
+- Successful scheduled execution based solely on scheduler activity.
+- Successful restoration based solely on configuration-copy creation.
+- Manual LVM expansion based solely on storage inspection.
+- Actual dependency removal based solely on a dry-run operation.
+- An actual application failure based on a simulated log entry.
+- Continuous monitoring based on temporary live log observation.
 
 ---
 
 ## 12. Relationship to Independent Troubleshooting Tickets
 
-The foundational administration exercises provide technical context for six independently completed troubleshooting tickets.
+The foundational system administration activities provide the technical knowledge applied throughout the six independently completed troubleshooting tickets.
 
-The following five incidents are most directly associated with system administration competencies.
+The tickets represent separate controlled troubleshooting exercises rather than additional foundational activities.
 
-| Independent Ticket | Relevant Administration Competencies |
+### Independent Troubleshooting Ticket Mapping
+
+| Ticket | Primary Technical Areas |
 |---|---|
-| [INC-002 — Shared File Permission Failure](../04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md) | Group membership, ownership, and permission analysis |
-| [INC-003 — Scheduled Task Failure](../04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md) | Service state, enablement, journal investigation, and scheduled execution |
-| [INC-004 — SSH & Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md) | Service administration, process inspection, and file permissions |
-| [INC-005 — Scheduled Log Update Failure](../04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md) | Scheduler availability, file ownership, and write-access verification |
-| [INC-006 — Application Logging Failure](../04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md) | Directory ownership, inode availability, scheduler recovery, and log verification |
+| INC-001 | Network configuration, routing, connectivity, and DNS |
+| INC-002 | Execution identity, group membership, ownership, and permissions |
+| INC-003 | Cron service state, startup configuration, and scheduled execution |
+| INC-004 | SSH service and socket state, remote connectivity, and shared-file permissions |
+| INC-005 | Cron service recovery, destination ownership, and write permissions |
+| INC-006 | Directory ownership, inode exhaustion, cron recovery, and application logging |
 
-[INC-001 — External Connectivity Failure](../04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md) primarily relates to the network configuration and routing competencies documented in the server deployment section.
+### INC-001 — Network Connectivity Failure
 
-### Independent Incident Verification Boundaries
+The ticket applied foundational network configuration and troubleshooting knowledge.
 
-| Ticket | Principal Documented Result |
+The investigation reinforced:
+
+- IPv4 configuration inspection.
+- Default routing.
+- Gateway reachability.
+- External connectivity.
+- DNS verification.
+
+The documented investigation included a gateway retest following the relevant routing correction.
+
+The ticket established restored connectivity through the documented functional tests.
+
+### INC-002 — File Permission Failure
+
+The ticket investigated a shared-file modification failure involving junior1 and:
+
+```text
+/tmp/shared-team.txt
+```
+
+The file was associated with the support group.
+
+The investigation identified insufficient group write permission.
+
+The targeted group-write correction restored the tested file modification operation as junior1.
+
+This exercise is distinct from the foundational linuxsupport shared-directory exercise.
+
+### INC-003 — Scheduled Task Failure
+
+The ticket investigated inactive and disabled cron service conditions.
+
+The documented remediation restored the service and established applicable startup enablement.
+
+Automatically generated test timestamps were reported.
+
+The retained crontab example contains a leading comment marker.
+
+The exact installed active entry should not be inferred solely from that retained example.
+
+### INC-004 — SSH and Shared File Failure
+
+The ticket investigated two contributing technical conditions:
+
+- Inactive SSH service and socket conditions.
+- Insufficient shared-file group permissions.
+
+The documented recovery established:
+
+- Restored SSH service and socket activity.
+- Applicable SSH listener availability.
+- Successful remote SSH authentication as labadmin.
+- Successful shared-file modification as junior1.
+
+The SSH login and file modification tests used different accounts.
+
+Successful SSH authentication as labadmin does not independently establish successful SSH authentication as junior1.
+
+### INC-005 — Scheduled Task and Destination Permission Failure
+
+The ticket investigated:
+
+- Inactive cron service.
+- Disabled cron startup configuration.
+- Incorrect destination-file ownership.
+- Insufficient write access for the intended operation.
+
+Cron was restored and enabled.
+
+The destination-file ownership and permissions were corrected.
+
+A successful manual append was documented.
+
+Automatic scheduled execution following remediation was not independently established.
+
+### INC-006 — Scheduled Application Logging Failure
+
+The ticket investigated three contributing technical conditions:
+
+- Incorrect directory ownership.
+- Filesystem inode exhaustion.
+- Inactive cron service.
+
+The affected resource was:
+
+```text
+/mnt/ticket006
+```
+
+The original ticket reports approximately 1% block utilization while inode utilization was 100% and no free inodes remained.
+
+The documented remediation included correcting directory ownership, removing confirmed disposable lab files, recovering inode availability, and restoring cron service activity.
+
+The original ticket reports:
+
+- Restored directory access.
+- Recovered inode availability.
+- Restored cron service activity.
+- Generated scheduled application output.
+- New application log entries.
+- Observed application log growth.
+- Verified cron enablement.
+
+A separate successful repetition of the original file-creation command was not retained.
+
+The exact scheduled command, schedule, executing crontab account, and filesystem type were not established in the retained documentation.
+
+The ticket does not establish that inode exhaustion independently prevented appending to an existing regular file or that cron enablement required correction.
+
+### Independent Ticket Verification Summary
+
+| Ticket | Principal Verification Boundary |
 |---|---|
-| INC-002 | Successful shared-file modification as `junior1` |
-| INC-003 | Cron recovery and newly generated scheduled test timestamps |
-| INC-004 | SSH access using `labadmin` and file modification using `junior1` |
-| INC-005 | Cron recovery and successful manual log append |
-| INC-006 | Restored inode availability, cron activity, and new application log output |
+| INC-001 | Restored network connectivity through documented tests |
+| INC-002 | Successful shared-file modification as junior1 |
+| INC-003 | Cron recovery and reported automatic test timestamps |
+| INC-004 | SSH login as labadmin and shared-file modification as junior1 |
+| INC-005 | Cron recovery and successful manual append |
+| INC-006 | Reported directory access restoration, inode recovery, cron recovery, application log growth, new entries, and verified enablement |
 
-The independent incidents contain their own diagnostic findings, corrective actions, and verification boundaries.
+### Practical Activity Classifications
 
-Important distinctions include:
+| Classification | Scope |
+|---|---|
+| Foundational troubleshooting incidents | Six incidents embedded within the original primary lab activities |
+| Guided practice scenarios | Six scenarios comprising 21 individual troubleshooting exercises |
+| Independent troubleshooting tickets | Six separately documented, independently completed troubleshooting tickets |
 
-- INC-002 restored write access through the owning group's permission bits rather than granting an exclusive permission to `junior1`.
-- INC-003 verified scheduled test output rather than establishing successful execution of every original scheduled workload.
-- INC-004 verified SSH authentication using `labadmin`, not successful remote authentication using `junior1`.
-- INC-005 verified cron state and manual log modification, but automatic scheduled execution was not independently established.
-- INC-006 verified restored inode availability, cron activity, and new application log entries. Exact attribution of the new entries to a particular process remains limited by the retained evidence.
+The six foundational incidents span the broader Homelab 1 environment.
 
-The foundational administration exercises, guided practice scenarios, and independent troubleshooting tickets remain separate classifications.
+They are not limited exclusively to system administration.
 
-The foundational exercises are not counted as additional independent troubleshooting tickets.
+The guided scenarios and independently completed troubleshooting tickets remain distinct practical classifications.
+
+### Related Documentation
+
+- [Troubleshooting Portfolio](../04-troubleshooting/)
+- [Guided Practice Scenarios](../04-troubleshooting/guided-practice/)
+- [Independently Completed Troubleshooting Tickets](../04-troubleshooting/completed-incidents/)
+- [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
 
 ---
 
 ## 13. Confidentiality, Integrity & Availability
 
-The administration activities reinforce operational security considerations relevant to Linux infrastructure support.
+The system administration documentation incorporates security considerations relevant to controlled infrastructure administration.
 
 ### Confidentiality
 
-- Protect administrative credentials and authentication material.
-- Restrict access to sensitive files and configuration data.
-- Evaluate user and group access requirements.
-- Review process arguments and diagnostic output before publication.
-- Protect sensitive log content and configuration copies.
+Recommended administrative safeguards include:
+
+- Protect administrative credentials.
+- Protect private authentication material.
+- Restrict access to sensitive configuration files.
 - Avoid unnecessary disclosure of account and system information.
-- Evaluate the exposure introduced by shared-group access.
+- Review log content before external publication.
+- Preserve appropriate access restrictions on configuration copies.
+- Avoid unnecessary permission expansion.
 
 ### Integrity
 
-- Verify the intended administrative target.
-- Preserve required configuration before modification.
-- Apply targeted ownership and permission changes.
-- Preserve unrelated supplementary group memberships.
-- Avoid unnecessarily broad permission grants.
-- Evaluate the effect of permission changes on other authorized users.
-- Obtain software from trusted and appropriately configured package repositories.
-- Review package metadata and proposed package changes.
-- Verify file removal, overwrite, and recursive operation scope.
-- Preserve relevant diagnostic evidence before cleanup.
-- Validate configuration changes where applicable.
-- Distinguish documented observations from inferred results.
+Recommended administrative safeguards include:
+
+- Verify the intended execution identity.
+- Confirm the target process, service, file, or directory.
+- Preserve relevant configuration before significant changes.
+- Apply targeted ownership and permission corrections.
+- Avoid unnecessary privileged execution.
+- Inspect package information before installation.
+- Review proposed package removals.
+- Verify configuration changes.
+- Preserve relevant troubleshooting evidence.
+- Document observed results accurately.
 
 ### Availability
 
-- Evaluate service dependencies before interruption.
-- Maintain appropriate recovery access.
-- Verify process identity before signaling or termination.
-- Prefer controlled termination requests where appropriate.
-- Avoid unnecessary service restarts and reboots.
-- Evaluate filesystem capacity and inode availability.
-- Review scheduled workload dependencies.
-- Account for the operational impact of file removal.
-- Verify application and service functionality following changes.
+Recommended administrative safeguards include:
 
-These considerations represent recommended administrative safeguards.
+- Consider the impact of process termination.
+- Consider service dependencies before stopping or restarting services.
+- Preserve appropriate remote access recovery options.
+- Monitor relevant filesystem capacity and inode availability.
+- Avoid indiscriminate file removal.
+- Consider application dependencies and log-retention requirements.
+- Verify scheduler availability.
+- Retest affected functionality following remediation.
+- Verify required configuration persistence.
 
-They are not presented as controls independently implemented during every foundational exercise.
+### Security-Aware Administration
+
+The foundational and independent activities reinforce the principle of applying the smallest justified and authorized administrative correction.
+
+Examples include:
+
+- Adding required group write permission rather than unrestricted access.
+- Confirming the intended process before termination.
+- Restoring an intended service without modifying unrelated services.
+- Reviewing proposed package removals before actual cleanup.
+- Removing confirmed disposable lab files during controlled storage remediation.
+- Verifying the resulting system state and affected operation.
+
+The security considerations in this section represent a combination of demonstrated administrative practices and recommended operational safeguards.
+
+They do not establish that every safeguard was implemented or that comprehensive infrastructure hardening was completed.
 
 ---
 
 ## 14. Technical Skills Demonstrated
 
+### Practical Administrative Competencies
+
 | Technical Domain | Practical Competency |
 |---|---|
-| Linux command-line administration | System inspection and administrative operations |
-| Process management | Process identification and controlled termination |
-| Resource analysis | CPU, memory, and load interpretation |
-| Shell administration | Foreground and background job control |
-| Service management | systemd unit and process investigation |
-| Identity administration | Local user and group management |
-| Access control | Ownership and ordinary permission analysis |
-| Shared resources | Group write access and directory inheritance |
-| Storage administration | Block device, filesystem, and LVM inspection |
-| Package administration | Installation, verification, and removal |
-| Filesystem administration | File creation, navigation, copying, moving, and removal |
-| Logging | File-based and journal investigation |
-| Live log observation | Observation of newly generated log entries |
-| Scheduled tasks | Cron configuration and execution verification |
-| Troubleshooting | Dependency analysis and targeted fault isolation |
-| Technical documentation | Structured findings and verification reporting |
-| Operational security | Controlled changes and CIA considerations |
+| Linux administration | Command-line system administration |
+| Process management | Process identification, state inspection, and controlled termination |
+| Shell administration | Foreground and background job management |
+| Service management | Systemd state inspection, controlled recovery, and restart verification |
+| Account administration | Local user and group configuration |
+| Access management | Execution identity, ownership, and permission investigation |
+| Shared-directory administration | Group-based access and setgid inheritance |
+| Storage and LVM inspection | Block device, filesystem, and logical storage inspection |
+| Package management | Package installation, functional verification, and removal |
+| File management | File creation, copying, movement, removal, and organization |
+| Configuration management fundamentals | Configuration-copy creation and organization |
+| Log analysis | System journal and file-based log investigation |
+| Live log observation | Controlled application log monitoring |
+| Scheduled task administration | Cron configuration, automatic execution, and cleanup verification |
+| Structured troubleshooting | Fault isolation, targeted remediation, and functional retesting |
+| Technical documentation | Documented commands, findings, results, and evidence limitations |
+
+### Supporting Security Knowledge
+
+The activities also reinforce:
+
+- Least-privilege principles.
+- Execution-context verification.
+- Configuration change safety.
+- Confidentiality, integrity, and availability considerations.
+- Sensitive-data protection.
+- Service availability considerations.
+- Evidence preservation.
+- Targeted and authorized remediation.
+
+These competencies represent supporting security knowledge and security-aware administrative practices.
+
+They do not establish implementation of a comprehensive production security-control framework.
 
 ### Professional Relevance
 
-The administration exercises reinforce competencies relevant to:
+The practical activities reinforce foundational competencies relevant to:
 
-- Linux technical support.
-- Network Operations Center operations.
-- Application support.
-- Infrastructure support.
-- Linux web hosting support.
-- Remote system administration.
-- Junior Linux system administration.
+- Network Operations Center technician roles.
+- Technical support roles.
+- Linux support roles.
+- Application support roles.
+- Linux web hosting support roles.
+- IT infrastructure support roles.
+- Junior Linux system administration roles.
 
-The section demonstrates practical familiarity with Linux administrative operations, system dependencies, diagnostic evidence, and functional verification.
+The section demonstrates practical familiarity with Linux administrative tools, service investigation, permissions, storage inspection, package management, log analysis, and scheduled task troubleshooting.
+
+These competencies were developed within a controlled homelab environment rather than through production infrastructure administration.
 
 ---
 
@@ -1003,75 +1633,89 @@ The section demonstrates practical familiarity with Linux administrative operati
 | Environment | Controlled Ubuntu Server homelab |
 | Documentation scope | Foundational Linux system administration |
 | Technical documents | 6 |
-| Evidence type | Documented observations and retained command history |
+| Evidence type | Documented commands, reported observations, and verification results |
 
-### Supporting Documentation
+### Supporting Documentation Sources
 
-The system administration documentation is supported by:
+The system administration documentation is additionally supported by:
 
 - Lab-1 Linux Command Reference.
 - Lab-1 Linux Concepts, Command Understanding & Extensions.
-- Lab-1 Linux Troubleshooting Quick Reference & Decision Guide.
 - Lab-1 Guided Practice Scenarios.
-- Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.
+- (DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.
+- (DailyReview)Lab-1 Linux Troubleshooting Quick reference & Decision Guide.
+
+The Primary Lab Document establishes the foundational practical activities.
+
+The supporting documents provide command explanations, conceptual knowledge, guided troubleshooting procedures, independent troubleshooting tickets, and diagnostic decision workflows.
+
+### Evidence Classification
 
 The technical documents distinguish:
 
-- Documented commands and observations.
-- Reconstructed or representative command examples.
+- Documented command execution.
+- Reported command output.
+- Reported observations.
 - Derived technical findings.
-- Supplementary administrative guidance.
-- Guided troubleshooting practice.
-- Independently completed troubleshooting tickets.
-- Remaining verification limitations.
+- Reconstructed command examples.
+- Supplementary diagnostic recommendations.
+- Expected results.
+- Verification limitations.
 
-Architecture and workflow diagrams are explanatory representations rather than original terminal captures.
+Architecture diagrams and troubleshooting workflows are explanatory representations rather than original terminal captures.
+
+The documentation does not claim the availability of a complete screenshot collection, original shell-history export, or raw terminal transcript.
 
 ### Scope & Limitations
 
-This section does not claim:
+The foundational system administration activities do not independently establish:
 
 - Production Linux infrastructure administration.
-- Enterprise identity management deployment.
-- Comprehensive ACL or mandatory access-control configuration.
-- Manual LVM provisioning, logical volume expansion, or filesystem resizing.
-- Comprehensive backup-and-restore testing.
-- Automated configuration management deployment.
-- Centralized logging or SIEM deployment.
-- Production application monitoring.
-- Automated incident remediation.
-- Comprehensive scheduled workload monitoring.
-- Complete raw terminal output for every exercise.
+- Enterprise identity management.
+- Production incident ownership.
+- Continuous infrastructure monitoring.
+- Enterprise monitoring platform deployment.
+- Comprehensive configuration-management automation.
+- Manual LVM provisioning or expansion.
+- Complete filesystem resizing procedures.
+- Comprehensive backup and restoration testing.
+- Formal disaster-recovery implementation.
+- Comprehensive infrastructure hardening.
+- Execution of every supplementary diagnostic command.
 - Implementation of every recommended operational safeguard.
 
-The documentation describes practical administration activities completed within the controlled homelab environment.
+The guided and independent troubleshooting exercises provide additional practical experience beyond the foundational administrative activities.
+
+Their execution and verification must be interpreted according to the corresponding documentation.
 
 ### Section Status
 
-| Administration Area | Status |
+| Component | Status |
 |---|---|
-| Process inspection | Completed |
+| Process identification | Completed |
+| Process-state inspection | Completed |
 | Shell job control | Completed |
 | Controlled process termination | Completed |
-| Service administration | Completed |
-| User and group administration | Completed |
-| Ownership and permission management | Completed |
-| Shared-directory group inheritance | Verified |
+| Systemd service administration | Completed |
+| Service-state and enablement inspection | Completed |
+| Local user and group administration | Completed |
+| Shared-directory permission troubleshooting | Completed |
+| Directory setgid and group inheritance | Verified |
 | Storage and LVM inspection | Completed |
-| Package installation and removal | Completed |
+| Package installation and verification | Completed |
+| Package removal | Completed |
 | Dependency-cleanup preview | Completed |
 | File and directory management | Completed |
-| File-based log investigation | Completed |
-| Journal investigation | Completed |
-| Live log observation | Verified |
-| Scheduled task configuration | Completed |
-| Automatic scheduled test output | Verified |
-| Controlled scheduled task removal | Completed |
+| Configuration-copy organization | Completed |
+| System journal investigation | Completed |
+| Live application log monitoring | Completed |
+| Foundational automatic scheduled task execution | Verified |
+| Scheduled task cleanup | Completed |
 | Technical documentation | Prepared |
 
-The foundational Linux system administration exercises established practical competencies supporting subsequent remote administration and troubleshooting activities.
+The foundational Linux system administration activities establish the technical knowledge supporting subsequent remote administration, guided troubleshooting practice, and independently completed troubleshooting tickets.
 
-**Classification: Foundational Linux System Administration.**
+**Classification: Foundational Linux System Administration & Troubleshooting.**
 
 ---
 
@@ -1091,8 +1735,8 @@ The foundational Linux system administration exercises established practical com
 - [Main Repository](../README.md)
 - [Server Deployment](../01-server-deployment/)
 - [Remote Administration](../03-remote-administration/)
-- [Troubleshooting](../04-troubleshooting/)
-- [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/)
-- [Completed Independent Incidents](../04-troubleshooting/completed-incidents/)
+- [Troubleshooting Portfolio](../04-troubleshooting/)
+- [Guided Practice Scenarios](../04-troubleshooting/guided-practice/)
+- [Independently Completed Troubleshooting Tickets](../04-troubleshooting/completed-incidents/)
 - [Linux Command Reference](../documentation/command-reference.md)
 - [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
