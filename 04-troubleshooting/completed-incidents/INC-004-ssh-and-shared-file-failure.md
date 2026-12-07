@@ -1,360 +1,384 @@
-# INC-004 — Multi-Fault SSH & Shared File Incident
+# INC-004 — SSH & Shared File Failure
 
-## Incident Overview
+## 1. Incident Overview
 
-| Incident Attribute | Details |
+| Attribute | Details |
 |---|---|
-| Incident ID | INC-004 |
-| Incident category | Multi-fault infrastructure troubleshooting |
+| Ticket ID | INC-004 |
+| Incident | Multi-Fault SSH & Shared File Failure |
+| Project | Homelab 1 — Ubuntu Server & Remote Administration |
+| Completion date | September 1, 2026 |
+| Classification | Independently completed troubleshooting ticket |
+| Environment | Controlled Linux homelab |
 | Affected system | Ubuntu-Server01 |
-| Reported issues | SSH remote access and shared file modification |
-| Reporting user | `junior1` |
-| SSH verification account | `labadmin` |
-| Affected file | `/tmp/shared-team.txt` |
-| Recorded completion date | September 1, 2026 |
-| Incident classification | Independent Homelab Troubleshooting |
-| Completion method | Independently completed |
-| SSH fault | Inactive SSH service and socket |
-| File access fault | Missing group read and write permissions |
-| Final status | Resolved within tested scope |
+| Reporting user | junior1 |
+| Affected components | OpenSSH and shared-file permissions |
+| Technical categories | Remote administration, service management, and access control |
+| SSH root cause | Inactive SSH service and socket |
+| Shared-file root cause | Missing group write permission |
+| Additional permission finding | Missing group read permission |
+| Resolution | Restore SSH availability and required group permissions |
+| Status | Resolved within tested scope — SSH access restored as labadmin and shared-file modification restored as junior1 |
 
-## Reported Issue
+This ticket demonstrates independent troubleshooting of multiple simultaneous Linux faults through structured investigation, service and socket management, network-layer fault isolation, access-control analysis, targeted remediation, and separate functional verification.
 
-The user `junior1` reported two problems affecting Ubuntu-Server01:
-
-- Remote SSH access was no longer functioning.
-- The user could access the server locally but could not modify the shared file at `/tmp/shared-team.txt`.
-
-The simulated incident description indicated that both functions had previously worked.
-
-The objective was to independently investigate each reported problem, identify the respective technical faults, implement targeted corrective actions, and verify the affected functionality.
-
-This incident represents an independently completed infrastructure support ticket within a controlled Linux homelab environment.
-
-The reported incident was simulated, while the investigation, diagnosis, corrective actions, and functional verification were performed independently on the lab system.
-
-It is distinct from the guided practice exercises and is not presented as an actual customer or production incident.
-
-## Lab Environment
-
-### System Configuration
-
-| Component | Configuration |
-|---|---|
-| Host operating system | Windows 10 Pro |
-| Guest operating system | Ubuntu Server 24.04 LTS |
-| Virtualization platform | Oracle VirtualBox |
-| Virtual machine | Ubuntu-Server01 |
-| Guest hostname | `ubuntu-server01` |
-| Service manager | systemd |
-| Network configuration | VirtualBox NAT |
-
-### SSH Configuration
-
-| Component | Configuration |
-|---|---|
-| Remote access protocol | SSH |
-| SSH implementation | OpenSSH |
-| Service unit | `ssh.service` |
-| Socket unit | `ssh.socket` |
-| Expected guest SSH port | TCP 22 |
-| Host forwarding address | `127.0.0.1` |
-| Host forwarding port | TCP 2222 |
-| Guest network interface | `enp0s3` |
-| Baseline guest IPv4 address | `10.0.2.15/24` |
-| Verification account | `labadmin` |
-
-The guest addressing and NAT forwarding configuration reflect the broader Homelab 1 environment.
-
-The guest IPv4 address was assigned through DHCP and should not be interpreted as a permanently reserved address or an address independently reverified during this incident.
-
-### Shared File Configuration
-
-| Component | Configuration |
-|---|---|
-| Affected user | `junior1` |
-| Associated group | `support` |
-| Affected file | `/tmp/shared-team.txt` |
-| File owner | `root` |
-| File group | `support` |
-| Initial symbolic permissions | `-rw-------` |
-| Initial numeric mode | `0600` |
-| Intended group access | Read and write |
-
-The numeric permission mode is derived from the symbolic permissions recorded in the incident documentation.
-
-## Technologies & Tools
-
-| Technology or Tool | Application |
-|---|---|
-| Ubuntu Server | Affected Linux system |
-| Oracle VirtualBox | Virtualized infrastructure |
-| VirtualBox NAT | Host-to-guest SSH connectivity |
-| OpenSSH | Remote administration |
-| systemd | Service and socket management |
-| `systemctl` | Unit activity and enablement inspection |
-| `ss` | TCP listener inspection |
-| `sshd -t` | SSH configuration validation |
-| `pgrep` | Process inspection |
-| `journalctl` | Supplementary service log investigation |
-| `ssh` | Remote login verification |
-| Linux users and groups | Authorization analysis |
-| `chmod` | Targeted permission modification |
-| Shell output redirection | File modification testing |
-| `cat` | File content verification |
-
-## Troubleshooting Methodology
-
-The investigation was conducted independently using a structured, multi-fault troubleshooting methodology.
-
-The reported symptoms were separated into two troubleshooting paths.
-
-The SSH failure concerned remote connectivity and application availability.
-
-The shared file failure concerned authorization to modify a local filesystem resource.
-
-Although both symptoms affected the same server, their simultaneous occurrence did not establish a shared root cause.
-
-Each fault was independently investigated, diagnosed, corrected, and tested within the documented verification scope.
-
-### Multi-Fault Investigation Strategy
-
-```mermaid
-flowchart TD
-    A["Two Reported Problems"]
-    B["Investigate SSH Failure"]
-    C["Investigate Shared File Failure"]
-    D["Inactive SSH Service and Socket"]
-    E["Missing Group Read and Write Permissions"]
-    F["Restore SSH Components"]
-    G["Restore Authorized Group Permissions"]
-    H["Test Remote Login"]
-    I["Test File Modification as Affected User"]
-    J["Evaluate Both Verification Results"]
-    K{"Both Scoped Tests Successful?"}
-    L["Document Verified Recovery and Limitations"]
-    M["Continue Investigation or Escalate"]
-
-    A --> B
-    A --> C
-    B --> D
-    C --> E
-    D --> F
-    E --> G
-    F --> H
-    G --> I
-    H --> J
-    I --> J
-    J --> K
-    K -->|Yes| L
-    K -->|No or Incomplete| M
-```
-
-The diagram summarizes the two separately investigated faults and their respective corrective actions.
-
-Overall recovery within the tested scope requires successful verification of both functions.
-
-Successful verification using one account does not establish successful access using every other account.
-
-The diagram represents conceptual troubleshooting methodology rather than a captured system execution trace.
+The incident was completed within a controlled homelab environment rather than a production system.
 
 ---
 
-## Issue 1 — SSH Remote Access Failure
+## 2. Reported Issue
 
-### Reported Symptoms
+The user `junior1` reported two problems on Ubuntu-Server01:
 
-Remote SSH access to Ubuntu-Server01 was no longer functioning.
+1. Remote SSH access was no longer working.
+2. When accessing the server locally, the user could not modify the team's shared file.
 
-The incident narrative describes reproducing the remote failure from Windows and performing transport-related connectivity testing.
+The affected shared file was:
 
-The exact initial Windows connectivity-test command, destination, and complete output are not retained in the incident record.
+```text
+/tmp/shared-team.txt
+```
 
-Consequently, comprehensive end-to-end guest transport reachability before remediation is not established.
+Both functions had previously worked.
 
-The investigation subsequently identified abnormal server-side SSH service, socket, process, and listener conditions.
+Although the symptoms were reported together, the investigation treated them as separate problems until evidence established whether they were related.
 
-### SSH Connectivity Architecture
+### Troubleshooting Objectives
 
-The Homelab 1 environment used VirtualBox NAT port forwarding to support SSH administration from the Windows host.
+- Investigate the remote SSH failure.
+- Distinguish network transport from SSH application availability.
+- Inspect the SSH service, socket, listener, process, configuration, and logs.
+- Restore remote administrative access.
+- Investigate the shared-file modification failure.
+- Verify the affected user's identity and group membership.
+- Inspect file ownership and permission bits.
+- Restore the required access without granting excessive permissions.
+- Verify both repairs independently.
+
+The objective was to restore the affected functionality without assuming that both symptoms shared a common root cause.
+
+---
+
+## 3. Lab Environment
+
+### Infrastructure
+
+| Component | Configuration |
+|---|---|
+| Host operating system | Windows 10 |
+| Hypervisor | Oracle VirtualBox |
+| Guest operating system | Ubuntu Server 24.04 LTS |
+| Virtual machine | Ubuntu-Server01 |
+| Hostname | ubuntu-server01 |
+| Virtual networking | VirtualBox NAT |
+| Guest network interface | enp0s3 |
+| Documented guest IPv4 address | 10.0.2.15/24 |
+| Documented NAT gateway | 10.0.2.2 |
+| Service manager | systemd |
+
+The network configuration provides context from the foundational homelab environment.
+
+A separate inspection of every network configuration value was not retained during INC-004.
+
+### SSH Environment
+
+| Component | Configuration |
+|---|---|
+| Remote client | Windows OpenSSH client |
+| SSH server | OpenSSH Server |
+| Service unit | ssh.service |
+| Socket unit | ssh.socket |
+| Guest SSH port | TCP 22 |
+| Host forwarding address | 127.0.0.1 |
+| Host forwarding port | TCP 2222 |
+| Successful remote login account | labadmin |
+
+### Shared-File Environment
+
+| Component | Configuration |
+|---|---|
+| Reporting and affected user | junior1 |
+| Affected file | /tmp/shared-team.txt |
+| File owner | root |
+| File group | support |
+| Initial permissions | 0600 |
+| Derived corrected permissions | 0660 |
+
+The `support` group used in this ticket is distinct from the `linuxsupport` group used during the foundational Linux users, groups, and permissions exercises.
+
+The final numeric file mode is derived from the documented initial permissions and corrective commands.
+
+---
+
+## 4. Technologies & Tools
+
+| Technology or tool | Purpose |
+|---|---|
+| Ubuntu Server | Affected Linux operating system |
+| Oracle VirtualBox | Virtualized lab infrastructure |
+| VirtualBox NAT | Host-to-guest network connectivity |
+| OpenSSH | Remote administrative access |
+| Windows OpenSSH client | Remote SSH connectivity testing |
+| systemd | Service and socket management |
+| systemctl | Inspect and manage systemd units |
+| ss | Inspect TCP listening sockets |
+| sshd | SSH server and configuration validation |
+| pgrep | Inspect matching SSH processes |
+| Linux journal | Investigate service termination and activity |
+| Linux users and groups | Identity and authorization analysis |
+| Linux filesystem permissions | Inspect and correct file access |
+| chmod | Modify filesystem permission bits |
+| echo | Generate test content |
+| Shell redirection | Append test content to the shared file |
+| cat | Verify resulting file contents |
+| sudo | Execute authorized administrative operations |
+
+---
+
+## 5. Troubleshooting Methodology
+
+The investigation separated the reported symptoms into two independent troubleshooting paths.
 
 ```mermaid
 flowchart TD
-    A["Windows SSH Client"]
-    B["Host Loopback TCP 2222"]
-    C["VirtualBox NAT Port Forwarding"]
-    D["Expected Guest TCP 22 Endpoint"]
-    E{"Configured SSH Activation Model"}
-    F["Service-Managed SSH Listener"]
-    G["systemd-Managed Listening Socket"]
-    H["Activate Associated SSH Service"]
-    I["OpenSSH Connection Handling"]
-    J["SSH Protocol Negotiation and Authentication"]
-    K["Remote Linux Session"]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E -->|Service Managed| F
-    E -->|Socket Activated| G
-    F --> I
-    G --> H
-    H --> I
-    I --> J
-    J --> K
+    A["Two reported problems"] --> B["Separate symptoms and evidence"]
+    B --> C["Issue 1: SSH remote access"]
+    B --> D["Issue 2: Shared-file access"]
+    C --> E["Investigate client and transport"]
+    E --> F["Inspect service, socket, listener and process"]
+    F --> G["Restore SSH availability"]
+    G --> H["Verify actual remote login"]
+    D --> I["Reproduce write failure"]
+    I --> J["Inspect identity, groups and file permissions"]
+    J --> K["Restore required group access"]
+    K --> L["Verify modification as junior1"]
+    H --> M["Evaluate both results"]
+    L --> M
+    M --> N["Document both resolutions"]
 ```
 
-The diagram illustrates two conceptual OpenSSH activation models.
+### Investigation Separation
 
-It does not establish that both models were independently configured or tested during the incident.
-
-The exact listener ownership and activation sequence are not retained in the original verification output.
-
-The host-side forwarding endpoint is distinct from the guest-side listening endpoint.
-
-A successful TCP connection to the host forwarding endpoint does not independently establish that the complete guest connection path, SSH protocol negotiation, authentication, or remote session is functional.
-
-### Investigation & Evidence
-
-The incident record identifies the following initial server-side findings:
-
-| Diagnostic Area | Recorded Finding |
-|---|---|
-| SSH service | Inactive |
-| SSH socket | Inactive |
-| SSH daemon process | No matching `sshd` process reported |
-| Expected guest TCP 22 listener | No listener reported |
-| Service logs | Clean termination or deactivation |
-
-These findings directed the investigation toward the SSH application and its associated systemd components.
-
-The incident documentation summarizes the initial findings without retaining every initial diagnostic command and complete terminal output.
-
-The explicitly documented post-resolution commands are presented in the verification section.
-
-### Service and Socket Relationship
-
-Ubuntu Server can use systemd socket activation for OpenSSH.
-
-The two relevant units were:
-
-| Unit | Purpose |
-|---|---|
-| `ssh.service` | Manages the SSH server service |
-| `ssh.socket` | Manages socket-based listening and activation when configured |
-
-Under socket activation, systemd may establish and maintain the listening socket and activate the associated SSH service when required.
-
-Under a service-managed configuration, the SSH daemon may establish its own listening sockets.
-
-An inactive SSH service does not always establish that SSH is unavailable because an active socket unit may still accept connections and activate the service.
-
-Similarly, an inactive socket unit does not independently establish SSH unavailability if a separately operating SSH service maintains the required listener.
-
-### Service and Socket State Interpretation
-
-| Service State | Socket State | Possible Interpretation |
+| Investigation area | SSH failure | Shared-file failure |
 |---|---|---|
-| Active | Inactive | Service-managed SSH may be available |
-| Inactive | Active | Socket activation may provide SSH access |
-| Active | Active | Both units active under the configured model |
-| Inactive | Inactive | Expected units unavailable; listener state requires confirmation |
+| Primary symptom | Remote login unavailable | File modification denied |
+| Initial investigation | Client and transport reachability | Affected-user write operation |
+| Affected subsystem | SSH service and socket | Filesystem access control |
+| Immediate cause | Inactive SSH components | Missing group write permission |
+| Additional finding | Clean service deactivation | Missing group read permission |
+| Corrective action | Start SSH socket and service | Restore group read and write |
+| Functional verification | Actual remote SSH login | Successful append as junior1 |
 
-These combinations represent conceptual interpretations rather than separately reproduced configurations.
+The original incident methodology emphasizes that troubleshooting one issue should not contaminate the evidence for the other.
 
-The active state of a service or socket does not independently establish successful remote authentication.
+The two reported symptoms were investigated and addressed independently.
 
-In this incident, the reported combination of inactive service, inactive socket, absent daemon process, and absent TCP 22 listener supported the conclusion that the expected SSH server functionality was unavailable.
+---
 
-### Log Interpretation
+## 6. Issue 1 — SSH Investigation & Evidence
 
-The incident record describes clean SSH termination and deactivation messages.
+### Step 1 — Investigate the Remote Access Failure
 
-These findings were consistent with orderly service deactivation.
+The original incident narrative records that the SSH failure was reproduced from Windows and transport reachability was confirmed.
 
-The original record interprets the findings as supporting an administrative shutdown.
+However, the original record does not retain:
 
-However, clean termination messages do not independently establish:
+- The exact initial Windows SSH command.
+- The complete initial SSH error message.
+- The exact TCP reachability test command.
+- The precise destination and timing of the transport test.
+- The complete TCP test output.
 
-- Which account initiated the shutdown.
+The reported transport finding is preserved as documented.
+
+It does not independently establish that a successful TCP connection to the guest's SSH listener occurred before remediation.
+
+The server-side investigation subsequently identified inactive SSH components and no TCP/22 listener.
+
+This distinction preserves the original incident narrative without assigning unsupported details to the transport test.
+
+### Step 2 — Inspect SSH Service and Socket State
+
+The original investigation established that both SSH units were inactive:
+
+```text
+ssh.service — inactive
+ssh.socket  — inactive
+```
+
+These are summarized documented findings rather than complete terminal transcripts.
+
+#### Service and Socket Roles
+
+| Component | Purpose |
+|---|---|
+| ssh.service | Manages the OpenSSH server process through systemd. |
+| ssh.socket | Provides systemd-managed socket activation when configured. |
+| sshd | OpenSSH server daemon. |
+| TCP 22 | Documented guest SSH listening port. |
+
+OpenSSH can operate through different service activation models.
+
+With conventional service-managed activation, the SSH daemon manages its listening sockets.
+
+With systemd socket activation, systemd manages the configured listening socket and can activate the associated SSH service when required.
+
+An inactive `ssh.service` alone therefore does not necessarily establish that SSH is unavailable.
+
+The service, socket, listener, process, and functional connection results must be considered together.
+
+### Step 3 — Inspect Listener and Process State
+
+The original investigation established:
+
+- No TCP/22 listening socket was identified.
+- No sshd process was identified.
+
+Combined with the inactive service and socket, these findings supported the conclusion that the expected SSH service was unavailable at the server application layer.
+
+The exact initial listener and process command outputs were not retained.
+
+### Step 4 — Investigate Service Logs
+
+The original incident record describes clean SSH termination and deactivation.
+
+The documented interpretation was that the findings supported an administrative shutdown rather than a crash.
+
+However, clean termination does not independently establish:
+
+- Who stopped the service.
 - Whether the shutdown was intentional.
-- Which administrative command was used.
-- Whether another event triggered the shutdown.
+- Which administrative operation caused it.
+- Whether an automated process was involved.
 - Why both SSH units became inactive.
 
-The precise initiating event remains undetermined.
+No unauthorized administrative activity or cybersecurity attack was established.
 
-### SSH Root Cause
+### SSH Investigation Summary
 
-The immediate technical fault was the unavailability of the expected SSH server components.
+| Investigation area | Documented finding |
+|---|---|
+| Remote SSH connection | Unsuccessful before remediation |
+| Transport reachability | Reported as confirmed; exact test details unavailable |
+| ssh.service | Inactive |
+| ssh.socket | Inactive |
+| TCP/22 listener | Absent |
+| sshd process | Absent |
+| Journal evidence | Clean termination/deactivation |
 
-Both `ssh.service` and `ssh.socket` were reported inactive.
+### Confirmed Immediate Technical Cause
 
-No matching SSH daemon process or expected TCP 22 listener was reported.
+The SSH service and socket were inactive, with no identified SSH daemon or TCP/22 listener.
 
-The combined findings supported the conclusion that the expected guest SSH endpoint was unavailable.
+The combined evidence isolated the immediate server-side fault to unavailable SSH components.
 
-The investigation did not establish a specific SSH configuration syntax error, authentication failure, firewall rule, or NAT forwarding misconfiguration as the cause.
+The underlying event responsible for the inactive state was not established.
 
-The underlying event that caused the SSH components to become inactive was not established.
+---
 
-## SSH Resolution
+## 7. SSH Resolution
 
-The affected SSH components were started using:
+The original incident record documents the following corrective commands in this order:
 
 ```bash
 sudo systemctl start ssh.socket
 sudo systemctl start ssh
 ```
 
-These are the corrective commands retained in the incident documentation.
+### Step 1 — Start the SSH Socket
 
-### Corrective Action Breakdown
+```bash
+sudo systemctl start ssh.socket
+```
 
-| Command | Purpose |
+This requests activation of the SSH socket unit.
+
+When socket activation is configured, the socket unit manages the relevant listening socket and can participate in activating the associated service.
+
+### Step 2 — Start the SSH Service
+
+```bash
+sudo systemctl start ssh
+```
+
+This requests activation of the SSH service.
+
+The documented corrective sequence restored SSH functionality.
+
+### Corrective Action Summary
+
+| Corrective command | Objective |
 |---|---|
-| `sudo systemctl start ssh.socket` | Request activation of the SSH socket unit |
-| `sudo systemctl start ssh` | Request activation of the SSH service unit |
+| `sudo systemctl start ssh.socket` | Restore SSH socket activity. |
+| `sudo systemctl start ssh` | Restore SSH service activity. |
 
-Starting one systemd unit may activate other related units according to their dependencies and activation configuration.
+```mermaid
+flowchart LR
+    A["SSH service and socket inactive"] --> B["Start ssh.socket"]
+    B --> C["Start ssh.service"]
+    C --> D["Verify service and socket"]
+    D --> E["Verify listener and process"]
+    E --> F["Validate SSH configuration"]
+    F --> G["Test actual remote login"]
+```
 
-Under socket activation, an incoming connection may also activate the associated SSH service.
+### Activation Model Considerations
 
-Starting both units was the documented corrective procedure for this specific incident.
+Starting both units represents the documented corrective sequence for this specific incident.
 
-It should not be interpreted as a universal requirement for every OpenSSH installation.
+It is not a universal requirement for restoring OpenSSH.
 
-### Corrective Action Rationale
+Depending on the installed configuration:
 
-The investigation identified unavailable SSH components rather than a confirmed configuration syntax or authentication problem.
+- An active socket may activate the SSH service when a connection arrives.
+- A conventionally managed SSH service may provide its own listening sockets.
+- An inactive service may be expected before socket-triggered activation.
+- Unit dependencies and configuration may affect the appropriate recovery sequence.
 
-The corrective action addressed the identified service and socket conditions without introducing unrelated configuration changes.
+The installed activation model should be inspected before applying administrative changes.
 
-No SSH package reinstallation, server reboot, authentication policy modification, firewall modification, or NAT forwarding change is documented as part of this repair.
+### Remediation Scope
 
-Successful activation and restored functionality required subsequent verification.
+The documented resolution did not require:
 
-## SSH Post-Resolution Verification
+- Reinstalling OpenSSH.
+- Changing the SSH listening port.
+- Changing the VirtualBox forwarding rule.
+- Modifying firewall rules.
+- Disabling authentication controls.
+- Rebooting the server.
 
-### Step 1 — Inspect Service and Socket State
+Starting a systemd unit restores runtime activity when activation succeeds.
 
-The SSH service and socket were inspected using:
+It does not independently change the unit's startup enablement configuration.
+
+No separate SSH enablement correction was retained in the original incident record.
+
+---
+
+## 8. SSH Post-Resolution Verification
+
+The original incident record retains seven server-side verification commands and one Windows SSH login command.
+
+### Step 1 — Verify SSH Service Activity
 
 ```bash
 systemctl is-active ssh
+```
+
+This checks the SSH service's current runtime activity state.
+
+### Step 2 — Verify SSH Socket Activity
+
+```bash
 systemctl is-active ssh.socket
 ```
 
-These commands query the current active states of the respective systemd units.
+This checks the SSH socket unit's current runtime activity state.
 
-The results must be interpreted according to the intended OpenSSH activation model.
+The expected state of each unit depends on the installed activation model.
 
-The incident record retains both commands but does not reproduce their individual literal outputs.
-
-### Step 2 — Inspect the Expected TCP Listener
-
-The guest TCP listener was inspected using:
+### Step 3 — Verify the TCP Listener
 
 ```bash
 sudo ss -tlnp | grep ':22'
@@ -364,102 +388,88 @@ sudo ss -tlnp | grep ':22'
 
 | Component | Purpose |
 |---|---|
-| `ss` | Inspect socket information |
-| `-t` | Select TCP sockets |
-| `-l` | Select listening sockets |
-| `-n` | Display numeric addresses and ports |
-| `-p` | Display associated process information when available |
-| `grep ':22'` | Filter output containing the specified text |
+| `ss` | Inspect socket information. |
+| `-t` | Display TCP sockets. |
+| `-l` | Display listening sockets. |
+| `-n` | Display numeric addresses and ports. |
+| `-p` | Display associated process information when available. |
+| `grep ':22'` | Filter output for the specified text pattern. |
 
-The command was used to investigate the expected SSH listening port.
+The original command is preserved exactly as documented.
 
-The `grep` expression is a text filter rather than an exact numeric port selector.
+The text filter can also match port numbers beginning with 22, such as 2222.
 
-It may also match other port numbers or fields containing the same character sequence.
+The actual local port field must therefore be inspected to confirm an exact TCP/22 match.
 
-Under socket activation, the associated listening socket may be maintained by systemd rather than exclusively by a continuously running SSH daemon.
+A more specific supplementary command is:
 
-The complete listener output, exact listening addresses, and listener ownership are not retained.
+```bash
+sudo ss -tlnp 'sport = :22'
+```
 
-A more specific numeric port-filtering command is provided in the supplementary diagnostic section.
+This filters listening TCP sockets by local port 22.
 
-### Step 3 — Validate SSH Configuration
+The more specific command is a supplementary diagnostic reference rather than an additional command confirmed as executed during INC-004.
 
-The SSH server configuration was tested using:
+### Step 4 — Validate SSH Configuration
 
 ```bash
 sudo sshd -t
 ```
 
-This command checks the SSH daemon configuration for validity and performs relevant host-key sanity checks.
+This tests the SSH daemon configuration and performs applicable host-key sanity checks.
 
-Successful execution normally produces no output.
+Successful configuration validation does not independently establish:
 
-A successful configuration test does not independently establish:
+- That SSH is currently listening.
+- That the intended port is reachable.
+- That a specific user's authentication succeeds.
+- That the VirtualBox forwarding rule is working.
 
-- Successful service activation.
-- Availability of the expected listener.
-- Correct network reachability.
-- Successful user authentication.
-- Secure configuration.
-- Successful remote session establishment.
+The configuration check is one component of the broader verification process.
 
-The command is retained as part of the post-resolution verification sequence.
-
-It is not presented as a documented pre-change validation procedure.
-
-The exact output and exit status are not reproduced.
-
-### Step 4 — Inspect the SSH Process
-
-The SSH process was inspected using:
+### Step 5 — Verify SSH Process State
 
 ```bash
 pgrep -a sshd
 ```
 
-By default, `pgrep` matches process names against the supplied regular-expression pattern.
+This searches for matching process names and displays matching process IDs and full command lines.
 
-The `-a` option displays matching process identifiers and full command lines.
+Depending on the SSH activation model and connection state, the number and type of SSH processes may vary.
 
-It does not change the matching behavior to full command-line matching.
+The `-a` option changes the displayed output rather than the matching criteria.
 
-The command can provide supporting evidence of matching SSH daemon processes.
+The complete original process output was not retained.
 
-Process-name matching is subject to process visibility and naming limitations.
-
-A matching process does not independently establish listener availability or successful remote access.
-
-The exact process identifiers and command-line output are not retained.
-
-### Step 5 — Inspect Startup Configuration
-
-The enablement configuration of both SSH units was inspected using:
+### Step 6 — Inspect Startup Enablement
 
 ```bash
 systemctl is-enabled ssh
 systemctl is-enabled ssh.socket
 ```
 
-These commands inspect unit-file enablement states.
+These commands inspect the enablement states of the SSH service and socket units.
 
-Enablement and current activity are separate systemd conditions.
+Runtime activity and startup enablement represent separate conditions.
 
-A unit may be active without being enabled, and an enabled unit may not currently be active.
+| Verification area | What it establishes |
+|---|---|
+| Service activity | Current runtime service state |
+| Socket activity | Current runtime socket-unit state |
+| Listener inspection | Local TCP listening state |
+| Configuration validation | SSH configuration and applicable host-key sanity |
+| Process inspection | Matching process availability |
+| Enablement inspection | Unit-file enablement state |
+| Actual SSH login | Functional remote access for the tested account |
 
-The intended enablement configuration depends on the installed OpenSSH package and configured activation model.
+The original incident record confirms that startup configuration was inspected.
 
-Enablement does not guarantee successful activation during a future boot.
+The exact enablement results were not retained.
 
-The incident record includes both inspection commands but does not retain their individual literal results.
+### Step 7 — Verify Actual Remote SSH Login
 
-No `systemctl enable` operation is documented during this ticket.
-
-Consequently, no startup configuration modification or successful post-reboot SSH verification is claimed.
-
-### Step 6 — Verify Actual Remote SSH Login
-
-The SSH connection was tested from Windows using:
+From Windows:
 
 ```powershell
 ssh -p 2222 labadmin@127.0.0.1
@@ -469,550 +479,683 @@ ssh -p 2222 labadmin@127.0.0.1
 
 | Component | Purpose |
 |---|---|
-| `ssh` | Initiate an SSH client connection |
-| `-p 2222` | Select the host forwarding port |
-| `labadmin` | Specify the remote login account |
-| `127.0.0.1` | Connect to the host loopback endpoint |
+| `ssh` | Start the OpenSSH client. |
+| `-p 2222` | Connect to TCP port 2222 on the destination. |
+| `labadmin` | Specify the remote login account. |
+| `127.0.0.1` | Specify the Windows host's loopback address. |
 
-The incident record explicitly states that the remote login succeeded.
+Documented result:
 
-This provided functional evidence that the tested SSH connection path was operational.
+**Remote login succeeded.**
 
-Successful login required the relevant forwarding, guest SSH endpoint, protocol negotiation, and authentication components to support the connection.
+### Host-to-Guest Connection Architecture
 
-The exact authentication method, session output, and host-key verification details are not retained.
+```mermaid
+flowchart LR
+    A["Windows SSH client"] --> B["127.0.0.1:2222"]
+    B --> C["VirtualBox NAT port forwarding"]
+    C --> D["Ubuntu guest TCP 22"]
+    D --> E["OpenSSH authentication"]
+    E --> F["Successful labadmin session"]
+```
+
+The documented connection used the host-side forwarding port rather than directly connecting to guest TCP port 22.
+
+The successful login demonstrated that the relevant forwarding path and SSH authentication worked for the tested account.
+
+### Account-Specific Verification
+
+The reporting user was:
+
+```text
+junior1
+```
+
+The successful remote SSH login used:
+
+```text
+labadmin
+```
+
+The successful login establishes restored SSH functionality for `labadmin`.
+
+It does not independently establish successful SSH authentication for `junior1`.
+
+A separate login test as `junior1` would be required to verify complete recovery of that user's remote access.
 
 ### SSH Verification Summary
 
-| Verification Area | Evidence |
+| Verification objective | Result |
 |---|---|
-| Service activity | Inspection commands documented |
-| Socket activity | Inspection commands documented |
-| TCP 22 listener | Inspection command documented |
-| Listener ownership | Not established |
-| SSH configuration validity | Test command documented |
-| SSH daemon process | Inspection command documented |
-| Unit enablement | Inspection commands documented |
-| Actual remote login | Reported successful |
-| Login account tested | `labadmin` |
-| Login as `junior1` | Not established |
-| Post-reboot startup | Not established |
+| Start SSH socket | Documented |
+| Start SSH service | Documented |
+| Inspect service activity | Completed |
+| Inspect socket activity | Completed |
+| Inspect TCP listener | Completed |
+| Validate SSH configuration | Completed |
+| Inspect SSH process | Completed |
+| Inspect startup enablement | Completed |
+| Actual remote login as labadmin | Successful |
+| Separate remote login as junior1 | Not established |
 
-The successful remote login was the strongest documented functional evidence of SSH recovery.
+The original incident narrative documents successful SSH recovery and actual remote login.
 
-However, the reporting user was `junior1`, while the successful SSH verification used `labadmin`.
-
-The incident therefore establishes restoration of the tested SSH connection and authentication path for `labadmin`.
-
-It does not independently establish successful remote authentication as `junior1`.
+The complete server-side verification outputs were not retained for every command.
 
 ---
 
-## Issue 2 — Shared File Permission Failure
+## 9. Issue 2 — Shared-File Investigation & Evidence
 
-### Reported Symptoms
+### Step 1 — Investigate the Reported File Modification Failure
 
-The user `junior1` could access Ubuntu-Server01 locally but could not modify the shared file:
+The user `junior1` reported being unable to modify:
 
 ```text
 /tmp/shared-team.txt
 ```
 
-The file access failure was investigated separately from the SSH failure.
+The original incident methodology describes reproducing the failure as the affected user and investigating the relevant access-control settings.
 
-Successful local server access did not establish that the affected user had sufficient authorization to modify the shared resource.
+The complete initial write command and error output were not retained.
 
-### Investigation & Evidence
+The investigation focused on the user's authorization to modify the existing shared file.
 
-The incident record identifies the following findings:
+### Step 2 — Inspect User Identity and Group Membership
 
-| Diagnostic Area | Recorded Finding |
+The original incident record establishes that:
+
+```text
+junior1 belongs to support
+```
+
+The affected user already belonged to the intended shared-file group.
+
+Adding the user to the group was therefore unnecessary for the documented correction.
+
+Configured account membership and active process group credentials can differ following membership changes.
+
+### Step 3 — Inspect File Ownership
+
+The affected file was owned by:
+
+```text
+root:support
+```
+
+| Attribute | Documented value |
 |---|---|
-| Affected user | `junior1` |
-| User group membership | Member of `support` |
-| Affected file | `/tmp/shared-team.txt` |
-| File owner | `root` |
-| File group | `support` |
-| Initial permissions | `-rw-------` |
-| Derived numeric mode | `0600` |
-| Group permissions | No ordinary read or write permission |
+| Owner | root |
+| Assigned group | support |
+| Affected user | junior1 |
+| Relevant group membership | support |
 
-The incident narrative describes reproducing the file modification failure as the affected user and inspecting identity, group membership, ownership, and permissions.
+The file was assigned to the intended group.
 
-The exact initial diagnostic command sequence and complete terminal output are not retained for this part of Ticket #004.
+No ownership change was required.
 
-The initial ownership and symbolic permission findings are explicitly documented.
+### Step 4 — Inspect File Permissions
 
-### Initial Permission Interpretation
-
-The recorded symbolic permissions were:
+The original documented permission string was:
 
 ```text
 -rw-------
 ```
 
-The leading `-` identifies a regular file.
-
-The corresponding numeric permission mode was:
+Equivalent numeric permission bits:
 
 ```text
 0600
 ```
 
-| Permission Class | Symbolic Permissions | Numeric Value |
-|---|---|---:|
-| Owner | `rw-` | 6 |
-| Group | `---` | 0 |
-| Other | `---` | 0 |
+#### Permission Breakdown
 
-The file was owned by `root:support`.
+| Permission class | Symbolic | Numeric | Basic mode permissions |
+|---|---|---:|---|
+| Owner | rw- | 6 | Read and write |
+| Group | --- | 0 | No access |
+| Other | --- | 0 | No access |
 
-The affected user belonged to the `support` group but was not the file owner.
+The group permission class did not provide read or write access.
 
-Under traditional Unix permission-bit evaluation, the applicable group class provided no ordinary read, write, or execute permissions.
+Although `junior1` belonged to `support`, the applicable group permission class lacked write permission.
 
-Traditional owner, group, and other permission classes are not cumulative.
+This directly explained the failed append operation under the documented basic permission model.
 
-The owner class takes precedence when the relevant process credentials match the file owner.
+Missing group read permission was an additional access restriction.
 
-Otherwise, the group class applies when the relevant group credentials match the file group.
+Read permission is not ordinarily required simply to append to an existing file.
 
-The other class applies when neither the owner nor group class matches.
+### Step 5 — Determine the Applicable Permission Class
 
-A process does not ordinarily fall back to another traditional permission class merely because its applicable class lacks the requested permission.
+Under the basic Linux discretionary access-control model:
 
-### Account Membership vs. Active Process Credentials
+1. The owner class applies when the process's filesystem UID matches the file owner.
+2. Otherwise, the group class applies when the process's filesystem GID or a supplementary group matches the file's assigned group.
+3. If neither condition applies, the other class is evaluated.
 
-Configured account membership and active process credentials are distinct.
+The filesystem UID and GID ordinarily match the process's effective UID and GID.
 
-Linux filesystem permission checks normally use the process's filesystem user and group credentials, including applicable supplementary groups.
+The basic permission classes are not cumulative.
 
-These credentials generally correspond to the effective user and group identities in ordinary interactive sessions.
+For the documented incident, the group permission class was applicable.
 
-A group membership change in the account database does not necessarily update the credentials of an already-running session.
+```mermaid
+flowchart TD
+    A["Affected user: junior1"] --> B{"Filesystem UID matches file owner?"}
+    B -->|No| C{"Applicable group credentials match support?"}
+    C -->|Yes| D["Group permission class applies"]
+    D --> E["Group permissions: ---"]
+    E --> F["Group write permission missing"]
+    E --> G["Group read permission also missing"]
+    F --> H["Append operation denied"]
+    G --> I["Read access restricted"]
+    B -->|Yes| J["Evaluate owner permissions"]
+    C -->|No| K["Evaluate other permissions"]
+```
 
-The incident record identifies `junior1` as a member of `support`.
+This diagram illustrates the basic permission model relevant to the incident.
 
-The complete initial process credential output is not reproduced.
+Extended POSIX ACLs, filesystem attributes, capabilities, mandatory access controls, and mount restrictions may also affect access decisions in other environments.
 
-The reported successful append after the group permission correction supports the documented group-access diagnosis.
+### Shared-File Investigation Summary
 
-### Additional Access-Control Considerations
+| Investigation area | Documented finding |
+|---|---|
+| Affected user | junior1 |
+| Affected file | /tmp/shared-team.txt |
+| Required group | support |
+| Group membership | Present |
+| File owner | root |
+| Assigned group | support |
+| Initial permissions | 0600 |
+| Group write permission | Missing — direct cause of failed modification |
+| Group read permission | Missing — additional access restriction |
 
-Traditional permission bits are not the only mechanisms that may influence filesystem access.
+### Confirmed Immediate Technical Cause
 
-Additional considerations include:
+The applicable group permission class lacked write permission.
 
-- Extended POSIX ACLs.
-- Process capabilities.
-- Mandatory access controls.
-- Filesystem attributes.
-- Read-only filesystem configuration.
-- Path traversal restrictions.
-- Filesystem-specific behavior.
+The affected user already belonged to the intended group.
 
-No additional access-control mechanism was established as a contributing fault during this incident.
+The documented correction restored both group read and write access without changing ownership or group membership.
 
-### Shared File Root Cause
+The original incident record does not establish why the permissions were initially absent.
 
-The affected file was associated with the intended group, and `junior1` was reported to belong to that group.
+---
 
-However, the group permission class lacked the read and write permissions required by the documented shared-access model.
+## 10. Shared-File Resolution
 
-The missing write permission explained the reported inability to append content under the documented access model.
+The original incident record documents two separate permission corrections.
 
-The missing read permission was an additional access restriction addressed by the repair.
+### Step 1 — Restore Group Read Permission
 
-Read permission is not ordinarily required merely to append data to an existing regular file.
+```bash
+sudo chmod g+r /tmp/shared-team.txt
+```
 
-The investigation did not identify incorrect file ownership or missing group membership as the immediate cause.
+#### Command Breakdown
 
-The underlying event that removed or failed to establish the required group permissions was not determined.
+| Component | Purpose |
+|---|---|
+| `sudo` | Execute the authorized administrative correction. |
+| `chmod` | Modify filesystem permission bits. |
+| `g` | Select the group permission class. |
+| `+` | Add the specified permission. |
+| `r` | Specify read permission. |
 
-## Shared File Resolution
+This command adds group read permission.
 
-The group permissions were restored using:
+It restores read access under the applicable basic permission model but does not independently restore write access.
+
+### Step 2 — Restore Group Write Permission
+
+```bash
+sudo chmod g+w /tmp/shared-team.txt
+```
+
+This command adds group write permission.
+
+The write permission addresses the reported append failure.
+
+The original two-command sequence is preserved rather than replaced with an equivalent combined command.
+
+### Permission Transformation
+
+Initial documented permissions:
+
+```text
+-rw-------
+0600
+```
+
+Derived permissions after adding group read:
+
+```text
+-rw-r-----
+0640
+```
+
+Derived permissions after adding group write:
+
+```text
+-rw-rw----
+0660
+```
+
+| Permission class | Initial | After g+r | After g+w |
+|---|---|---|---|
+| Owner | rw- | rw- | rw- |
+| Group | --- | r-- | rw- |
+| Other | --- | --- | --- |
+| Numeric mode | 0600 | 0640 | 0660 |
+
+```mermaid
+flowchart LR
+    A["Initial mode: 0600"] --> B["chmod g+r"]
+    B --> C["Derived mode: 0640"]
+    C --> D["chmod g+w"]
+    D --> E["Derived final mode: 0660"]
+    E --> F["Verify access as junior1"]
+```
+
+The intermediate and final modes are derived from the original documented permission string and corrective commands.
+
+Separate intermediate and final metadata outputs were not retained.
+
+No separate functional retest between the two permission changes was documented.
+
+### Least-Privilege Rationale
+
+The correction restored the documented intended shared-file read and write access through the existing authorized group.
+
+It did not require:
+
+- Changing the file owner.
+- Changing the assigned group.
+- Adding junior1 to another group.
+- Granting execute permission.
+- Expanding the other permission class.
+- Recursively changing directory permissions.
+
+Group write permission addressed the reported modification failure.
+
+Group read permission restored the intended ability to inspect shared-file contents.
+
+If the intended access policy required append-only functionality without read access, the appropriate permission correction could differ.
+
+The documented correction provided ordinary group read and write access rather than enforcing append-only behavior.
+
+Eligible members of `support` received the applicable group access under the basic permission model, subject to additional access-control restrictions.
+
+The correction was not exclusive to `junior1`.
+
+### Administrative Execution Context
+
+The corrective commands require an appropriately authorized administrative context.
+
+The original incident record does not retain the exact account-switching sequence used to perform the privileged corrections.
+
+The subsequent successful append operation was explicitly attributed to `junior1`.
+
+### Extended ACL Considerations
+
+When an extended POSIX ACL exists, the displayed group-class permission bits can represent the ACL mask rather than only the owning group's permissions.
+
+Changing group-class permissions may therefore affect the effective permissions of named users and group entries.
+
+Applicable ACL entries should be inspected before modifying permissions in such environments.
+
+No extended ACL inspection or modification was documented during INC-004.
+
+---
+
+## 11. Shared-File Post-Resolution Verification
+
+### Step 1 — Repeat the File Modification Operation
+
+The original incident record documents:
+
+```bash
+echo "hello world" >> /tmp/shared-team.txt
+```
+
+Documented result:
+
+**The write succeeded as junior1.**
+
+The `>>` operator directs standard output to the specified file in append mode.
+
+The shell attempts to open the destination using its applicable security credentials.
+
+Testing from the affected user's context was important because a privileged administrative test could conceal the original authorization problem.
+
+### Step 2 — Verify Resulting File Content
+
+The original incident record documents:
+
+```bash
+cat /tmp/shared-team.txt
+```
+
+Documented result:
+
+- The newly appended content appeared in the file.
+
+The original source explicitly attributes the successful write operation to `junior1`.
+
+It does not separately identify the account that executed the content inspection command.
+
+The successful append establishes restored modification access for the affected user.
+
+The content inspection confirms that the intended data appeared in the file.
+
+The complete file contents were not retained.
+
+### Permission-State Verification Boundary
+
+The final basic permission mode is derived as:
+
+```text
+0660
+```
+
+A supplementary command that could independently inspect the resulting metadata is:
+
+```bash
+ls -l /tmp/shared-team.txt
+```
+
+Another supplementary option is:
+
+```bash
+stat -c '%A %a %U %G %n' /tmp/shared-team.txt
+```
+
+These commands are provided as additional verification references rather than separately documented post-resolution actions.
+
+### File Permissions vs. Directory Permissions
+
+The affected object was an existing regular file.
+
+| Permission | Regular file | Directory |
+|---|---|---|
+| Read | Read file contents | List directory entry names |
+| Write | Modify file contents | Modify directory entries, subject to search permission and other restrictions |
+| Execute | Attempt to execute the file | Search or traverse the directory |
+
+Appending to an existing file generally requires appropriate file write access and search permission through its parent directory path.
+
+Read permission on the file is not ordinarily required for an append operation.
+
+Creating, deleting, or renaming directory entries generally requires write and search permissions on the relevant containing directories.
+
+Additional restrictions, including sticky-bit rules, ACLs, filesystem attributes, and mandatory access controls, may affect these operations.
+
+The documented correction involved the existing file's permission bits.
+
+No parent-directory permission change or setgid configuration was documented.
+
+### Shared-File Verification Summary
+
+| Verification objective | Result |
+|---|---|
+| Identify affected user | Completed |
+| Verify intended group membership | Completed |
+| Inspect file ownership | Completed |
+| Identify missing group permissions | Completed |
+| Restore group read permission | Completed |
+| Restore group write permission | Completed |
+| Repeat append operation as junior1 | Successful |
+| Verify newly appended content | Successful |
+| Separately establish content inspection account | Not retained |
+| Retain separate final permission output | Not established |
+
+The documented functional test establishes successful shared-file modification by the affected user.
+
+---
+
+## 12. Combined Root Cause Analysis & Before/After Comparison
+
+The investigation identified two separate immediate technical causes.
+
+### Root Cause Analysis
+
+| Issue | Immediate technical cause | Underlying event |
+|---|---|---|
+| SSH remote access failure | Inactive SSH service and socket, with no identified listener or daemon | Not established |
+| Shared-file modification failure | Missing group write permission | Not established |
+
+Missing group read permission was an additional shared-file access restriction that was also corrected.
+
+No evidence established that one fault caused the other.
+
+The successful correction of both immediate faults required separate administrative actions.
+
+### SSH Before & After
+
+| Investigation area | Before resolution | After resolution |
+|---|---|---|
+| SSH service | Inactive | Recovery documented |
+| SSH socket | Inactive | Recovery documented |
+| TCP/22 listener | Absent | Inspected during verification |
+| SSH daemon | Absent | Inspected during verification |
+| SSH configuration | Exact initial validation output not retained | Validation command executed |
+| Startup enablement | Exact state not retained | Inspected; exact results not retained |
+| Remote SSH login | Unsuccessful | Successful as labadmin |
+| Remote login as junior1 | Reported access problem | Separate successful retest not retained |
+
+The original narrative reports transport reachability before remediation, but the precise scope of that test cannot be established from the retained evidence.
+
+### Shared-File Before & After
+
+| Investigation area | Before resolution | After resolution |
+|---|---|---|
+| Affected user | junior1 | junior1 |
+| Group membership | support | No change required |
+| File owner | root | No ownership change documented |
+| Assigned group | support | No group change documented |
+| Owner permissions | rw- | rw- derived |
+| Group permissions | --- | rw- derived |
+| Other permissions | --- | --- derived |
+| Numeric permissions | 0600 | 0660 derived |
+| File modification | Unsuccessful | Successful as junior1 |
+| New content inspection | Not established before correction | Successful |
+
+The original incident documents successful remote SSH login and successful shared-file modification.
+
+### Relationship to Previous Tickets
+
+INC-001 demonstrated network connectivity fault isolation.
+
+INC-002 demonstrated shared-file permission troubleshooting.
+
+INC-003 demonstrated service activity, startup enablement, and functional verification.
+
+INC-004 combines related troubleshooting skills within one multi-fault incident while preserving separate investigations and verification objectives.
+
+---
+
+## 13. Troubleshooting Decision Tree & Fast Reference
+
+### Troubleshooting Decision Tree
+
+```mermaid
+flowchart TD
+    A["Two reported symptoms"] --> B["Separate investigations"]
+    B --> C["SSH unavailable"]
+    B --> D["Shared-file modification unavailable"]
+
+    C --> E["Reproduce remote connection failure"]
+    E --> F{"TCP connection established?"}
+    F -->|No| G["Inspect network path, filtering, forwarding and destination listener"]
+    G --> H["Inspect SSH service, socket, listener and process"]
+    F -->|Yes| I["Inspect SSH protocol negotiation and authentication"]
+    I --> H
+    H --> J{"SSH components unavailable?"}
+    J -->|Yes| K["Review logs and restore required components"]
+    J -->|No| L["Investigate configuration, forwarding or authentication"]
+    K --> M["Verify server-side SSH state"]
+    L --> M
+    M --> N{"Actual remote login succeeds?"}
+    N -->|No| E
+    N -->|Yes| O["Record SSH recovery and tested account"]
+
+    D --> P["Reproduce failure as affected user"]
+    P --> Q["Inspect identity and group membership"]
+    Q --> R["Inspect ownership and permission bits"]
+    R --> S{"Required authorized permissions missing?"}
+    S -->|Yes| T["Restore minimum required access"]
+    S -->|No| U["Investigate other access restrictions"]
+    T --> V["Retest as affected user"]
+    U --> V
+    V --> W{"Modification succeeds?"}
+    W -->|No| Q
+    W -->|Yes| X["Verify resulting file content"]
+
+    O --> Y["Document separate results"]
+    X --> Y
+```
+
+The decision tree provides an expanded conceptual representation of the original troubleshooting methodology.
+
+The additional branches are supplementary guidance rather than additional faults confirmed during INC-004.
+
+### SSH Connection Failure Interpretation
+
+| Observation | Investigation direction |
+|---|---|
+| Connection timeout | Routing, filtering, forwarding, and destination availability |
+| Connection refused | Listening socket, active rejection, and forwarding configuration |
+| TCP connection established | SSH protocol negotiation and authentication |
+| Authentication failure | Credentials, account restrictions, and authentication configuration |
+| Successful remote shell | Functional verification for the tested account |
+
+These observations provide diagnostic starting points rather than definitive root-cause conclusions.
+
+A failed TCP connection can result from an unavailable destination listener as well as a network or forwarding problem.
+
+### Fast SSH Troubleshooting Sequence
+
+The original methodology follows this general sequence:
+
+```text
+Client test
+TCP reachability
+Service and socket inspection
+Listener and process inspection
+Log analysis
+Targeted correction
+Actual remote login
+```
+
+#### Supplementary Initial Inspection
+
+The following commands illustrate a comparable initial SSH investigation:
+
+```bash
+systemctl is-active ssh
+systemctl is-active ssh.socket
+systemctl status ssh
+systemctl status ssh.socket
+sudo ss -tlnp 'sport = :22'
+pgrep -a sshd
+sudo journalctl -u ssh -u ssh.socket -b
+```
+
+The original incident retains the diagnostic findings, but not this complete exact pre-resolution command sequence.
+
+#### Documented SSH Correction
+
+```bash
+sudo systemctl start ssh.socket
+sudo systemctl start ssh
+```
+
+#### Documented Server-Side Verification
+
+```bash
+systemctl is-active ssh
+systemctl is-active ssh.socket
+sudo ss -tlnp | grep ':22'
+sudo sshd -t
+pgrep -a sshd
+systemctl is-enabled ssh
+systemctl is-enabled ssh.socket
+```
+
+#### Documented Windows Functional Verification
+
+```powershell
+ssh -p 2222 labadmin@127.0.0.1
+```
+
+### Fast Shared-File Troubleshooting Sequence
+
+The original methodology follows this general sequence:
+
+```text
+Affected-user test
+Identity and group inspection
+Owner and group inspection
+Permission-bit analysis
+Minimum required correction
+Affected-user verification
+```
+
+#### Supplementary Initial Inspection
+
+From the affected user's context:
+
+```bash
+id
+```
+
+Inspect the affected file from an authorized account:
+
+```bash
+ls -l /tmp/shared-team.txt
+```
+
+These commands illustrate the original investigation's documented objectives.
+
+The exact initial command transcript was not retained.
+
+#### Documented Permission Correction
+
+From an authorized administrative context:
 
 ```bash
 sudo chmod g+r /tmp/shared-team.txt
 sudo chmod g+w /tmp/shared-team.txt
 ```
 
-These are the corrective commands explicitly retained in the incident record.
+#### Documented Functional Verification
 
-### Corrective Action Breakdown
-
-| Command | Purpose |
-|---|---|
-| `sudo chmod g+r /tmp/shared-team.txt` | Add group-class read permission |
-| `sudo chmod g+w /tmp/shared-team.txt` | Add group-class write permission |
-
-The commands require an execution context authorized to modify the file's permissions.
-
-The incident record does not establish the exact account-switching sequence used before performing the administrative changes.
-
-No assumption is made that `junior1` possessed sudo privileges.
-
-### Permission Transformation
-
-The expected ordinary permission transformation was:
-
-| Stage | Symbolic Permissions | Numeric Mode |
-|---|---|---|
-| Initial configuration | `-rw-------` | `0600` |
-| After adding group read | `-rw-r-----` | `0640` |
-| After adding group write | `-rw-rw----` | `0660` |
-
-The intermediate and final modes are derived from the recorded initial permissions and corrective commands.
-
-They assume successful execution of the commands against the intended file without intervening permission changes.
-
-They are not presented as separately captured terminal outputs.
-
-The incident record does not retain a final `ls -l` or `stat` result for this file.
-
-### Conceptual Permission Comparison
-
-| Permission Class | Before | Expected After |
-|---|---|---|
-| Owner | `rw-` | `rw-` |
-| Group | `---` | `rw-` |
-| Other | `---` | `---` |
-
-The corrective commands targeted the ordinary group-class permission bits without requesting an ownership change or granting ordinary permissions to the other class.
-
-When extended POSIX ACLs are present, modifying group-class permission bits can modify the ACL mask and affect the effective permissions of applicable named users and group entries.
-
-No extended ACL inspection or separate ACL configuration procedure is documented during INC-004.
-
-### Corrective Action Rationale
-
-The file already had the intended group ownership, and the affected user was reported to belong to that group.
-
-The documented repair restored the missing group permissions instead of modifying unrelated account or ownership configuration.
-
-Write permission addressed the original append failure.
-
-Read permission supported the intended shared-file access model and subsequent content inspection.
-
-The authorization requirements should be established before granting either permission in an operational environment.
-
-Group write access is not restricted exclusively to `junior1`.
-
-It may permit other eligible group members to modify, overwrite, or truncate the file, subject to applicable security restrictions.
-
-Group-wide permission changes should therefore be evaluated against the intended access requirements rather than assumed to represent least privilege in every environment.
-
-## Shared File Post-Resolution Verification
-
-### Step 1 — Repeat the File Modification Operation
-
-The incident record retains the following verification command:
+The append operation succeeded as `junior1`:
 
 ```bash
 echo "hello world" >> /tmp/shared-team.txt
 ```
 
-The append operation was performed as `junior1`.
-
-The shell normally establishes append redirection before executing the associated command.
-
-For an existing regular file, the operation normally requires sufficient file write permission and traversal access along the relevant path.
-
-The append operator may also create the destination if it does not exist and file creation is permitted.
-
-If the destination cannot be opened, the associated command may not execute.
-
-The incident record explicitly states that the write succeeded as `junior1`.
-
-This provided functional evidence that the affected user's required modification operation had been restored.
-
-### Step 2 — Inspect the File Content
-
-The file contents were inspected using:
+The resulting content was inspected using:
 
 ```bash
 cat /tmp/shared-team.txt
 ```
 
-The incident record states that the new content appeared.
+The original corrective commands are specific to the documented incident.
 
-The relevant test content was:
-
-```text
-hello world
-```
-
-The complete original file contents are not reproduced.
-
-Finding matching text alone would not independently establish a new append if identical content already existed.
-
-The documented successful write and observation of new content together support the reported functional recovery.
-
-The exact account context of the separate `cat` invocation is not explicitly retained.
-
-Consequently, successful read access specifically as `junior1` is not independently established beyond the reported verification sequence.
-
-### Shared File Verification Summary
-
-| Verification Area | Result |
-|---|---|
-| Initial ownership | `root:support` |
-| Initial permission mode | `0600` |
-| Group read correction | Documented |
-| Group write correction | Documented |
-| Expected final permission mode | `0660` |
-| Final mode captured separately | Not established |
-| File append as `junior1` | Reported successful |
-| New file content | Reported present |
-| Read access as `junior1` | Exact context not retained |
-| Access by other group members | Not established |
-
-The reported functional verification established restoration of the affected user's append operation.
-
-It did not independently establish the complete effective access configuration for every user or group.
-
-## File Permissions vs. Directory Permissions
-
-File access and directory access involve different authorization requirements.
-
-| Operation | Ordinary Permission Requirements |
-|---|---|
-| Read an existing file | File read permission and path traversal |
-| Append to an existing file | File write permission and path traversal |
-| Overwrite an existing file | File write permission and path traversal |
-| Create a new file | Parent-directory write and execute permissions, with required path traversal |
-| Delete a file | Parent-directory write and execute permissions, subject to additional restrictions |
-| Rename a file | Applicable source and destination directory permissions, subject to additional restrictions |
-
-These requirements describe ordinary discretionary access-control behavior.
-
-Extended ACLs, capabilities, mandatory access controls, filesystem attributes, and other restrictions may affect the actual authorization decision.
-
-### Temporary Directory Considerations
-
-The affected file was located under `/tmp`.
-
-Linux systems commonly configure `/tmp` as a shared writable directory with the sticky bit enabled.
-
-The sticky bit restricts removal and renaming of directory entries by users who are not otherwise authorized.
-
-It does not inherently prevent an authorized user from modifying the contents of an existing file.
-
-Linux may also impose additional restrictions on opening existing regular files with creation flags in shared sticky directories.
-
-For example, applicable `fs.protected_regular` settings can affect certain file-opening operations.
-
-Such restrictions depend on the system configuration, directory permissions, file ownership, and operation performed.
-
-The reported successful append establishes that the tested operation succeeded under the observed conditions.
-
-The exact `/tmp` permission configuration and protected-file settings were not independently established during INC-004.
-
-These considerations represent supplementary technical context rather than additional identified faults.
+Do not apply them to unrelated systems or files without verifying the intended configuration and authorization requirements.
 
 ---
 
-## Investigation Summary & Root Cause Analysis
+## 14. Supplementary Diagnostic Commands
 
-The independent investigation identified two distinct technical faults.
+The following commands provide additional investigation options for comparable incidents.
 
-| Diagnostic Area | SSH Failure | Shared File Failure |
-|---|---|---|
-| Affected functionality | Remote administration | Shared file modification |
-| Immediate fault | Inactive SSH components | Missing group write permission |
-| Additional finding | Expected listener unavailable | Missing group read permission |
-| Supporting evidence | Inactive units and absent daemon/listener | `root:support` with mode `0600` |
-| Corrective action | Start affected SSH units | Add group read and write |
-| Functional test | Remote SSH login | Append as affected user |
-| Underlying cause | Undetermined | Undetermined |
+They are supplementary references rather than additional commands confirmed as executed during INC-004.
 
-The two failures affected the same Linux server but involved different infrastructure components.
-
-No causal relationship between the SSH shutdown and the file permission configuration was established.
-
-The investigation therefore treated the failures as separate faults within a single incident.
-
-## Before & After Comparison
-
-### SSH Recovery
-
-| Verification Area | Before Resolution | After Resolution |
-|---|---|---|
-| SSH service | Inactive | Start and inspection documented |
-| SSH socket | Inactive | Start and inspection documented |
-| SSH daemon process | No matching process reported | Inspection documented |
-| Expected TCP 22 listener | No listener reported | Inspection documented |
-| Remote SSH access | Reported unavailable | Login as `labadmin` successful |
-
-The individual post-resolution service, socket, listener, and process outputs are not reproduced.
-
-The successful remote login establishes functional recovery of the tested connection path.
-
-### Shared File Recovery
-
-| Verification Area | Before Resolution | After Resolution |
-|---|---|---|
-| File ownership | `root:support` | No ownership change documented |
-| Group permissions | `---` | Expected `rw-` |
-| Numeric mode | `0600` | Expected `0660` |
-| Append as `junior1` | Reported unsuccessful | Reported successful |
-| New test content | Failed append reported | New content reported present |
-
-The expected final permission mode is derived rather than independently captured.
-
-## Troubleshooting Decision Tree
-
-The following workflow extends the independent multi-fault troubleshooting methodology demonstrated during the incident.
-
-```mermaid
-flowchart TD
-    A["Multiple Reported Symptoms"]
-    B["Separate and Reproduce Each Symptom"]
-    C["Investigate SSH Failure"]
-    D["Investigate File Access Failure"]
-    E["Inspect Client, Transport and SSH Components"]
-    F["Inspect User Context, Ownership and Permissions"]
-    G{"SSH Fault and Authorized Correction Established?"}
-    H{"File Fault and Authorized Correction Established?"}
-    I["Apply Targeted SSH Correction"]
-    J["Apply Targeted Permission Correction"]
-    K["Test Remote Login Using Identified Account"]
-    L["Repeat Required File Operation as Affected User"]
-    M{"SSH Test Successful?"}
-    N{"File Test Successful?"}
-    O["Record SSH Result and Account Tested"]
-    P["Record File Result and User Context"]
-    Q["Continue SSH Investigation or Escalate"]
-    R["Continue File Investigation or Escalate"]
-    S["Record Unresolved or Unverified SSH Status"]
-    T["Record Unresolved or Unverified File Status"]
-    U["Evaluate Both Component Statuses"]
-    V{"Both Required Scoped Tests Successful?"}
-    W{"All Original User-Specific Requirements Verified?"}
-    X["Document Complete Verified Recovery"]
-    Y["Document Scoped Recovery and Remaining Limitations"]
-    Z["Keep Unresolved Components Open or Escalated"]
-
-    A --> B
-    B --> C
-    B --> D
-    C --> E
-    D --> F
-    E --> G
-    F --> H
-    G -->|Yes| I
-    G -->|No| Q
-    H -->|Yes| J
-    H -->|No| R
-    I --> K
-    J --> L
-    K --> M
-    L --> N
-    M -->|Yes| O
-    M -->|No or Unavailable| Q
-    N -->|Yes| P
-    N -->|No or Unavailable| R
-    Q --> S
-    R --> T
-    O --> U
-    P --> U
-    S --> U
-    T --> U
-    U --> V
-    V -->|Yes| W
-    V -->|No or Incomplete| Z
-    W -->|Yes| X
-    W -->|No| Y
-```
-
-The workflow distinguishes individual component recovery from complete incident closure.
-
-Each investigation requires its own supporting evidence, authorized corrective action, and functional verification.
-
-Failed or unavailable tests must remain documented as unresolved or unverified rather than being treated as successful.
-
-The final decision also distinguishes successful scoped testing from complete recovery of the original user's requirements.
-
-INC-004 supports scoped recovery because SSH login succeeded as `labadmin` and file modification succeeded as `junior1`.
-
-Successful SSH login as `junior1` was not independently established.
-
-The workflow is supplementary and does not represent additional failures reproduced during the incident.
-
-## Relationship to Previous Troubleshooting Tickets
-
-INC-004 incorporates concepts demonstrated separately in earlier Homelab 1 activities.
-
-However, the incident introduces a distinct, independently completed multi-fault troubleshooting requirement.
-
-### Comparison with INC-002
-
-| Attribute | INC-002 | INC-004 |
-|---|---|---|
-| Completion method | Independent | Independent |
-| Affected file | `/tmp/shared-team.txt` | `/tmp/shared-team.txt` |
-| Affected user | `junior1` | `junior1` |
-| Initial ownership | `root:support` | `root:support` |
-| Initial permission mode | `0640` | `0600` |
-| Missing group permissions | Write | Read and write |
-| Corrective action | `chmod g+w` | `chmod g+r` and `chmod g+w` |
-| Final or expected mode | `0660` | `0660` |
-| Additional simultaneous fault | None documented | SSH components unavailable |
-
-Although both tickets involved the same file and user, their recorded initial permission configurations differed.
-
-INC-002 focused on restoring missing group write permission.
-
-INC-004 addressed missing group read and write permissions alongside a separate SSH availability failure.
-
-Both troubleshooting tickets were completed independently.
-
-The exact fault-injection procedures used to establish these separate initial conditions are not retained.
-
-### Relationship to SSH Administration
-
-The foundational SSH administration exercise demonstrated:
-
-- Remote SSH connectivity through VirtualBox NAT.
-- Service and process inspection.
-- Listener inspection.
-- SSH session verification.
-- Controlled service management.
-
-INC-004 independently applies related concepts within a multi-fault troubleshooting scenario.
-
-It specifically includes investigation and restoration of both the SSH service and socket.
-
-### Relationship to Shared Directory Administration
-
-The foundational shared-directory exercise used:
-
-```text
-/srv/linuxsupport
-```
-
-That exercise demonstrated group-based directory access and setgid inheritance.
-
-INC-004 instead addressed permissions on an existing shared file:
-
-```text
-/tmp/shared-team.txt
-```
-
-The `support` group used in INC-004 is distinct from the `linuxsupport` group used in the foundational shared-directory exercise.
-
-No setgid configuration, group inheritance modification, or file relocation is documented during INC-004.
-
-The exercises demonstrate related but distinct filesystem authorization concepts.
-
-## Supplementary Diagnostic Commands
-
-The following commands extend the troubleshooting techniques demonstrated during the incident.
-
-They are provided as operational reference and are not presented as additional executed procedures during INC-004.
-
-### SSH — Verify Host-Side TCP Reachability
+### Test Host-Side TCP Reachability
 
 From Windows PowerShell:
 
@@ -1020,637 +1163,695 @@ From Windows PowerShell:
 Test-NetConnection 127.0.0.1 -Port 2222
 ```
 
-Tests TCP connectivity to the host forwarding endpoint.
+This tests TCP connectivity to the host-side forwarding endpoint.
 
-A successful result does not independently establish end-to-end guest transport connectivity, SSH application availability, or successful authentication.
+A successful TCP connection does not independently establish successful SSH protocol negotiation, authentication, or a usable remote shell.
 
-The incident narrative describes transport-related testing, but this exact command variant is not retained for INC-004.
+Depending on the forwarding implementation, additional verification may be necessary to establish connectivity to the guest application.
 
-### SSH — Inspect Service and Socket Details
+The exact original transport test command was not retained during INC-004.
 
-```bash
-systemctl status ssh.service
-systemctl status ssh.socket
-```
-
-Displays detailed unit information, including available activity, substate, process information, listening configuration, and recent journal information where applicable.
-
-### SSH — Inspect Socket Activation
-
-```bash
-systemctl list-sockets --all
-systemctl cat ssh.service
-systemctl cat ssh.socket
-```
-
-These commands assist with identifying socket activation relationships and backing unit configuration.
-
-The backing configuration files should be interpreted alongside the service manager's currently loaded configuration.
-
-### SSH — Inspect Exact TCP Port
-
-```bash
-sudo ss -ltnp 'sport = :22'
-```
-
-Selects listening TCP sockets with local source port 22.
-
-This is more specific than filtering the textual output for `:22`.
-
-Listener addresses and associated processes should be interpreted according to the intended SSH activation model.
-
-### SSH — Inspect Matching Processes
-
-```bash
-pgrep -a -x sshd
-```
-
-Searches for processes whose process names exactly match `sshd` and displays their process identifiers and command lines.
-
-This does not comprehensively identify every SSH-related process.
-
-An active socket-based listener may exist without a currently running SSH daemon process.
-
-### SSH — Review Current-Boot Logs
-
-```bash
-sudo journalctl -u ssh.service -u ssh.socket -b --no-pager
-```
-
-Displays available current-boot journal entries associated with both SSH units.
-
-Journal evidence may assist with investigating activation, termination, configuration, and service failures.
-
-Log availability depends on access permissions, logging configuration, and retention.
-
-### SSH — Inspect Effective Configuration
-
-```bash
-sudo sshd -T
-```
-
-Displays the effective SSH daemon configuration calculated for the invocation.
-
-Connection-specific `Match` conditions may require additional connection context to evaluate accurately.
-
-The calculated configuration does not independently establish that an already-running service is using the same configuration.
-
-The output may include sensitive operational details and should be reviewed before publication.
-
-### SSH — Perform Verbose Client Diagnostics
-
-From Windows:
+### Inspect Verbose SSH Client Output
 
 ```powershell
 ssh -v -p 2222 labadmin@127.0.0.1
 ```
 
-Provides additional client-side diagnostic information during connection establishment, protocol negotiation, and authentication.
+Verbose output can help investigate:
 
-Verbose output should be reviewed before external publication.
+- Connection establishment.
+- SSH protocol negotiation.
+- Host-key verification.
+- Authentication methods.
+- Authentication failures.
+- Session establishment.
 
-### SSH — Verify Remote Session Identity
+Verbose output may contain operational information that should be reviewed before publication.
 
-After a successful remote login:
+### Inspect Detailed SSH Unit State
 
 ```bash
-hostname
+systemctl status ssh
+systemctl status ssh.socket
+```
+
+These commands provide detailed service and socket information.
+
+For selected service properties:
+
+```bash
+systemctl show ssh -p ActiveState -p SubState -p UnitFileState -p MainPID -p Result
+```
+
+For selected socket properties:
+
+```bash
+systemctl show ssh.socket -p ActiveState -p SubState -p UnitFileState -p Listen
+```
+
+These properties provide additional diagnostic context but do not independently prove successful remote login.
+
+### Inspect Systemd Socket Units
+
+```bash
+systemctl list-sockets --all
+```
+
+This can help identify socket units, listening addresses, and associated activation relationships.
+
+### Inspect Unit Configuration
+
+```bash
+systemctl cat ssh
+systemctl cat ssh.socket
+```
+
+These commands display the unit configuration and applicable drop-in files.
+
+They can help investigate differences between service-managed and socket-managed SSH activation.
+
+### Inspect SSH Configuration
+
+```bash
+sudo sshd -t
+```
+
+For effective SSH daemon configuration:
+
+```bash
+sudo sshd -T
+```
+
+The effective configuration output can assist with investigating daemon settings.
+
+Connection-specific `Match` conditions may require additional context when evaluating configuration.
+
+When socket activation is configured, the daemon's reported port setting alone may not establish the actual listening socket configuration.
+
+The active socket and listener should also be inspected.
+
+### Inspect Exact TCP Listening Port
+
+```bash
+sudo ss -tlnp 'sport = :22'
+```
+
+This filters listening TCP sockets by the specified local port.
+
+### Inspect Established TCP Connections
+
+```bash
+sudo ss -tnp state established
+```
+
+This displays established TCP connections with process information when available.
+
+The presence of an established TCP connection does not independently establish successful SSH authentication.
+
+### Inspect SSH Processes
+
+```bash
+pgrep -ax sshd
+```
+
+The `-x` option requires an exact process-name match.
+
+The `-a` option displays matching process IDs and full command lines.
+
+### Inspect SSH Journal Entries
+
+```bash
+sudo journalctl -u ssh -u ssh.socket -b
+```
+
+This inspects journal entries associated with both SSH units during the current boot.
+
+For recent entries:
+
+```bash
+sudo journalctl -u ssh -u ssh.socket -b --since "15 minutes ago"
+```
+
+Logs can assist with investigating:
+
+- Service activation.
+- Service deactivation.
+- Configuration failures.
+- Authentication activity.
+- Socket-related failures.
+
+The absence of a particular log entry does not independently prove that an event did not occur.
+
+Logging configuration, permissions, retention, and available boot history affect the available evidence.
+
+### Verify Active User Credentials
+
+From the affected user's context:
+
+```bash
 whoami
 id
 ```
 
-These commands help establish the remote hostname, effective user identity, and relevant user and group credentials.
+These commands help identify the current user and applicable user and group credentials.
 
-The hostname alone is not cryptographic proof of server identity.
-
-SSH host-key verification remains a separate security requirement.
-
-### File Access — Inspect Affected User Context
-
-```bash
-whoami
-id
-```
-
-Run from the affected user's context to inspect the effective username and relevant active user and group credentials.
-
-Configured account membership should not be confused with the credentials of an already-running session.
-
-### File Access — Inspect Configured Group Membership
+### Inspect Configured Account Membership
 
 ```bash
 id junior1
 getent group support
 ```
 
-Displays configured identity and group information.
+Configured membership and the active group credentials of an existing process may differ following account changes.
 
-The group database membership list does not necessarily include every user whose primary group is `support`.
+The group member list returned by `getent group` should not be treated as a complete representation of every user's primary group or active process credentials.
 
-### File Access — Inspect Ownership and Permissions
+### Inspect File Metadata
 
 ```bash
 ls -l /tmp/shared-team.txt
-stat -c '%A %a %U:%G %n' /tmp/shared-team.txt
+stat /tmp/shared-team.txt
 ```
 
-Displays relevant file metadata, including symbolic permissions, numeric mode, owner, and group.
+For a concise permission and ownership summary:
 
-These commands could provide stronger evidence of the final permission configuration.
+```bash
+stat -c '%A %a %U %G %n' /tmp/shared-team.txt
+```
 
-When the supplied path is a symbolic link, ordinary `ls -l` and GNU `stat` without dereferencing options normally describe the link itself.
-
-The intended object should therefore be established before interpreting the metadata or performing privileged modifications.
-
-### File Access — Inspect Directory and Path Components
+### Inspect Parent Directory Permissions
 
 ```bash
 ls -ld /tmp
 namei -l /tmp/shared-team.txt
 ```
 
-These commands assist with inspecting directory permissions, ownership, path components, and symbolic links where applicable.
+These commands can help investigate directory traversal restrictions and symbolic links along the path.
 
-They may help identify unexpected path conditions before administrative changes.
+Preliminary path inspection does not eliminate race conditions when another user can replace a path component.
 
-Path inspection alone does not eliminate race conditions in a directory that other users can modify.
-
-### File Access — Inspect Extended ACLs
-
-When the applicable utility is installed:
+### Inspect POSIX ACLs
 
 ```bash
 getfacl /tmp/shared-team.txt
 ```
 
-Displays applicable access ACL information that may affect effective permissions.
+This displays access-control information, including basic permissions and applicable extended ACL entries.
 
-### File Access — Inspect Newly Generated Content
+When an extended access ACL exists, the ACL mask limits effective permissions for named user entries, the owning group entry, and named group entries.
+
+The owner and other ACL entries are not restricted by the ACL mask.
+
+The availability of `getfacl` depends on the installed tools.
+
+### Inspect Filesystem Attributes
 
 ```bash
-stat /tmp/shared-team.txt
-tail -n 5 /tmp/shared-team.txt
+lsattr /tmp/shared-team.txt
 ```
 
-The first command displays available file metadata.
+Attributes such as immutable or append-only may affect permitted modifications independently of ordinary permission bits.
 
-The second displays up to the final five lines of the file.
+Filesystem support for these attributes varies.
 
-Comparing the relevant file state before and after an authorized test can strengthen evidence of successful modification.
+### Inspect Filesystem Mount Configuration
 
-Metadata changes alone do not identify the process or user responsible for the modification.
+```bash
+findmnt --target /tmp/shared-team.txt
+```
 
-## Confidentiality, Integrity & Availability
+This identifies the filesystem containing the specified path and provides relevant mount information.
+
+A read-only filesystem can prevent ordinary file modifications even when permission bits appear appropriate.
+
+### Preliminary Write-Access Check
+
+From the affected user's context:
+
+```bash
+test -w /tmp/shared-team.txt && echo "Writable"
+```
+
+This provides a preliminary write-access check.
+
+It does not replace repeating the actual authorized operation because additional restrictions or changes in filesystem conditions may affect the final result.
+
+---
+
+## 15. Confidentiality, Integrity & Availability
 
 ### Confidentiality
 
-The incident involved remote administration and shared-file access.
+SSH provides encrypted remote communication when correctly configured and used.
 
-Both areas can expose sensitive operational information if diagnostic evidence is published without appropriate review.
+The documented remediation restored the existing SSH service rather than disabling authentication or changing access-control requirements.
 
-Potentially sensitive information includes:
+Before publishing additional SSH evidence, review it for:
 
-- User account identifiers.
-- Internal hostnames and network addressing.
-- SSH forwarding configuration.
-- Authentication logs.
-- SSH configuration details.
-- Group membership information.
-- Internal file paths.
-- Shared file contents.
+- Passwords and authentication credentials.
+- Private keys.
+- Sensitive host or account information.
+- Unrelated remote connection details.
+- Sensitive configuration values.
+- Private application information.
 
-The identifiers and addressing included in this report represent the controlled homelab environment.
+The shared-file correction restored read and write access through the intended group.
 
-Real operational identifiers and file contents should be reviewed for sensitivity before publication.
+The other permission class remained unchanged under the documented basic permission transformation.
 
-No passwords, private keys, authentication tokens, or sensitive production file contents are included in this Markdown.
-
-#### SSH Confidentiality Considerations
-
-SSH protects session data in transit when appropriately configured and when the remote endpoint is correctly authenticated.
-
-SSH encryption does not independently protect stored files, private keys, local diagnostic logs, or other data at rest.
-
-The host forwarding endpoint used the loopback address `127.0.0.1`.
-
-A loopback-bound forwarding endpoint limits direct access through non-loopback host interfaces under normal conditions.
-
-It does not independently establish comprehensive isolation from local processes, proxies, tunnels, or other forwarding mechanisms.
-
-VirtualBox NAT should not be treated as a substitute for host and guest security controls.
-
-#### Shared File Confidentiality Considerations
-
-The initial ordinary file permission mode granted read and write permissions only to the owner class.
-
-The documented correction added group-class read permission.
-
-Under the traditional permission model, this expands ordinary read access to eligible members of the associated group.
-
-Such a change should be based on established authorization requirements.
-
-Extended ACLs, process capabilities, and other security mechanisms may affect the complete access configuration.
+Group read access must align with the intended confidentiality requirements.
 
 ### Integrity
 
-The investigation used targeted changes to restore two separate functions.
+The incident demonstrates the importance of maintaining appropriate file modification privileges.
 
-The SSH repair addressed the inactive service and socket.
+The corrective actions targeted:
 
-The shared-file repair addressed the missing group permissions.
+- The affected SSH socket.
+- The affected SSH service.
+- The required shared-file group permissions.
 
-Relevant operational practices include:
+The shared-file correction did not require changing ownership or granting unrestricted access.
 
-- Establish the intended service and access requirements.
-- Collect relevant pre-change evidence.
-- Verify the intended administrative target.
-- Avoid assuming simultaneous symptoms share one cause.
-- Apply authorized and appropriately scoped corrective actions.
-- Preserve unrelated configuration.
-- Verify each affected function independently.
-- Document remaining limitations.
+Group write permission permits eligible group members to modify the file, subject to additional access restrictions.
 
-#### SSH Integrity Considerations
+It does not restrict modifications exclusively to appending data.
 
-Before restoring a previously inactive SSH service or socket, an administrator should determine whether the shutdown was intentional.
+The change must therefore align with the intended authorization policy.
 
-SSH may have been stopped temporarily for maintenance, security containment, or another authorized operational reason.
-
-Restoring the service without reviewing that context could reintroduce an unwanted access path.
-
-SSH configuration validation does not independently establish that the configuration meets organizational security requirements.
-
-Host-key verification, authentication policies, authorized accounts, and network exposure should be evaluated separately when relevant.
-
-An unexpected SSH host-key change should be investigated and verified through a trusted source rather than automatically accepted.
-
-No SSH authentication policy or host-key configuration change was documented during this incident.
-
-#### Shared File Integrity Considerations
-
-Group write permission may allow eligible users to overwrite, truncate, or otherwise modify the shared file.
-
-It is not equivalent to append-only authorization.
-
-The intended group membership and modification requirements should therefore be established before restoring group write access.
-
-The file was located under `/tmp`, which is commonly writable by multiple users.
-
-Predictable paths in shared temporary directories may introduce risks involving symbolic links, unexpected existing files, resource substitution, and race conditions.
-
-GNU `chmod` normally follows a symbolic link supplied directly as a command-line operand and modifies the referenced file's permissions.
-
-Privileged permission changes against predictable paths therefore require careful target verification.
-
-Administrators should verify the intended file identity and use an appropriately controlled location when possible.
-
-Inspection alone does not eliminate race conditions if another party can subsequently change the path.
-
-For persistent shared resources, an appropriately controlled directory under `/srv` may be preferable to a shared temporary directory.
-
-Such a directory should have ownership and permissions appropriate to the intended users and workload.
-
-No file relocation, temporary-file vulnerability, or attack was identified or reproduced during INC-004.
+Successful affected-user modification and subsequent content inspection provided functional verification.
 
 ### Availability
 
-The SSH failure affected the tested remote administration path.
+Two separate functions were affected:
 
-The file permission failure affected the user's ability to modify a specific shared resource.
+- Remote SSH access.
+- Shared-file modification.
 
-Neither symptom independently established complete server unavailability.
+Restoring SSH recovered remote administrative functionality for the tested account.
 
-The targeted corrective actions restored the tested functions without requiring a documented server reboot or broad configuration changes.
+Restoring the required group permissions recovered the documented shared-file operation for `junior1`.
 
-Relevant availability practices include:
+The incident demonstrates that multiple service and access-control failures can exist simultaneously on an otherwise accessible system.
 
-- Maintain an alternative administrative access path.
-- Avoid unnecessary SSH restarts or configuration changes.
-- Verify a new remote session before closing an existing administrative session.
-- Preserve unrelated service and socket configuration.
-- Avoid broad or recursive permission changes.
-- Verify the affected file operation as the intended user.
-- Consider retention requirements for temporary resources.
-- Document unresolved account-specific verification requirements.
+### Supplementary Remote Administration Safeguards
 
-Stopping an SSH socket and stopping an SSH service can have different effects on new connections and existing sessions.
+Before modifying SSH in a comparable environment:
 
-The actual behavior depends on the activation model, unit dependencies, process management, and service configuration.
+- Confirm the intended service and socket activation model.
+- Verify the current listening port and access requirements.
+- Preserve an alternative administrative access path.
+- Validate configuration before applying configuration changes.
+- Consider the effect on existing remote sessions.
+- Verify a new remote connection before closing the existing administrative session.
+- Retest the original affected account when authorized and possible.
 
-Administrative access should not be assumed to remain available during such changes.
+Stopping or restarting remote-access components can interrupt administrative connectivity.
 
-The successful SSH login as `labadmin` did not independently verify remote access as `junior1`.
+The documented INC-004 correction involved starting inactive components rather than intentionally stopping an operational remote-access service.
 
-The successful file append as `junior1` did not independently verify every authorized user's access.
+### Supplementary Shared-File Safeguards
 
-### Supplementary Change & Recovery Considerations
+Before modifying file permissions:
 
-A recovery procedure should account for the two separate corrective actions.
+- Verify the intended access-control policy.
+- Confirm the file's identity, ownership, and type.
+- Record the existing permission bits.
+- Inspect applicable ACLs and filesystem restrictions.
+- Determine which users will receive the modified access.
+- Prepare an appropriate rollback procedure.
 
-Reversing the SSH activation could interrupt remote administration.
+The affected file was located under `/tmp`, which is commonly a shared writable directory.
 
-Removing the restored group permissions could recreate the shared-file access failure.
+Privileged file operations in such locations require particular attention to symbolic links, file replacement, and race conditions.
 
-Any rollback should consider:
+GNU `chmod` normally follows a symbolic link supplied directly as a command-line operand and modifies its target.
 
-- The current service and socket configuration.
-- Existing remote sessions.
-- Alternative administrative access.
-- Current file identity, ownership, and permissions.
-- Extended ACLs when applicable.
-- Intervening authorized changes.
-- Dependencies on the restored functionality.
+Preliminary metadata inspection alone cannot eliminate race conditions involving attacker-writable paths.
 
-No rollback operation is documented during INC-004.
+A sticky bit can restrict certain directory-entry deletion and renaming operations, but it does not make every privileged operation on a shared writable path safe.
 
-These considerations represent supplementary operational guidance rather than additional implemented controls.
+An appropriately controlled shared directory is generally preferable for persistent or sensitive team data.
 
-## Key Findings
+No symbolic-link attack, race condition, or temporary-file vulnerability was established during INC-004.
 
-- Multiple simultaneous symptoms do not automatically establish a shared root cause.
-- Host-side TCP reachability and end-to-end SSH functionality are distinct conditions.
-- SSH service and socket activity must be interpreted according to the configured activation model.
-- systemd may maintain the listening socket under socket activation.
-- Clean service deactivation does not independently identify the initiating event.
-- SSH configuration validation does not establish successful authentication or remote access.
-- Actual remote login provides stronger functional evidence than service-state inspection alone.
-- Successful login as one account does not establish successful authentication as another account.
-- Configured group membership and active process credentials are distinct.
-- Correct group membership does not guarantee sufficient file permissions.
-- Group read and write permissions represent separate authorization requirements.
-- File content modification and directory entry modification require different permissions.
-- Privileged permission changes in shared temporary directories require careful target verification.
-- Derived permission modes should not be presented as captured terminal output.
-- Each reported symptom requires separate functional verification.
-- Overall incident closure must reflect the actual verification scope.
+### Supplementary Rollback Considerations
 
-## Technical Skills Demonstrated
+The documented basic permission transformation was:
 
-### Linux Service Administration
+```text
+0600 → 0640 → 0660
+```
 
-- systemd service and socket inspection
-- SSH service and socket restoration
-- Service activation awareness
-- Unit-file enablement inspection
+Conceptually, reversing that transformation would remove the added group read and write permissions.
 
-### Networking & Remote Administration
+For a verified regular file at an appropriately controlled path, an illustrative symbolic permission reversal is:
 
-- SSH remote connectivity troubleshooting
-- Host-to-guest NAT forwarding interpretation
-- TCP listener inspection
-- Transport versus application-layer fault isolation
-- Remote SSH login verification
+```bash
+sudo chmod g-rw /path/to/verified-shared-file
+```
 
-### Process & Configuration Analysis
+The path is a placeholder rather than an instruction to modify the original file under `/tmp`.
 
-- SSH daemon process inspection
-- Service log interpretation
-- SSH configuration validation
-- Correlation of service, socket, listener, and process findings
+Do not execute privileged permission changes against an untrusted or replaceable path.
 
-### Linux Access Control
+The safer general approach is to preserve the original access-control state and restore it through an appropriately controlled administrative procedure.
 
-- User and group membership interpretation
-- File ownership analysis
-- Symbolic and numeric permission interpretation
-- Targeted group permission modification
-- Affected-user file modification verification
+If extended ACLs exist, restoring the original access-control state may require additional ACL-specific restoration.
 
-### Troubleshooting & Incident Handling
+Stopping the restored SSH units would not be an appropriate routine rollback without evaluating remote-access requirements and alternative administrative access.
 
-- Independent incident investigation
-- Independent technical decision-making
-- Multi-fault symptom separation
-- Structured diagnostic sequencing
-- Technical fault isolation
-- Root cause analysis
-- Evidence correlation
-- Independent corrective action selection
-- Targeted remediation
-- Functional verification
-- Identification of verification boundaries
-- Structured incident documentation
+No rollback operation was documented during INC-004.
 
-### Security & Operational Awareness
+---
 
-- Least-privilege principles
-- Authorization-aware troubleshooting
-- Remote administration security awareness
-- Controlled service restoration
-- Shared-resource access control
-- Recognition of change-management requirements
+## 16. Technical Skills, Professional Relevance & Certification Connections
 
-## Professional Relevance
+### Technical Skills Demonstrated
 
-This independently completed ticket demonstrates troubleshooting techniques relevant to Linux administration, technical support, application support, and infrastructure operations.
+| Technical area | Demonstrated skill |
+|---|---|
+| Multi-fault troubleshooting | Separating simultaneous symptoms into independent investigations |
+| Network troubleshooting | Distinguishing transport reachability from SSH availability |
+| Remote administration | Restoring and testing SSH access |
+| Service management | Inspecting and starting systemd services |
+| Socket management | Investigating SSH socket activity |
+| Listener analysis | Inspecting TCP listening sockets |
+| Process management | Investigating SSH daemon availability |
+| Configuration validation | Testing SSH daemon configuration |
+| Log analysis | Interpreting clean service termination |
+| Startup configuration | Inspecting systemd unit enablement |
+| Linux identity management | Investigating user and group membership |
+| Filesystem administration | Inspecting ownership and permission bits |
+| Access control | Restoring required group read and write permissions |
+| Least privilege | Avoiding unnecessary ownership and permission changes |
+| Functional verification | Testing actual remote login and affected-user file modification |
+| Incident documentation | Recording separate causes, corrections, results, and limitations |
 
-Infrastructure support tickets may contain multiple symptoms that affect the same system without sharing a single technical cause.
+### Professional Relevance
 
-Treating every symptom as part of one failure can lead to unnecessary configuration changes, incorrect root cause conclusions, and premature incident closure.
+This ticket demonstrates practical troubleshooting skills relevant to:
 
-INC-004 demonstrates the ability to independently investigate multiple infrastructure failures, isolate separate technical faults, select appropriate corrective actions, and verify restored functionality within the documented testing scope.
+- Network Operations Center technicians and analysts.
+- Technical support engineers.
+- Linux support engineers.
+- Application support analysts.
+- Infrastructure support technicians.
+- Entry-level system administrators.
 
-The investigation demonstrates the importance of separating remote connectivity, service availability, authentication, and filesystem authorization.
+Multi-fault incidents are particularly important because a single support ticket can contain several symptoms that originate from different technical layers.
 
-It also demonstrates that each corrective action requires its own verification evidence.
+The investigation demonstrates how to maintain separate diagnostic paths, avoid premature assumptions, and verify each affected function independently.
 
-These techniques are applicable to responsibilities commonly associated with:
+### CompTIA A+
 
-- Network Operations Center (NOC) Technician
-- Linux Support Engineer
-- Technical Support Engineer
-- Application Support Analyst
-- Linux Web Hosting Support
-- IT Infrastructure Support
-- Junior Linux System Administrator
+The investigation applied structured troubleshooting principles:
 
-## Documentation & Evidence
+- Identify the reported problems.
+- Separate symptoms.
+- Reproduce the failures.
+- Gather relevant diagnostic evidence.
+- Determine the immediate technical causes.
+- Implement targeted corrections.
+- Verify the affected functionality.
+- Document the results.
+
+### CompTIA Network+
+
+The SSH investigation reinforced the distinction between network transport and application-layer availability.
+
+Relevant concepts include:
+
+- TCP connectivity.
+- Listening ports.
+- Client-server communication.
+- VirtualBox NAT port forwarding.
+- Application-layer service availability.
+- Remote connectivity verification.
+
+The documented remote login demonstrated successful operation through the configured host-to-guest forwarding path.
+
+### CompTIA Security+
+
+The shared-file investigation reinforced:
+
+- Discretionary access control.
+- User and group authorization.
+- Least privilege.
+- File permission analysis.
+- Configuration integrity.
+- Secure remote administration.
+- Confidentiality, integrity, and availability.
+
+The incident involved service availability and access-control configuration problems rather than a confirmed cybersecurity attack.
+
+### Linux Administration
+
+The investigation combined several Linux administrative skills:
+
+```bash
+systemctl
+ss
+sshd
+pgrep
+chmod
+echo
+cat
+```
+
+Additional relevant concepts include:
+
+- Systemd service and socket management.
+- SSH configuration validation.
+- Service-specific log analysis.
+- User and group permissions.
+- Shell output redirection.
+- Functional verification from the appropriate user context.
+
+---
+
+## 17. Interview-Quality Response
+
+I independently investigated a multi-fault incident on an Ubuntu Server virtual machine involving failed remote SSH access and a shared-file permission problem.
+
+Because both symptoms were reported together, I avoided assuming they shared a common root cause.
+
+I investigated the SSH issue first by reproducing the remote failure from Windows, evaluating transport reachability, and inspecting the server-side SSH components.
+
+I found that the SSH service and socket were inactive, with no identified SSH daemon or TCP port 22 listener. The service logs showed clean termination and deactivation, supporting an administrative shutdown rather than a confirmed crash.
+
+I restored the SSH socket and service, then performed service, socket, listener, configuration, process, and startup-state verification.
+
+I successfully established a remote SSH session from Windows using the labadmin account through the configured VirtualBox forwarding port.
+
+I investigated the shared-file issue separately.
+
+The affected user, junior1, already belonged to the support group, but the shared file was owned by root:support with permissions of 0600.
+
+The group permission class lacked write permission, which explained the failed modification. Group read permission was also missing.
+
+I restored the intended group read and write access using chmod g+r and chmod g+w without changing ownership or granting unrestricted access.
+
+I then repeated the append operation as junior1 and confirmed that the new content appeared in the file.
+
+Both immediate technical faults were corrected through separate, targeted remediation and functional verification.
+
+The successful SSH test used labadmin, while the successful shared-file modification used junior1. In a production environment, I would also retest SSH access using the original affected account whenever authorized and possible.
+
+The main lesson was that multiple symptoms within one ticket do not automatically indicate a shared root cause. Each affected function must be investigated and verified independently.
+
+---
+
+## 18. Documentation & Evidence
 
 ### Primary Incident Reference
 
-| Reference Attribute | Details |
-|---|---|
-| Source document | `(DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.docx` |
-| Incident reference | Ticket #004 |
-| Original incident title | Multi-Fault SSH + Shared File Incident |
-| Recorded completion date | September 1, 2026 |
-| Completion method | Independent practical troubleshooting |
-| Evidence type | Written troubleshooting record |
+Original document title:
 
-This incident belongs to the independently completed Homelab 1 troubleshooting ticket collection.
+**Lab 1 — Troubleshooting Scenarios & Incident Reports**
 
-It is separate from the guided practice exercises documented elsewhere in the repository.
+Original source filename:
+
+```text
+(DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.docx
+```
+
+Original incident:
+
+**Ticket #004 — Multi-Fault SSH + Shared File Incident**
+
+Completion date:
+
+**September 1, 2026**
 
 ### Documented SSH Evidence
 
-The incident record describes:
+The original incident record retains:
 
-- Inactive SSH service and socket findings.
-- Absence of a matching SSH daemon process.
-- Absence of the expected TCP 22 listener.
-- Clean termination or deactivation findings.
-- SSH socket and service start commands.
-- Service and socket activity inspection commands.
-- TCP listener inspection command.
-- SSH configuration validation command.
-- SSH process inspection command.
-- Service and socket enablement inspection commands.
-- Successful remote SSH login as `labadmin`.
+- The reported remote SSH failure.
+- The independent troubleshooting methodology.
+- Reproduction of the remote failure from Windows.
+- Reported transport reachability.
+- Inactive SSH service and socket.
+- Absence of an identified sshd process.
+- Absence of a TCP/22 listener.
+- Clean termination and deactivation findings.
+- The exact SSH socket-start command.
+- The exact SSH service-start command.
+- Service activity verification.
+- Socket activity verification.
+- TCP listener inspection.
+- SSH configuration validation.
+- SSH process inspection.
+- Startup enablement inspection.
+- The exact Windows SSH login command.
+- Successful remote login as labadmin.
 
-### Documented Shared File Evidence
+### Documented Shared-File Evidence
 
-The incident record describes:
+The original incident record retains:
 
-- File ownership of `root:support`.
-- Initial symbolic permissions of `-rw-------`.
-- Membership of `junior1` in the `support` group.
-- Missing group read and write permissions.
-- Group read permission correction.
-- Group write permission correction.
-- Successful append operation as `junior1`.
-- Observation of new file content.
+- The affected user and shared-file path.
+- Confirmed support group membership.
+- Original root:support ownership.
+- Original symbolic permissions of -rw-------.
+- Identification of missing group read and write permissions.
+- The exact group read permission correction.
+- The exact group write permission correction.
+- The original append verification command.
+- The original content inspection command.
+- Successful file modification as junior1.
+- Confirmation that the newly appended content appeared.
+
+### Additional Original Documentation
+
+The original source also retains:
+
+- A multi-fault troubleshooting decision tree.
+- A fast troubleshooting sequence.
+- An interview-quality explanation.
+- Certification connections.
+- The principal troubleshooting lesson.
 
 ### Evidence Attribution
 
-The incident report distinguishes between:
+The incident-specific corrective commands, verification commands, and documented findings are derived from the original independent troubleshooting ticket.
 
-- Independently completed practical troubleshooting activities.
-- Recorded diagnostic findings.
-- Documented corrective commands.
-- Reported functional verification.
-- Derived permission modes.
-- Broader Homelab 1 environment information.
-- Conceptual Mermaid diagrams.
-- Supplementary diagnostic commands.
-- Supplementary operational recommendations.
+The numeric initial permission mode of 0600 is derived from the documented symbolic permission string.
 
-The incident document does not retain every initial diagnostic command or complete terminal output.
+The intermediate and final permission modes of 0640 and 0660 are derived from the documented initial mode and corrective commands.
 
-The exact post-resolution SSH unit states, process identifiers, listener addresses, listener ownership, configuration-test output, and enablement results are not reproduced.
+The original document records summarized findings rather than complete terminal transcripts for every diagnostic operation.
 
-The final ordinary file permission mode is derived from the recorded initial permissions and corrective commands.
+Conceptual diagrams, expanded command explanations, supplementary diagnostic commands, security safeguards, and rollback considerations provide additional technical context.
 
-The Mermaid diagrams represent conceptual architecture and troubleshooting methodology rather than captured system execution traces.
+They are not presented as separately retained original terminal output or additional actions performed during the incident.
 
-Complete raw terminal transcripts and dedicated screenshots are not reproduced in this Markdown.
+---
 
-## Incident Scope & Limitations
+## 19. Final Incident Assessment
 
-This ticket was completed independently within a controlled Linux homelab environment.
+### Incident Scope & Limitations
 
-The independently completed practical scope included:
+The original incident establishes successful independent investigation and correction of two separate Linux faults.
 
-- Investigation of two simultaneous infrastructure failures.
-- SSH service and socket troubleshooting.
-- SSH daemon and listener investigation.
-- SSH service log interpretation.
-- SSH service and socket restoration.
-- SSH configuration-test execution.
-- SSH enablement inspection.
-- Successful remote login as `labadmin`.
-- Shared-file authorization troubleshooting.
-- Group membership and permission interpretation.
-- Targeted group read and write restoration.
-- Successful file modification as `junior1`.
+The retained evidence does not establish:
 
-The following activities or outcomes are not claimed as completed or established within this incident:
+#### SSH Evidence Limitations
 
-- Comprehensive pre-resolution end-to-end transport verification.
-- SSH package reinstallation.
-- SSH configuration file modification.
-- SSH authentication policy modification.
-- SSH key-based authentication deployment.
-- SSH host-key replacement.
-- Firewall rule modification.
-- NAT forwarding configuration modification.
-- SSH unit enablement modification.
-- Post-reboot SSH verification.
-- Successful remote login as `junior1`.
-- User account creation.
-- Group creation or membership modification.
-- File ownership modification.
-- Separate extended ACL implementation.
-- Recursive permission remediation.
-- Setgid configuration.
-- Shared file relocation.
-- Comprehensive access testing across multiple accounts.
-- Independent final file permission metadata capture.
-- Independent confirmation of the read-test account.
-- Temporary-file vulnerability testing.
-- Permission or service rollback testing.
-- Identification of the initiating events behind either fault.
+- The exact initial Windows SSH error.
+- The exact initial TCP reachability command, destination, timing, and output.
+- Complete initial SSH service, socket, listener, and process outputs.
+- Complete original journal output.
+- The underlying event responsible for stopping SSH.
+- Exact post-resolution SSH enablement results.
+- A separate SSH startup enablement correction.
+- Successful SSH startup verification after reboot.
+- A separate successful remote SSH login as junior1.
 
-The exact fault-injection procedures are not established in the incident record.
+#### Shared-File Evidence Limitations
 
-The investigation, diagnosis, corrective actions, and documented verification activities were completed independently within a controlled homelab environment.
+- The exact initial shared-file write command and error output.
+- Complete numerical UID and GID information.
+- The exact administrative account-switching sequence.
+- Separate intermediate and final file permission outputs.
+- A separate functional test between the two permission corrections.
+- The underlying event responsible for the missing group permissions.
+- The precise account that executed the content inspection command.
+- Complete shared-file contents.
+- Extended ACL inspection or modification.
+- Functional testing by every member of the support group.
 
-The incident is distinct from the guided practice scenarios and does not represent a customer or production incident.
+#### General Scope Limitations
 
-Independent completion does not change the documented technical verification boundaries.
+- Production infrastructure administration.
+- A confirmed cybersecurity incident.
+- A documented relationship between the two immediate faults.
 
-## Final Incident Status
+These limitations preserve the distinction between demonstrated troubleshooting results and supplementary technical knowledge.
 
-### SSH Remote Access
+### Key Lesson
 
-| Resolution Attribute | Final Result |
+Multiple symptoms within one support ticket do not automatically share a common root cause.
+
+Each symptom should be investigated independently until evidence establishes a relationship.
+
+For SSH troubleshooting, transport reachability, service activity, socket activity, listener availability, process state, configuration validity, startup enablement, and successful authentication represent different verification objectives.
+
+For Linux permission troubleshooting, group membership alone does not guarantee access.
+
+The applicable permission class must also provide the permissions required by the intended operation.
+
+Read and write permissions authorize different operations and should be evaluated independently.
+
+Each affected function should be verified from the appropriate execution context.
+
+### Final Incident Status
+
+**Status: Resolved within tested scope — SSH access restored as labadmin and shared-file modification restored as junior1.**
+
+| Resolution objective | Result |
 |---|---|
-| Immediate technical fault | Inactive SSH service and socket |
-| Corrective action | Start both SSH units |
-| Service and socket inspection | Documented |
-| Listener and process inspection | Documented |
-| Configuration validation | Command documented |
-| Enablement inspection | Documented |
-| Actual remote login | Reported successful |
-| Verified login account | `labadmin` |
-| Remote login as `junior1` | Not established |
-| Post-reboot startup | Not established |
-| Underlying cause | Undetermined |
-| Final status | Tested SSH access restored |
+| Separate the two reported problems | Completed |
+| Investigate SSH transport and application availability | Completed |
+| Identify inactive SSH components | Completed |
+| Restore SSH socket | Completed |
+| Restore SSH service | Completed |
+| Perform server-side SSH verification | Completed |
+| Inspect SSH startup enablement | Completed |
+| Verify actual remote login as labadmin | Successful |
+| Verify remote login as junior1 | Not separately established |
+| Investigate shared-file access | Completed |
+| Verify affected user's group membership | Completed |
+| Identify missing group write permission | Completed |
+| Identify additional missing group read permission | Completed |
+| Restore group read permission | Completed |
+| Restore group write permission | Completed |
+| Verify file modification as junior1 | Successful |
+| Verify newly appended content | Successful |
+| Identify underlying events responsible for both faults | Not established |
+| Correct both immediate technical faults | Completed |
 
-### Shared File Access
+Both immediate technical faults were corrected, and the documented functional tests succeeded.
 
-| Resolution Attribute | Final Result |
-|---|---|
-| Immediate technical fault | Missing group write permission |
-| Additional access restriction | Missing group read permission |
-| Affected user | `junior1` |
-| Initial ownership | `root:support` |
-| Initial permission mode | `0600` |
-| Expected final permission mode | `0660` |
-| Corrective action | Add group read and write |
-| Original append operation | Reported successful as `junior1` |
-| New file content | Reported present |
-| Read access as `junior1` | Exact context not retained |
-| Underlying cause | Undetermined |
-| Final status | Tested file modification restored |
+A separate successful SSH login as junior1 would be required to establish complete recovery of that user's reported remote-access problem.
 
-### Overall Resolution
-
-The independently conducted investigation identified and addressed two distinct infrastructure faults affecting remote administration and shared-file modification.
-
-Both investigated technical faults received targeted corrective actions.
-
-The affected SSH components were started, followed by successful remote login as `labadmin`.
-
-The shared file's group read and write permissions were corrected, followed by successful modification as `junior1`.
-
-The independently completed ticket demonstrates separate troubleshooting, technical decision-making, targeted remediation, and functional verification of multiple simultaneous failures.
-
-**Completion classification: Independently completed homelab troubleshooting ticket.**
-
-**Final status: Resolved within tested scope — SSH login as `labadmin` and file modification as `junior1` restored.**
-
-Complete user-specific recovery would require additional verification of SSH access as `junior1` and any remaining authorization requirements.
+This independently completed troubleshooting ticket demonstrates multi-fault investigation, layered diagnostic reasoning, targeted Linux service and permission remediation, and separate functional verification.
 
 ---
 
 ## Related Documentation
 
+- [Project Overview](../../README.md)
 - [SSH Configuration & Troubleshooting](../../03-remote-administration/ssh-configuration-and-troubleshooting.md)
 - [Process & Service Management](../../02-system-administration/process-and-service-management.md)
 - [Users, Groups & Permissions](../../02-system-administration/users-groups-and-permissions.md)
 - [Logging & Log Analysis](../../02-system-administration/logging-and-log-analysis.md)
 - [Network Configuration](../../01-server-deployment/network-configuration.md)
+- [Troubleshooting Portfolio](../README.md)
+- [Guided Practice Scenarios](../guided-practice/README.md)
 - [INC-001 — External Network Connectivity Failure](INC-001-external-connectivity-failure.md)
 - [INC-002 — Shared File Permission Failure](INC-002-shared-file-permission-failure.md)
 - [INC-003 — Scheduled Task Failure](INC-003-scheduled-task-failure.md)
+- [Linux Command Reference](../../documentation/command-reference.md)
+- [Linux Troubleshooting Methodology](../../documentation/troubleshooting-methodology.md)
