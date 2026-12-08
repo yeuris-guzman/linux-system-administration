@@ -2,41 +2,82 @@
 
 ## Overview
 
-This section documents the foundational Linux remote administration activities completed within the Ubuntu Server & Remote Administration homelab.
+This section documents the configuration, verification, and troubleshooting of remote Linux administration using Secure Shell (SSH) within the Ubuntu Server & Remote Administration homelab.
 
-The practical activities focus on establishing, investigating, and verifying SSH connectivity between a Windows host and an Ubuntu Server virtual machine running in Oracle VirtualBox.
+Remote access was established from a Windows host to an Ubuntu Server virtual machine using OpenSSH and Oracle VirtualBox NAT port forwarding.
 
-The section covers:
+The practical activities demonstrate experience in:
 
+- SSH remote administration.
 - VirtualBox NAT port forwarding.
-- Windows PowerShell SSH client access.
-- TCP connectivity testing.
-- SSH service and socket investigation.
+- TCP connectivity verification.
+- SSH client diagnostics.
+- Linux service and socket administration.
 - TCP listener inspection.
-- SSH connection troubleshooting.
 - Remote authentication and session verification.
-- Local and remote session identification.
-- Simultaneous SSH sessions.
-- Remote application log observation.
-- Structured troubleshooting and functional verification.
+- SSH configuration validation.
+- Simultaneous remote administration sessions.
+- Live application log monitoring.
+- Structured remote connectivity troubleshooting.
+- Independent multi-fault troubleshooting.
 
-The remote administration environment supports subsequent Linux administration, guided troubleshooting practice, and independently completed troubleshooting tickets.
+The remote administration environment builds upon the server deployment and Linux system administration activities completed earlier in the homelab.
 
-## Objectives
+---
 
-- Establish SSH connectivity between the Windows host and Ubuntu Server.
+## Remote Administration Highlights
+
+| Accomplishment | Status |
+|---|---|
+| OpenSSH remote administration | Completed |
+| VirtualBox NAT port forwarding | Configured |
+| Windows-to-Ubuntu TCP connectivity | Verified |
+| Initial SSH connection failure investigation | Completed |
+| Successful remote authentication | Verified |
+| Remote hostname and account verification | Completed |
+| SSH connection endpoint inspection | Completed |
+| SSH service administration | Completed |
+| SSH socket troubleshooting | Completed |
+| Simultaneous remote SSH sessions | Verified |
+| Live application log monitoring | Verified |
+| Independent SSH and shared-file troubleshooting | Completed |
+
+The initial SSH connection refusal was followed by successful remote access, although its exact underlying cause was not conclusively established.
+
+---
+
+## Technical Documentation
+
+| Document | Description |
+|---|---|
+| [SSH Configuration & Troubleshooting](ssh-configuration-and-troubleshooting.md) | Remote access architecture, SSH connectivity, service diagnostics, session verification, and remote log monitoring |
+| [INC-004 — SSH & Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md) | Independently completed troubleshooting ticket involving SSH service availability and shared-file permissions |
+| [Process & Service Management](../02-system-administration/process-and-service-management.md) | Foundational process management and systemd service administration |
+| [Users, Groups & Permissions](../02-system-administration/users-groups-and-permissions.md) | Linux identity administration, ownership, and permission troubleshooting |
+| [Logging & Log Analysis](../02-system-administration/logging-and-log-analysis.md) | System journals, application logs, and live monitoring |
+
+The supporting documents contain detailed technical procedures, diagnostic commands, documented observations, corrective actions, verification results, and applicable evidence limitations.
+
+---
+
+## Project Objectives
+
+- Establish secure remote Linux administration using SSH.
 - Configure VirtualBox NAT port forwarding.
-- Distinguish host forwarding ports from guest service ports.
-- Investigate SSH connection failures using layered diagnostics.
-- Inspect SSH service, socket, process, and listener state.
-- Distinguish TCP connectivity from successful SSH authentication.
-- Verify remote system identity and execution context.
-- Interpret SSH connection information.
-- Distinguish listening sockets from active TCP connections.
-- Use simultaneous SSH sessions for administrative investigation.
-- Observe newly generated application log entries remotely.
-- Apply structured troubleshooting and functional verification.
-- Document technical findings and applicable evidence limitations.
+- Understand the distinction between host and guest network endpoints.
+- Investigate failed SSH connection attempts.
+- Verify TCP connectivity independently of SSH authentication.
+- Inspect SSH service and socket states.
+- Identify listening TCP ports and associated processes.
+- Validate SSH daemon configuration.
+- Verify the identity of the remote server and authenticated account.
+- Inspect SSH connection endpoint information.
+- Operate simultaneous remote administration sessions.
+- Observe application log events remotely.
+- Investigate independent SSH and filesystem permission failures.
+- Apply targeted corrective actions.
+- Verify each affected function independently.
+- Document troubleshooting findings and limitations.
 
 ---
 
@@ -46,10 +87,10 @@ The remote administration environment supports subsequent Linux administration, 
 
 | Component | Configuration |
 |---|---|
-| Host operating system | Windows 10 |
+| Operating system | Windows 10 |
 | Virtualization platform | Oracle VirtualBox 7.2.14 |
-| Host administration interface | Windows PowerShell |
-| Remote access client | OpenSSH client |
+| Administration interface | Windows PowerShell |
+| Remote access client | OpenSSH |
 | Host forwarding address | `127.0.0.1` |
 | Host forwarding port | TCP 2222 |
 
@@ -63,77 +104,45 @@ The remote administration environment supports subsequent Linux administration, 
 | Virtual CPU allocation | 2 vCPUs |
 | Allocated memory | 3 GB |
 | Virtual disk capacity | 30 GB |
-| Storage configuration | LVM |
 | Network mode | NAT |
 | Network interface | `enp0s3` |
 | Observed IPv4 address | `10.0.2.15/24` |
-| IPv4 assignment | DHCP |
+| IPv4 address assignment | DHCP |
 | Observed default gateway | `10.0.2.2` |
-| Remote access service | OpenSSH Server |
 | Guest SSH port | TCP 22 |
 
-The guest IPv4 address represents the observed DHCP assignment within the controlled homelab environment.
+The guest IPv4 address represents the observed DHCP assignment rather than a manually configured static address.
 
-The retained documentation does not establish whether a permanent DHCP reservation existed.
-
-Ubuntu Server is identified as version 24.04 LTS because the exact point release is not consistently established in the original documentation.
+See [Server Deployment & Configuration](../01-server-deployment/README.md) for the underlying virtual machine and network configuration.
 
 ### Administrative Accounts
 
-| Account | Purpose |
+| Account or Group | Purpose |
 |---|---|
-| `labadmin` | Primary administrative account used for documented SSH access |
-| `junior1` | Testing account used in permission-related exercises |
+| `labadmin` | Primary administrative account used for verified remote SSH access |
+| `junior1` | Additional account used in permission-related exercises |
+| `linuxsupport` | Group used in foundational shared-directory administration |
+| `support` | Separate group used in independent troubleshooting tickets |
 
-Successful SSH authentication as labadmin does not independently establish successful SSH authentication as junior1.
+Successful remote authentication as `labadmin` does not independently establish successful remote authentication as `junior1`.
 
-The remote administration environment builds upon the infrastructure established in the [Server Deployment & Configuration](../01-server-deployment/) section.
+The `linuxsupport` and `support` groups belong to distinct practical activities.
 
 ---
 
-## 2. Technical Documentation
+## 2. Remote Administration Architecture
 
-| Document | Primary Focus |
-|---|---|
-| [SSH Configuration & Troubleshooting](ssh-configuration-and-troubleshooting.md) | NAT port forwarding, SSH connectivity, service and socket diagnostics, authentication, session verification, and remote administration |
-
-The detailed technical document covers:
-
-- SSH connectivity architecture.
-- VirtualBox NAT port forwarding.
-- Host and guest endpoint configuration.
-- Initial connection-refusal investigation.
-- Host-side TCP connectivity testing.
-- Guest-side service inspection.
-- SSH listener verification.
-- Verbose SSH diagnostics.
-- Remote authentication.
-- Remote session identification.
-- SSH connection variables.
-- TCP socket interpretation.
-- Service and socket activation concepts.
-- Remote administration workflows.
-- Security considerations.
-- Functional verification and evidence limitations.
-
-This README summarizes the practical remote administration competencies and their relationship to the broader homelab.
-
----
-
-## 3. Remote Administration Architecture
-
-### 3.1 SSH Connectivity Architecture
+### SSH Connectivity Architecture
 
 ```mermaid
 flowchart TD
     A["Windows 10 Host"]
-    B["Windows PowerShell - OpenSSH Client"]
-    C["Host Endpoint 127.0.0.1:2222"]
-    D["Oracle VirtualBox NAT Port Forwarding"]
-    E["Ubuntu Server 10.0.2.15:22"]
+    B["PowerShell and OpenSSH Client"]
+    C["127.0.0.1:2222"]
+    D["VirtualBox NAT Port Forwarding"]
+    E["Ubuntu Server - 10.0.2.15:22"]
     F["OpenSSH Server"]
-    G["SSH Authentication"]
-    H["Remote Shell - labadmin"]
+    G["Authenticated Remote Shell"]
 
     A --> B
     B --> C
@@ -141,210 +150,212 @@ flowchart TD
     D --> E
     E --> F
     F --> G
-    G --> H
 ```
 
-The Windows host connects to a local TCP forwarding endpoint.
+The architecture illustrates the documented SSH connection path from the Windows host to the Ubuntu Server virtual machine.
 
-VirtualBox forwards the connection to the Ubuntu Server SSH endpoint within the NAT network.
+### NAT Port Forwarding Configuration
 
-The SSH server continues using TCP port 22 inside the guest operating system.
-
-### 3.2 NAT Port Forwarding Configuration
-
-| Configuration | Documented Value |
+| Configuration Element | Value |
 |---|---|
 | Protocol | TCP |
 | Host IP address | `127.0.0.1` |
-| Host port | `2222` |
+| Host port | 2222 |
 | Guest IP address | `10.0.2.15` |
-| Guest port | `22` |
+| Guest port | 22 |
+| Destination service | OpenSSH |
 
-The forwarding configuration establishes the following connection path:
+The Windows OpenSSH client connects to the host-side forwarding endpoint.
 
-```text
-Windows PowerShell
-        |
-        v
-127.0.0.1:2222
-        |
-        v
-VirtualBox NAT Port Forwarding
-        |
-        v
-10.0.2.15:22
-        |
-        v
-Ubuntu Server SSH Endpoint
-```
+VirtualBox forwards the connection to the Ubuntu Server SSH endpoint.
 
-### 3.3 Host Port vs. Guest Port
+### Host Port vs. Guest Port
 
-| Port | Function |
-|---|---|
-| TCP 2222 | Host-side VirtualBox forwarding endpoint |
-| TCP 22 | Guest-side SSH service endpoint |
+| Endpoint | Port |
+|---|---:|
+| Windows-side forwarding endpoint | 2222 |
+| Ubuntu Server SSH endpoint | 22 |
 
-The host forwarding port is distinct from the port used by the SSH server inside the guest.
+The host forwarding port and guest SSH listening port serve different purposes.
 
-The documented forwarding configuration does not establish that the SSH daemon was reconfigured to listen on TCP port 2222.
+TCP 2222 was used as the Windows-side forwarding port.
 
-### 3.4 Host-Side Access Scope
+The Ubuntu SSH endpoint continued using TCP 22.
 
-The documented forwarding endpoint uses the Windows host loopback address.
+The forwarding configuration does not establish that the Ubuntu SSH daemon was reconfigured to listen on TCP 2222.
 
-```text
-127.0.0.1
-```
+### Host-Side Access Scope
 
-This limits direct access to the documented forwarding endpoint to the host's loopback interface under the configured forwarding arrangement.
+The forwarding endpoint was configured using the Windows loopback address:
 
-It does not independently establish that every other potential remote access path is unavailable.
+`127.0.0.1`
 
-The configuration does not represent an internet-facing SSH deployment.
+Binding the forwarding endpoint to loopback limits ordinary access to that endpoint from other network hosts.
 
-### 3.5 Remote SSH Connection
+This does not independently establish that every other potential access path to the virtual machine is unavailable.
 
-The documented Windows PowerShell connection command was:
+The configuration is not represented as a comprehensive SSH hardening implementation.
+
+### Remote SSH Connection
+
+The documented Windows-side SSH command was:
 
 ```powershell
 ssh -p 2222 labadmin@127.0.0.1
 ```
 
-The command specifies:
-
-- SSH as the remote access protocol.
-- TCP port 2222 as the destination port.
-- labadmin as the requested remote account.
-- The Windows host loopback address as the forwarding endpoint.
-
-VirtualBox forwards the connection to the guest SSH endpoint.
+| Command Element | Purpose |
+|---|---|
+| `ssh` | Invoke the OpenSSH client |
+| `-p 2222` | Specify the host-side forwarding port |
+| `labadmin` | Identify the intended remote account |
+| `127.0.0.1` | Connect to the Windows loopback endpoint |
 
 ---
 
-## 4. SSH Connectivity & Session Verification
+## 3. Technologies & Tools
 
-### 4.1 Initial SSH Connection Failure
+| Technology or Tool | Application |
+|---|---|
+| Ubuntu Server | Remote Linux administration |
+| Oracle VirtualBox | Virtualized server infrastructure |
+| VirtualBox NAT | Guest network connectivity |
+| NAT port forwarding | Host-to-guest SSH connectivity |
+| Windows PowerShell | Windows-side administration and diagnostics |
+| OpenSSH | Secure remote shell access |
+| TCP | Transport-layer connectivity |
+| systemd | Service and socket administration |
+| journald | Service and system event investigation |
+| Linux CLI | Remote diagnostics and administration |
+| `ss` | Socket and listener inspection |
+| `tail` | Live application log observation |
 
-The foundational remote administration exercise encountered an initial SSH connection refusal.
+---
 
-Reported symptom:
+## 4. SSH Connectivity Troubleshooting
+
+### Initial Connection Failure
+
+The initial SSH connection attempt returned:
 
 ```text
 Connection refused
 ```
 
-The investigation examined multiple layers of the remote access path rather than immediately modifying the SSH configuration.
+The investigation evaluated the Windows forwarding endpoint, guest SSH service, and guest TCP listener.
 
-### 4.2 Host-Side TCP Connectivity Testing
+The error did not independently establish which component caused the initial failure.
 
-The Windows host forwarding endpoint was tested using PowerShell:
+### Step 1 — Host-Side TCP Connectivity
+
+The Windows-side TCP endpoint was tested using:
 
 ```powershell
 Test-NetConnection 127.0.0.1 -Port 2222
 ```
 
-The documented result indicated:
+The documented TCP connectivity test succeeded.
 
-```text
-TcpTestSucceeded : True
-```
-
-This established successful TCP connectivity to the tested host-side forwarding endpoint at the time of the test.
+This established that the tested host-side TCP endpoint was reachable at the time of verification.
 
 It did not independently establish:
 
 - Successful SSH protocol negotiation.
-- Successful server identity verification.
-- Successful user authentication.
-- Complete guest-side application functionality.
-- Successful execution of remote administrative commands.
+- Successful remote authentication.
+- Correct remote account authorization.
+- Availability of a usable remote shell.
 
-### 4.3 Guest-Side SSH Service Inspection
+### Step 2 — Guest SSH Service Inspection
 
-The SSH service state was inspected from the Ubuntu Server environment.
+The Ubuntu SSH service was inspected using:
 
 ```bash
 systemctl is-active ssh
 ```
 
-Documented result:
+The service was reported as active.
 
-```text
-active
-```
+An active service state provides relevant diagnostic information but does not independently establish successful remote access.
 
-The result established that systemd reported the SSH service as active.
+### Step 3 — Guest TCP Listener Inspection
 
-An active service state does not independently establish successful remote authentication.
-
-### 4.4 Guest-Side TCP Listener Inspection
-
-The original investigation used:
+The guest SSH listening port was inspected using:
 
 ```bash
 sudo ss -tlnp | grep :22
 ```
 
-The documented result established the presence of an SSH-related TCP port 22 listener.
+The documented inspection identified a listener associated with TCP port 22.
 
-The command combines socket inspection with text filtering.
+The command examines TCP listening sockets and associated process information where available.
 
-The text filter can also match unrelated output containing the same character sequence.
+The `grep` expression is a text filter and may also match other output containing the same character sequence.
 
-A more precise supplementary diagnostic command is:
+A more precise supplementary listener filter is:
 
 ```bash
 sudo ss -ltnp 'sport = :22'
 ```
 
-The supplementary command filters listening TCP sockets by local port 22.
+The supplementary command is provided as additional diagnostic guidance rather than an independently documented command from the initial connection investigation.
 
-It is included as technical guidance rather than a claim that it was executed during the original foundational investigation.
+### Step 4 — Verbose SSH Diagnostics
 
-### 4.5 Verbose SSH Diagnostics
-
-The connection was subsequently retried using verbose SSH output:
+The connection was retried using verbose SSH client output:
 
 ```powershell
 ssh -v -p 2222 labadmin@127.0.0.1
 ```
 
-Verbose SSH output provides diagnostic information associated with:
+Verbose mode provides additional information about the SSH connection process.
+
+Relevant diagnostic information may include:
 
 - Connection establishment.
-- SSH protocol negotiation.
-- Host-key processing.
+- Protocol negotiation.
+- Server identification.
+- Host key verification.
 - Authentication attempts.
 - Session establishment.
 
-The original documentation reports successful remote access during the verbose retry.
+The subsequent SSH connection succeeded.
 
-The verbose option increases diagnostic output.
+Verbose mode provided diagnostic visibility rather than directly repairing the underlying connectivity problem.
 
-It does not independently repair an SSH connectivity problem.
+### Documented Connection Recovery
 
-### 4.6 Documented Connection Recovery
-
-| Investigation | Documented Result |
+| Diagnostic Step | Result |
 |---|---|
-| Initial SSH connection attempt | Connection refused |
-| Host TCP 2222 connectivity test | Successful |
+| Initial SSH connection | Connection refused |
+| Host-side TCP connectivity test | Successful |
 | Guest SSH service inspection | Active |
-| Guest TCP 22 listener inspection | Listening |
-| Verbose SSH retry | Successful |
+| Guest TCP 22 listener inspection | Listener identified |
+| Verbose SSH connection retry | Successful |
+| Remote shell access | Verified |
 
-The retained documentation does not establish the definitive underlying cause of the initial connection refusal.
+### Root Cause Assessment
 
-It also does not establish a specific service restart, configuration modification, or other corrective action responsible for the successful retry.
+The initial SSH connection refusal was investigated successfully enough to establish subsequent remote access.
 
-The successful retry establishes restored functional connectivity at the time of verification.
+However, the exact underlying cause of the original refusal was not conclusively established.
 
-It does not independently establish root-cause certainty.
+The retained documentation does not establish that a service restart, firewall modification, or NAT port-forwarding change corrected the initial failure.
 
-### 4.7 Remote System & Account Verification
+The exact SSH socket state during the original connection refusal was not retained.
 
-Following successful SSH authentication, the remote environment was verified using:
+The investigation therefore distinguishes successful recovery from confirmed root cause identification.
+
+See [SSH Configuration & Troubleshooting](ssh-configuration-and-troubleshooting.md) for the complete diagnostic investigation.
+
+---
+
+## 5. Remote Session Verification
+
+Successful SSH connection establishment was followed by verification of the remote server, authenticated account, and active session.
+
+### Remote System and Account Identification
+
+The documented commands included:
 
 ```bash
 hostname
@@ -352,102 +363,99 @@ whoami
 who
 ```
 
-### Documented Session Observations
-
-| Command | Documented Observation |
+| Verification | Documented Result |
 |---|---|
-| `hostname` | `ubuntu-server01` |
-| `whoami` | `labadmin` |
-| `who` | Local and remote login sessions |
+| Remote hostname | `ubuntu-server01` |
+| Authenticated account | `labadmin` |
+| Local terminal session | `tty1` |
+| Remote terminal session | `pts/0` |
 
-The original documentation identified:
+The hostname and account checks established that the SSH connection reached the intended Ubuntu Server environment using the intended administrative account.
 
-| Session | Interpretation |
-|---|---|
-| `tty1` | Local VirtualBox console session |
-| `pts/0` | Remote SSH pseudo-terminal session |
+The terminal identifiers represent observations from the documented sessions rather than permanently assigned session identifiers.
 
-These observations support successful remote access to the intended Ubuntu Server environment using the intended administrative account.
+### SSH Connection Variables
 
-A pseudo-terminal identifier alone does not universally establish that a session originated through SSH.
-
-Its interpretation depends on the surrounding session context.
-
-### 4.8 SSH Connection Variables
-
-The remote session was further investigated using:
+The SSH connection environment was inspected using:
 
 ```bash
 echo $SSH_CONNECTION
 echo $SSH_CLIENT
 ```
 
-The original documentation includes the following approximate SSH_CONNECTION observation:
+The original documentation includes the following approximate `SSH_CONNECTION` observation:
 
 ```text
 10.0.2.2 51447 10.0.2.15 22
 ```
 
-### SSH_CONNECTION Field Interpretation
+### Connection Field Interpretation
 
-| Field | Approximate Observed Value |
+| Field | Interpretation |
 |---|---|
-| Client address as seen by the guest | `10.0.2.2` |
-| Client source port | `51447` |
-| Server address | `10.0.2.15` |
-| Server port | `22` |
-
-The SSH_CONNECTION variable describes the connection endpoints as observed by the SSH server.
-
-The client address reflects the documented NAT-mediated connection context.
-
-The temporary client source port is distinct from the configured host forwarding port.
-
-| Port | Interpretation |
-|---|---|
-| `51447` | Approximate observed temporary client source port |
-| `2222` | Configured Windows host forwarding port |
+| `10.0.2.2` | Client address observed by the guest SSH server |
+| `51447` | Approximate connection-specific client source port |
+| `10.0.2.15` | Guest server IPv4 address |
 | `22` | Guest SSH destination port |
 
-The exact SSH_CLIENT output was not retained in the original documentation.
+The `SSH_CONNECTION` variable describes the connection endpoints as observed by the SSH server.
 
-The approximate SSH_CONNECTION observation is not presented as a complete packet capture or exact network traffic record.
+Because VirtualBox NAT port forwarding was involved, the guest-observed client address differed from the Windows loopback address used to initiate the connection.
 
-### 4.9 TCP Socket Verification
+The client source port was specific to the observed connection.
 
-The foundational investigation also inspected TCP connections using:
+The exact `SSH_CLIENT` output was not retained.
+
+The approximate connection observation is not represented as a complete packet capture or exact network traffic record.
+
+### TCP Socket Inspection
+
+The documented session inspection also included:
 
 ```bash
 ss -tn
 ```
 
-The original documentation reports observing an established SSH connection.
+This command displays non-listening TCP sockets using numerical address and port information.
 
-The command displays non-listening TCP sockets numerically by default.
+Individual socket states must be interpreted.
 
-It is not restricted exclusively to established connections.
+The command does not exclusively display established TCP connections.
 
-A supplementary established-state filter is:
+A supplementary command for specifically inspecting established TCP connections is:
 
 ```bash
 ss -tn state established
 ```
 
-This additional command illustrates a more specific diagnostic approach.
+### Remote Verification Principles
 
-Its inclusion does not establish execution during the original foundational investigation.
-
-Detailed connection observations are maintained in the [SSH Configuration & Troubleshooting](ssh-configuration-and-troubleshooting.md) document.
+- TCP connectivity does not establish successful SSH authentication.
+- Successful SSH authentication does not establish unrestricted administrative authorization.
+- A remote shell should be verified against the intended hostname and account.
+- Session identifiers and temporary source ports may change between connections.
+- Guest-observed network endpoints may differ from client-side endpoints when NAT is involved.
 
 ---
 
-## 5. SSH Service, Socket & Listener Administration
+## 6. SSH Service, Socket & Listener Administration
 
-### 5.1 SSH Service Administration
+### SSH Service Administration
 
-The foundational system administration activities used the SSH service to demonstrate controlled service inspection, interruption, restoration, and restart.
+The foundational system administration activities included controlled SSH service interruption and restoration.
 
-Relevant commands include:
+The practical activities covered:
+
+- SSH service-state inspection.
+- Associated process inspection.
+- Controlled service shutdown.
+- Inactive service-state verification.
+- Service journal investigation.
+- Service restoration.
+- Service restart.
+- Startup configuration inspection.
+
+Representative commands:
 
 ```bash
 systemctl status ssh
@@ -456,49 +464,28 @@ systemctl is-enabled ssh
 pgrep -a sshd
 ```
 
-These commands inspect different aspects of the SSH environment.
+See [Process & Service Management](../02-system-administration/process-and-service-management.md) for the detailed foundational service administration activities.
 
-| Command | Verification Focus |
+### SSH Service vs. Socket Activation
+
+Ubuntu Server can use systemd socket activation for OpenSSH.
+
+| Component | Purpose |
 |---|---|
-| `systemctl status ssh` | Unit state and associated service information |
-| `systemctl is-active ssh` | Current unit activity |
-| `systemctl is-enabled ssh` | Unit-file enablement state |
-| `pgrep -a sshd` | Matching SSH daemon processes |
+| `ssh.service` | Manages SSH service operation |
+| `ssh.socket` | Manages socket-based activation where configured |
+| TCP listener | Accepts incoming TCP connection attempts |
+| `sshd` | OpenSSH server process |
+| SSH authentication | Establishes the identity of the connecting user |
+| Remote shell | Provides the authenticated administration session |
 
-### 5.2 SSH Service vs. Socket Activation
+Socket activation allows a listening socket to exist independently of a continuously running SSH daemon process.
 
-Depending on the installed OpenSSH and systemd configuration, SSH connections may be accepted through service-managed listening or systemd socket activation.
+An inactive SSH service does not necessarily establish that the SSH endpoint is unavailable when socket activation remains operational.
 
-```mermaid
-flowchart TD
-    A["Incoming SSH Connection"]
-    B{"Configured Activation Model"}
-    C["Service-Managed Listener"]
-    D["Systemd Socket Listener"]
-    E["SSH Service Activation"]
-    F["OpenSSH Connection Processing"]
-    G["SSH Authentication"]
-    H["Remote Session"]
+Similarly, a running service does not independently establish successful remote authentication.
 
-    A --> B
-    B --> C
-    B --> D
-    C --> F
-    D --> E
-    E --> F
-    F --> G
-    G --> H
-```
-
-The diagram represents conceptual activation models.
-
-It does not establish that both models were independently configured and tested during the foundational remote administration exercise.
-
-An inactive SSH service does not necessarily establish that the SSH endpoint is unavailable.
-
-An active socket unit may accept connections and trigger service activation according to the configured activation model.
-
-### 5.3 Service & Socket Inspection
+### Service and Socket Inspection
 
 Relevant diagnostic commands include:
 
@@ -511,31 +498,26 @@ systemctl is-enabled ssh
 systemctl is-enabled ssh.socket
 ```
 
-Service activity, socket activity, and enablement represent distinct administrative conditions.
+Runtime state and startup configuration represent different properties.
 
-An enabled unit is not guaranteed to activate successfully.
+A unit can be active without being enabled, or enabled without currently being active.
 
-A disabled unit may still be activated manually or through another applicable activation mechanism.
+Other units and dependencies may also activate a service.
 
-### 5.4 Listener & Process Inspection
+### Listener and Process Inspection
+
+Relevant diagnostic commands include:
 
 ```bash
-sudo ss -tlnp
+sudo ss -ltnp
 pgrep -a sshd
 ```
 
-| Inspection | Purpose |
-|---|---|
-| Listening TCP sockets | Determine whether an applicable TCP endpoint is listening |
-| Process inspection | Determine whether matching SSH daemon processes exist |
-| Unit-state inspection | Determine the state reported by systemd |
-| Functional SSH testing | Determine whether the intended remote connection succeeds |
+These commands provide complementary information about listening TCP sockets and running SSH processes.
 
-A listening TCP socket does not independently establish successful SSH authentication.
+The absence of a continuously running SSH daemon does not independently establish listener unavailability when socket activation is applicable.
 
-The absence of a continuously running SSH daemon process does not independently establish endpoint unavailability when socket activation is applicable.
-
-### 5.5 SSH Configuration Validation
+### SSH Configuration Validation
 
 Relevant guided and independent troubleshooting activities included SSH daemon configuration validation.
 
@@ -543,91 +525,138 @@ Relevant guided and independent troubleshooting activities included SSH daemon c
 sudo sshd -t
 ```
 
-This command checks SSH daemon configuration validity and host-key sanity.
+The command checks the SSH daemon configuration and performs applicable configuration-related validation.
 
-Successful configuration validation does not independently establish:
+Successful validation does not independently establish:
 
-- Successful service startup.
-- Listener availability.
-- Successful protocol negotiation.
-- Successful user authentication.
-- Comprehensive SSH security hardening.
+- Active SSH service operation.
+- TCP listener availability.
+- Network connectivity.
+- Successful remote authentication.
+- Correct authorization for every user.
 
-Configuration validation should be combined with the applicable service, listener, and functional verification steps.
+The validation result must be considered alongside service state, listener information, and functional connection testing.
 
-### 5.6 Controlled Foundational SSH Service Outage
-
-The foundational system administration exercise included a controlled SSH service interruption.
-
-The documented investigation involved:
-
-- Inspecting the SSH service.
-- Stopping the service from the local administrative environment.
-- Inspecting the resulting service state.
-- Searching for matching SSH daemon processes.
-- Reviewing SSH journal entries.
-- Restoring the service.
-- Inspecting the recovered service and process state.
-
-Relevant commands included:
-
-```bash
-sudo systemctl stop ssh
-systemctl status ssh
-pgrep -a sshd
-journalctl -u ssh -n 10
-sudo systemctl start ssh
-systemctl status ssh
-pgrep -a sshd
-```
-
-The original documentation reports an orderly service termination and subsequent service restoration.
-
-The retained evidence does not independently establish a complete SSH listener outage during this specific exercise.
-
-It also does not establish that a new remote SSH login was immediately performed following this particular service restoration.
-
-Stopping an SSH service does not necessarily terminate every existing remote session.
-
-The resulting behavior depends on the service configuration, process relationships, and applicable activation model.
-
-### 5.7 Distinct SSH Practical Activities
+### Distinct SSH Practical Activities
 
 | Activity | Classification |
 |---|---|
-| Controlled SSH service interruption and restoration | Foundational system administration |
-| Initial SSH connection refusal and successful retry | Foundational remote administration |
-| SSH service and socket troubleshooting procedures | Guided troubleshooting practice |
-| INC-004 SSH and shared-file recovery | Independently completed troubleshooting ticket |
+| Controlled SSH service interruption and restoration | Foundational administration |
+| Initial SSH connection refusal investigation | Foundational remote administration |
+| SSH-related guided troubleshooting exercises | Guided practice |
+| INC-004 SSH and shared-file recovery | Independent troubleshooting ticket |
 
-These activities must remain distinct.
+These activities are separately documented.
 
-Their commands and verification results should not be combined into a single unsupported incident timeline.
+The foundational service shutdown exercise is not represented as proof of a complete SSH listener outage because the socket state during that exercise was not independently established.
 
 ---
 
-## 6. SSH Troubleshooting Methodology
+## 7. Simultaneous Remote Sessions & Live Log Monitoring
 
-### 6.1 Layered Remote Access Investigation
+The remote administration activities included operating two simultaneous SSH sessions to observe controlled application log events.
 
-SSH connectivity depends on multiple infrastructure and application layers.
+### Remote Logging Architecture
 
 ```mermaid
 flowchart TD
-    A["SSH Connection Failure"]
-    B["Inspect Client Command and Destination"]
-    C["Verify Network and Forwarding Configuration"]
+    A["Windows Host"]
+    B["SSH Session 1"]
+    C["SSH Session 2"]
+    D["Live Log Monitoring"]
+    E["Controlled Event Generation"]
+    F["Application Log"]
+    G["New Event Observed"]
+
+    A --> B
+    A --> C
+    B --> D
+    C --> E
+    E --> F
+    F --> D
+    D --> G
+```
+
+Both sessions accessed the same Ubuntu Server environment.
+
+One session monitored the application log while the second generated a controlled log event.
+
+### Session 1 — Live Monitoring
+
+The documented monitoring command was:
+
+```bash
+tail -f logs/application.log
+```
+
+The command was executed using the applicable practice workspace as the working directory.
+
+The `-f` option follows the file and displays newly appended output.
+
+This allows an administrator to observe events as they are written.
+
+### Session 2 — Controlled Event Generation
+
+The second session appended a simulated application error:
+
+```bash
+echo "ERROR Web service health check failed" >> logs/application.log
+```
+
+The `>>` shell redirection operator appends the generated text to the existing file.
+
+The event was deliberately generated for the exercise.
+
+It does not establish that an actual web server or health-check service experienced a failure.
+
+### Functional Verification
+
+| Verification | Result |
+|---|---|
+| First remote SSH session | Established |
+| Second remote SSH session | Established |
+| Live monitoring command | Executed |
+| Controlled application event | Generated |
+| New event observed in monitoring session | Successful |
+| Monitoring command termination | Completed |
+
+The monitoring command was stopped using `Ctrl+C`.
+
+Stopping the monitoring process did not independently establish that the SSH session was disconnected or that the monitored log was deleted.
+
+### Practical Skills Demonstrated
+
+- Operating simultaneous remote administration sessions.
+- Observing application events remotely.
+- Correlating generated events with monitored output.
+- Understanding file-based log monitoring.
+- Separating application behavior from monitoring behavior.
+- Managing foreground processes within a remote shell.
+
+The exercise demonstrates manual live log monitoring rather than implementation of a centralized monitoring or SIEM platform.
+
+See [Logging & Log Analysis](../02-system-administration/logging-and-log-analysis.md) for the supporting foundational logging activities.
+
+---
+
+## 8. SSH Troubleshooting Methodology
+
+The remote administration activities reinforce a layered troubleshooting approach.
+
+```mermaid
+flowchart TD
+    A["Reported SSH Failure"]
+    B["Verify Client and Destination"]
+    C["Inspect Network and NAT Forwarding"]
     D["Test TCP Connectivity"]
-    E["Inspect SSH Service and Socket State"]
-    F["Inspect Applicable TCP Listener"]
-    G["Review Configuration and Journal Evidence"]
-    H["Investigate Protocol and Authentication"]
-    I["Apply Justified Correction"]
-    J["Retest Original SSH Operation"]
-    K{"Functional Remote Access Established?"}
-    L["Investigate Remaining Condition"]
-    M["Verify Remote Identity and Intended Operation"]
-    N["Document Findings and Limitations"]
+    E["Inspect SSH Service and Socket"]
+    F["Inspect Listener and Processes"]
+    G["Review Configuration and Logs"]
+    H["Investigate Authentication"]
+    I["Apply Targeted Correction"]
+    J["Retest Remote Access"]
+    K["Verify Hostname and Account"]
+    L["Document Results"]
 
     A --> B
     B --> C
@@ -639,808 +668,588 @@ flowchart TD
     H --> I
     I --> J
     J --> K
-    K -->|No| L
-    L --> B
-    K -->|Yes| M
-    M --> N
+    K --> L
 ```
 
-The workflow represents a supplementary structured troubleshooting approach.
+The diagram represents a general diagnostic framework.
 
-The exact investigation sequence should depend on the observed symptoms and available evidence.
+The appropriate investigation sequence depends on the reported symptoms and available evidence.
 
-A corrective configuration change is not always required when functionality is restored or the investigation identifies no justified change.
+### Troubleshooting Layers
 
-### 6.2 Client-Side Investigation
-
-Relevant checks include:
-
-- Confirming the intended destination address.
-- Confirming the requested destination port.
-- Confirming the intended remote username.
-- Inspecting SSH client diagnostic output.
-- Testing TCP connectivity to the intended endpoint.
-
-Representative commands:
-
-```powershell
-Test-NetConnection 127.0.0.1 -Port 2222
-ssh -v -p 2222 labadmin@127.0.0.1
-```
-
-### 6.3 Network & Forwarding Investigation
-
-Relevant checks include:
-
-- Guest interface state.
-- Guest IPv4 configuration.
-- Guest routing configuration.
-- VirtualBox network mode.
-- Virtual network adapter connectivity.
-- Host forwarding address.
-- Host forwarding port.
-- Guest forwarding destination.
-- Guest SSH service port.
-- Applicable firewall and access-control conditions.
-
-Representative guest-side commands:
-
-```bash
-ip link
-ip addr
-ip route
-```
-
-A working host-side TCP endpoint does not independently establish that every downstream component is functioning correctly.
-
-### 6.4 Service & Listener Investigation
-
-Relevant commands include:
-
-```bash
-systemctl status ssh
-systemctl status ssh.socket
-systemctl is-active ssh
-systemctl is-active ssh.socket
-pgrep -a sshd
-sudo ss -ltnp 'sport = :22'
-```
-
-The applicable service and socket activation configuration must be considered when interpreting these results.
-
-### 6.5 Configuration & Journal Investigation
-
-Representative commands include:
-
-```bash
-sudo sshd -t
-journalctl -u ssh
-journalctl -u ssh -n 10
-journalctl -u ssh.socket
-```
-
-The commands provide configuration and diagnostic information.
-
-Their inclusion does not establish that every command was executed during every foundational or guided investigation.
-
-Historical errors must be correlated with the affected service, event timestamp, current state, and reported symptom.
-
-The presence of an error message alone does not establish the current root cause.
-
-### 6.6 SSH Failure Interpretation
-
-| Observed Symptom | Potential Investigation Areas |
+| Layer | Investigation Focus |
 |---|---|
-| Connection refused | Destination port, listener availability, forwarding configuration, or active connection rejection |
-| Connection timed out | Reachability, packet filtering, routing, forwarding, or destination availability |
-| Host-key verification failure | Server identity, known-host records, or an unexpected server-key change |
-| Permission denied | Authentication method, username, credentials, or access policy |
-| Connection closed | Service behavior, protocol negotiation, access policy, or session conditions |
-| Remote operation denied | Execution identity, authorization, ownership, permissions, or application policy |
+| Client | SSH command, destination, port, and client diagnostics |
+| Network | Interface addressing, routing, and connectivity |
+| NAT forwarding | Host endpoint and guest destination |
+| Transport | TCP connectivity and listener availability |
+| Service | SSH service and socket state |
+| Configuration | SSH daemon settings and validation |
+| Authentication | Account identity and applicable authentication controls |
+| Authorization | Account permissions and permitted operations |
+| Functional verification | Remote shell and intended administrative activity |
 
-These symptoms identify possible investigation areas rather than definitive root causes.
+### SSH Failure Interpretation
 
-### 6.7 Verification Levels
-
-| Verification Layer | Purpose |
+| Symptom | Relevant Investigation |
 |---|---|
-| Transport connectivity | Establish whether a TCP connection can be made |
-| Service and socket state | Inspect applicable SSH components |
-| Listener availability | Establish whether the expected endpoint is listening |
-| Protocol negotiation | Establish SSH protocol communication |
-| Server identity | Verify the expected SSH host identity |
-| Authentication | Establish acceptance of the intended user authentication |
-| Session verification | Confirm access to the intended remote environment |
-| Authorization | Confirm permission to perform the intended operation |
-| Persistence | Verify required configuration after restart or reboot when applicable |
+| Connection refused | Listener availability, forwarding configuration, or active rejection |
+| Connection timeout | Network reachability, filtering, routing, or unavailable endpoint |
+| Permission denied | Authentication failure or applicable access restrictions |
+| Host key verification failure | Server identity, known host information, or changed host keys |
+| TCP connection succeeds but SSH fails | Protocol negotiation, authentication, or service behavior |
+| SSH login succeeds but file access fails | User identity, ownership, permissions, or other access controls |
 
-Each verification layer establishes a different condition.
+These symptoms guide the investigation rather than independently establishing a definitive root cause.
 
-Successful authentication does not independently establish unrestricted administrative authorization.
+### Verification Levels
 
-Additional diagnostic workflows are documented in the [Linux Troubleshooting Methodology](../documentation/troubleshooting-methodology.md).
+Successful remote administration requires distinguishing between:
+
+1. Network reachability.
+2. TCP connectivity.
+3. SSH protocol negotiation.
+4. Server identity verification.
+5. User authentication.
+6. Remote shell establishment.
+7. Account authorization.
+8. Successful execution of the intended operation.
+
+A successful result at one level does not independently establish successful operation at every subsequent level.
+
+See [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md) for the complete troubleshooting framework.
 
 ---
 
-## 7. Remote Log Observation
+## 9. Independent Troubleshooting Ticket — INC-004
 
-### 7.1 Simultaneous SSH Sessions
+### SSH & Shared File Failure
 
-The foundational logging exercise used two simultaneous SSH sessions connected to the Ubuntu Server environment.
+INC-004 was independently completed within the controlled Ubuntu Server homelab.
 
-The exercise demonstrated how one remote session could monitor a log file while another session generated controlled application log content.
+The ticket involved two separate reported problems:
 
-The practice workspace was:
+- Failed remote SSH access.
+- Failed modification of a shared file.
 
-```text
-/home/labadmin/support-lab/
-```
+The investigation evaluated each symptom independently rather than assuming both problems had a common root cause.
 
-The controlled application log was:
+### SSH Investigation
 
-```text
-/home/labadmin/support-lab/logs/application.log
-```
+The documented findings included:
 
-### 7.2 Monitoring Session
+- Inactive SSH service.
+- Inactive SSH socket.
+- No identified SSH listener.
+- No identified running SSH daemon.
 
-From the practice workspace, the first SSH session executed:
+These findings established the immediate service availability problem.
 
-```bash
-tail -f logs/application.log
-```
+The exact actor or underlying event responsible for the shutdown was not established.
 
-The command displayed existing recent content and continued observing newly appended file content.
+### SSH Corrective Actions
 
-### 7.3 Controlled Event Generation
-
-The second SSH session appended a simulated application error:
-
-```bash
-echo "ERROR Web service health check failed" >> logs/application.log
-```
-
-The original documentation reports that the newly appended message immediately appeared in the monitoring session.
-
-The message was intentionally generated for the controlled exercise.
-
-It does not establish that an actual web-service health-check failure occurred.
-
-### 7.4 Remote Logging Architecture
-
-```mermaid
-flowchart TD
-    A["Windows Host"]
-    B["SSH Session 1"]
-    C["SSH Session 2"]
-    D["tail -f logs/application.log"]
-    E["Append Simulated Application Error"]
-    F["Ubuntu Server Application Log"]
-    G["New Entry Observed in Monitoring Session"]
-
-    A --> B
-    A --> C
-    B --> D
-    C --> E
-    E --> F
-    F --> D
-    D --> G
-```
-
-The workflow illustrates the relationship between remote administrative sessions, controlled log generation, and live observation.
-
-### 7.5 Monitoring Termination
-
-The monitoring operation was subsequently stopped using:
-
-```text
-Ctrl+C
-```
-
-This terminated the foreground monitoring command.
-
-It did not independently establish that the application log was deleted or that the SSH session was disconnected.
-
-### 7.6 Documented Verification
-
-| Verification Area | Documented Result |
-|---|---|
-| Simultaneous SSH sessions | Established |
-| Remote log monitoring | Demonstrated |
-| Controlled application message generation | Completed |
-| Newly appended log content | Observed |
-| Monitoring command termination | Completed |
-
-The exercise demonstrates remote administrative investigation and live log observation.
-
-It does not represent continuous infrastructure monitoring, deployment of an enterprise monitoring platform, or investigation of an actual production application outage.
-
-Additional logging activities are documented in [Logging & Log Analysis](../02-system-administration/logging-and-log-analysis.md).
-
----
-
-## 8. Relationship to Guided Troubleshooting Practice
-
-The foundational remote administration activities provide the technical knowledge supporting subsequent guided troubleshooting exercises.
-
-### 8.1 SSH-Specific Guided Exercises
-
-The original guided practice documentation includes three SSH-specific exercises.
-
-| Guided Exercise | Primary Investigation Area |
-|---|---|
-| SSH Service/Socket Inactive | Service and socket availability |
-| Wrong SSH Port | Client destination port and forwarding configuration |
-| Authentication Failure | SSH authentication and access investigation |
-
-These exercises are part of the broader guided practice collection.
-
-They are not additional independently completed troubleshooting tickets.
-
-### 8.2 Related Guided Service Exercises
-
-Additional guided exercises reinforce SSH-related service administration.
-
-| Guided Exercise | Related Competency |
-|---|---|
-| Service Fails Due to Bad Configuration | Configuration validation and service recovery |
-| Failed SSH Authentication Investigation | Authentication-related log investigation |
-| Historical Service Failure Investigation | Correlation of historical journal evidence |
-| System-Wide Log Investigation | Identification and interpretation of relevant system events |
-
-The guided documentation contains controlled fault conditions, investigation procedures, remediation steps, and expected verification results.
-
-The inclusion of a guided procedure does not independently establish that every command or expected result was retained as actual execution evidence.
-
-### 8.3 Guided Troubleshooting Competencies
-
-The guided exercises reinforce:
-
-- Layered SSH investigation.
-- Service and socket-state inspection.
-- TCP listener verification.
-- Configuration validation.
-- Client destination-port verification.
-- Authentication troubleshooting.
-- Journal investigation.
-- Targeted remediation.
-- Functional remote access verification.
-
-### 8.4 Practical Activity Classifications
-
-| Classification | Scope |
-|---|---|
-| Foundational troubleshooting incidents | Six incidents embedded within the original primary lab activities |
-| Guided practice scenarios | Six scenarios comprising 21 individual troubleshooting exercises |
-| Independent troubleshooting tickets | Six separately documented, independently completed troubleshooting tickets |
-
-The six foundational incidents span the broader Homelab 1 environment.
-
-They are not limited exclusively to remote administration.
-
-[View Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/)
-
----
-
-## 9. Relationship to Independent Troubleshooting Tickets
-
-The foundational remote administration activities provide technical knowledge applied throughout the independent troubleshooting portfolio.
-
-### 9.1 INC-004 — SSH & Shared File Failure
-
-INC-004 investigated two affected operations within the controlled homelab environment:
-
-- Remote SSH connectivity.
-- Shared-file modification.
-
-The documented investigation identified inactive SSH service and socket conditions together with insufficient shared-file group permissions.
-
-### 9.2 SSH Investigation
-
-The original ticket documented:
-
-- Network reachability investigation.
-- SSH service-state inspection.
-- SSH socket-state inspection.
-- SSH daemon process inspection.
-- TCP port 22 listener inspection.
-- SSH journal investigation.
-
-The retained documentation does not establish successful pre-remediation TCP port 22 connectivity.
-
-The service journal indicated an orderly termination rather than an established service crash.
-
-The exact actor or underlying reason responsible for the shutdown was not established.
-
-### 9.3 SSH Recovery
-
-The original ticket documented the following recovery commands:
+The documented corrective commands were:
 
 ```bash
 sudo systemctl start ssh.socket
 sudo systemctl start ssh
 ```
 
-The recovery was investigated using:
+The commands restored the applicable SSH socket and service operation.
+
+### Server-Side Verification
+
+The documented verification included:
+
+- SSH service activity.
+- SSH socket activity.
+- TCP listener availability.
+- SSH daemon process inspection.
+- SSH configuration validation.
+- Startup configuration inspection.
+
+Relevant documented verification commands included:
 
 ```bash
 systemctl is-active ssh
 systemctl is-active ssh.socket
-sudo ss -tlnp | grep ':22'
 sudo sshd -t
-pgrep -a sshd
 systemctl is-enabled ssh
 systemctl is-enabled ssh.socket
 ```
 
-These commands address different aspects of SSH service recovery.
+The exact startup enablement results were not retained.
 
-The enablement checks represent startup configuration inspection.
+A corrective enablement change was not documented.
 
-The original ticket does not establish that a corrective enablement change was required or performed.
+### Remote Access Verification
 
-### 9.4 Functional Remote Access Verification
-
-The Windows host executed:
+The Windows-side functional connection test was:
 
 ```powershell
 ssh -p 2222 labadmin@127.0.0.1
 ```
 
-The original ticket reports successful remote SSH authentication as labadmin.
+Successful remote access was established using `labadmin`.
 
-This establishes functional remote access for the tested account.
+A separate successful SSH login as `junior1` was not established.
 
-It does not independently establish successful SSH authentication as junior1.
+Post-reboot SSH recovery was not independently verified.
 
-### 9.5 Shared-File Permission Investigation
+### Shared-File Permission Investigation
 
-The second affected operation involved:
+The separate file modification failure involved:
 
-```text
-/tmp/shared-team.txt
-```
+| Component | Documented Value |
+|---|---|
+| Affected file | `/tmp/shared-team.txt` |
+| File owner | `root` |
+| Assigned group | `support` |
+| Initial permission mode | `0600` |
+| Affected user | `junior1` |
 
-The affected testing account was:
+The affected user belonged to the intended `support` group.
 
-```text
-junior1
-```
+However, the file did not provide the required group permissions.
 
-The relevant group was:
+The missing group write permission prevented the intended modification under the documented permission model.
 
-```text
-support
-```
+### Shared-File Corrective Actions
 
-The original investigation identified root ownership, support group ownership, and insufficient group read and write permissions.
-
-The documented remediation used:
+The documented commands were:
 
 ```bash
 sudo chmod g+r /tmp/shared-team.txt
 sudo chmod g+w /tmp/shared-team.txt
 ```
 
-The original ticket reports successful file modification as junior1.
+The commands restored group read and write permission without changing the documented owner or assigned group.
 
-The group used in this independent ticket is distinct from the linuxsupport group used in the foundational shared-directory exercise.
+### Permission Transformation
 
-### 9.6 Independent Verification Boundaries
-
-| Verification Area | Documented Result |
+| Stage | Permission Mode |
 |---|---|
-| SSH service restoration | Verified |
-| SSH socket restoration | Verified |
-| SSH listener availability | Verified |
-| SSH configuration validation | Documented |
-| SSH daemon process inspection | Documented |
-| Startup configuration inspection | Documented |
-| Remote SSH authentication as labadmin | Successful |
-| Shared-file modification as junior1 | Successful |
-| Remote SSH authentication as junior1 | Not established |
-| Corrective enablement change | Not documented |
-| Post-reboot SSH verification | Not established |
+| Initial documented mode | `0600` |
+| After adding group read | `0640` |
+| After adding group write | `0660` |
 
-The SSH authentication and shared-file modification tests used different accounts.
+The intermediate and final modes are derived from the documented initial mode and corrective commands.
 
-These verification results must not be merged into a claim that junior1 successfully authenticated remotely.
+Separate intermediate and final permission metadata outputs were not retained.
 
-[View INC-004 — SSH & Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md)
+The permission changes apply to the applicable group permission class rather than exclusively to `junior1`.
 
-### 9.7 Related Independent Troubleshooting Tickets
+### Functional File Access Verification
 
-| Ticket | Related Competency |
-|---|---|
-| [INC-001 — External Connectivity Failure](../04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md) | Network interface, IPv4 routing, gateway reachability, and connectivity investigation |
-| [INC-002 — Shared File Permission Failure](../04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md) | Execution identity, group membership, and authorized file modification |
+The original file modification operation was repeated:
 
-These tickets reinforce technical dependencies relevant to remote administration.
-
-They remain separately documented independent troubleshooting exercises.
-
----
-
-## 10. Technologies, Tools & Verification
-
-### 10.1 Technologies & Platforms
-
-| Technology | Purpose |
-|---|---|
-| Windows 10 | Host operating system |
-| Windows PowerShell | Host-side administrative interface |
-| Oracle VirtualBox | Virtual machine hosting |
-| VirtualBox NAT | Guest network connectivity and port forwarding |
-| Ubuntu Server 24.04 LTS | Remote Linux administration environment |
-| OpenSSH client | Remote SSH connectivity |
-| OpenSSH Server | Remote authentication and session establishment |
-| systemd | Service and socket administration |
-| TCP/IP | Network and transport connectivity |
-| systemd journal | Service and authentication-related investigation |
-
-### 10.2 Windows-Side Diagnostic Commands
-
-| Command | Primary Purpose |
-|---|---|
-| `Test-NetConnection` | Test connectivity to an intended TCP endpoint |
-| `ssh -p` | Specify the SSH destination port |
-| `ssh -v` | Display verbose SSH diagnostic information |
-
-### 10.3 Linux Network & Service Commands
-
-| Command | Primary Purpose |
-|---|---|
-| `ip link` | Inspect network interface state |
-| `ip addr` | Inspect interface addressing |
-| `ip route` | Inspect routing information |
-| `systemctl status` | Inspect unit state and associated information |
-| `systemctl is-active` | Inspect current unit activity |
-| `systemctl is-enabled` | Inspect unit-file enablement state |
-| `pgrep -a` | Identify matching processes and command lines |
-| `ss -tlnp` | Inspect listening TCP sockets and available process information |
-| `ss -tn` | Inspect non-listening TCP sockets numerically |
-| `sshd -t` | Validate SSH daemon configuration and host-key sanity |
-| `journalctl` | Investigate relevant journal entries |
-
-### 10.4 Remote Session Commands
-
-| Command | Primary Purpose |
-|---|---|
-| `hostname` | Display the remote system hostname |
-| `whoami` | Display the current effective username |
-| `who` | Display recorded login sessions |
-| `echo $SSH_CONNECTION` | Display SSH connection endpoint information |
-| `echo $SSH_CLIENT` | Display SSH client connection information |
-
-### 10.5 Remote Logging Commands
-
-| Command | Primary Purpose |
-|---|---|
-| `tail -f` | Observe newly appended file content |
-| `echo` | Generate text output |
-| `>>` | Append command output to a destination |
-| `Ctrl+C` | Normally interrupt the foreground process group |
-
-The command tables summarize relevant tools associated with the foundational, guided, and independent remote administration activities.
-
-They do not establish that every command was executed during every investigation.
-
-Detailed command syntax and execution context are maintained in the [Linux Command Reference](../documentation/command-reference.md).
-
-### 10.6 Foundational Remote Administration Verification
-
-| Verification Area | Documented Result |
-|---|---|
-| VirtualBox NAT port forwarding | Configured |
-| Host forwarding endpoint | TCP 2222 |
-| Guest SSH endpoint | TCP 22 |
-| Initial connection refusal | Investigated |
-| Host-side TCP connectivity | Verified |
-| Guest SSH service activity | Verified |
-| Guest SSH listener availability | Verified |
-| Verbose SSH retry | Successful |
-| Remote authentication as labadmin | Successful |
-| Remote hostname | Verified |
-| Remote execution identity | Verified |
-| Local and remote session identification | Documented |
-| SSH connection information | Inspected |
-| Established SSH connection | Observed |
-| Simultaneous SSH sessions | Demonstrated |
-| Remote application log monitoring | Demonstrated |
-| Controlled application log entry | Observed |
-
-### 10.7 Verification Limitations
-
-The foundational remote administration activities do not independently establish:
-
-- The definitive cause of the initial SSH connection refusal.
-- A specific corrective action responsible for the successful retry.
-- Successful remote authentication for every local user.
-- Successful remote access after every service restart.
-- A complete listener outage during the foundational service interruption.
-- Successful post-reboot SSH access for every practical exercise.
-- Comprehensive SSH security hardening.
-- Internet-facing remote access deployment.
-- Continuous remote infrastructure monitoring.
-
-The detailed technical documentation distinguishes the observed results from supplementary diagnostic guidance.
-
----
-
-## 11. Confidentiality, Integrity & Availability
-
-Remote administration introduces security and availability considerations that must be evaluated according to the intended environment.
-
-### 11.1 Confidentiality
-
-Recommended administrative safeguards include:
-
-- Protect administrative credentials.
-- Protect private authentication material.
-- Restrict remote access to authorized users.
-- Verify the intended SSH server identity.
-- Avoid unnecessary exposure of remote access endpoints.
-- Review SSH diagnostic output before external publication.
-- Protect sensitive configuration and log content.
-- Use appropriate authentication mechanisms.
-- Avoid disclosing unnecessary system or network information.
-
-SSH provides encrypted communication when correctly established.
-
-Encrypted transport does not independently establish that the remote endpoint is trusted or that every administrative operation is authorized.
-
-### 11.2 Integrity
-
-Recommended administrative safeguards include:
-
-- Verify the intended remote system.
-- Confirm the intended execution identity.
-- Inspect the relevant SSH configuration before modification.
-- Preserve appropriate configuration copies.
-- Validate configuration changes.
-- Avoid unnecessary permission expansion.
-- Investigate unexpected host-key changes.
-- Apply targeted and authorized corrective actions.
-- Preserve relevant troubleshooting evidence.
-- Document observed results accurately.
-
-A host-key warning should not be bypassed without establishing the reason for the unexpected identity condition.
-
-### 11.3 Availability
-
-Recommended administrative safeguards include:
-
-- Maintain an appropriate console or recovery path.
-- Consider existing remote sessions before changing SSH configuration.
-- Inspect service and socket dependencies.
-- Validate configuration before disruptive changes.
-- Avoid unnecessary service restarts.
-- Verify listener availability.
-- Retest remote authentication.
-- Verify required startup configuration.
-- Verify post-reboot functionality when persistence is required.
-
-The VirtualBox console provides a separate administrative access path within the controlled homelab.
-
-This is particularly useful when troubleshooting remote access failures.
-
-### 11.4 Remote Access Exposure
-
-The documented VirtualBox forwarding endpoint uses:
-
-```text
-127.0.0.1:2222
+```bash
+echo "hello world" >> /tmp/shared-team.txt
 ```
 
-This configuration demonstrates host-local forwarding rather than an intentionally internet-facing SSH deployment.
+The original ticket documents successful execution of the append operation as `junior1`.
 
-Using a nondefault host forwarding port does not independently provide strong authentication or comprehensive security protection.
+The resulting file contents were inspected using:
 
-NAT and port forwarding are not substitutes for appropriate host and guest security controls.
+```bash
+cat /tmp/shared-team.txt
+```
 
-### 11.5 Security Scope
+Successful content inspection was documented.
 
-The remote administration documentation reinforces security-aware administrative practices.
+The complete resulting file contents and a separate identification of the account performing the content inspection were not retained.
 
-The original foundational activities do not independently establish completed practical implementation of:
+### Independent Verification Results
 
-- SSH key-based authentication.
-- SCP file-transfer workflows.
-- rsync file-transfer or synchronization workflows.
-- Multi-factor authentication.
-- Centralized authentication.
-- Enterprise remote access management.
-- Comprehensive SSH daemon hardening.
-- Internet-facing SSH security controls.
+| Verification | Documented Outcome |
+|---|---|
+| SSH service restoration | Successful |
+| SSH socket restoration | Successful |
+| SSH listener restoration | Successful |
+| Remote authentication as `labadmin` | Successful |
+| Shared-file modification as `junior1` | Successful |
+| Resulting file content inspection | Successful |
+| Remote authentication as `junior1` | Not separately established |
+| Final file permission metadata | Not retained |
+| Corrective service enablement change | Not documented |
+| Post-reboot SSH verification | Not established |
 
-These technologies and safeguards should not be presented as completed practical competencies without supporting evidence.
+### Final Ticket Assessment
 
-The security considerations in this section represent documented principles and recommended administrative safeguards rather than a claim that every safeguard was implemented.
+**Status: Resolved within tested scope.**
+
+SSH access was restored and verified using `labadmin`.
+
+Shared-file modification was restored and verified using `junior1`.
+
+A separate successful SSH login as `junior1` would be required to establish complete recovery of that user's reported remote-access problem.
+
+The ticket demonstrates independent multi-fault investigation, service and socket troubleshooting, targeted permission correction, and separate functional verification.
+
+See [INC-004 — SSH & Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md) for the complete independent troubleshooting investigation.
 
 ---
 
-## 12. Technical Skills Demonstrated
+## 10. Relationship to Guided and Independent Troubleshooting
 
-### 12.1 Practical Remote Administration Competencies
+The foundational remote administration activities established practical knowledge applied during subsequent guided and independent troubleshooting exercises.
 
-| Technical Domain | Practical Competency |
+### Troubleshooting Classification
+
+| Activity Category | Completed |
+|---|---:|
+| Foundational troubleshooting incidents | 6 |
+| Guided practice scenarios | 6 |
+| Individual exercises within guided scenarios | 21 |
+| Independent troubleshooting tickets | 6 |
+
+The 21 individual guided exercises are contained within the six guided practice scenarios.
+
+They are not additional independent troubleshooting tickets.
+
+All six independent troubleshooting tickets were completed independently within the controlled homelab environment.
+
+### Independent Troubleshooting Portfolio
+
+| Ticket | Relevant Technical Focus |
 |---|---|
-| Virtual networking | VirtualBox NAT port forwarding |
-| Remote connectivity | Windows-to-Linux SSH access |
-| TCP/IP troubleshooting | Host and guest endpoint investigation |
-| Transport diagnostics | TCP connectivity testing |
-| Linux administration | Remote command-line administration |
-| Service investigation | SSH service-state inspection |
-| Socket investigation | SSH socket and activation-state inspection |
-| Listener diagnostics | TCP listener inspection |
-| Process investigation | SSH daemon process identification |
-| SSH troubleshooting | Verbose connection diagnostics |
-| Authentication verification | Successful remote login as the intended tested account |
-| Session verification | Remote hostname and execution identity inspection |
-| Connection analysis | SSH endpoint and source-port interpretation |
-| Socket analysis | Listening and non-listening TCP socket interpretation |
-| Remote log observation | Simultaneous SSH sessions and live log investigation |
-| Structured troubleshooting | Layered investigation and functional retesting |
-| Technical documentation | Documented commands, findings, and verification results |
+| [INC-001 — External Connectivity Failure](../04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md) | Network configuration and connectivity |
+| [INC-002 — Shared File Permission Failure](../04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md) | Linux permissions and account access |
+| [INC-003 — Scheduled Task Failure](../04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md) | Cron and automated task execution |
+| [INC-004 — SSH & Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md) | SSH service, socket, and filesystem permissions |
+| [INC-005 — Scheduled Log Update Failure](../04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md) | Scheduled execution and log output |
+| [INC-006 — Application Logging Failure](../04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md) | Application logging and system diagnostics |
 
-The service, socket, and configuration investigation competencies include the applicable foundational, guided, and independent activities documented within the broader homelab.
+INC-004 directly applies the remote administration competencies developed during the foundational lab.
 
-Their verification boundaries remain specific to the corresponding exercise or ticket.
+The remaining independent tickets demonstrate related Linux administration and troubleshooting capabilities.
 
-### 12.2 Supporting Security Knowledge
-
-The remote administration activities also reinforce:
-
-- Remote access exposure considerations.
-- Authentication and authorization distinctions.
-- SSH server identity verification.
-- Least-privilege principles.
-- Sensitive-data protection.
-- Configuration change safety.
-- Service availability considerations.
-- Evidence preservation.
-- Targeted and authorized remediation.
-
-These represent supporting security knowledge and security-aware administrative practices.
-
-They do not establish implementation of a comprehensive remote access security framework.
-
-### 12.3 Professional Relevance
-
-The practical activities reinforce foundational competencies relevant to:
-
-- Network Operations Center technician roles.
-- Linux technical support.
-- Remote technical support.
-- Application support.
-- Linux web hosting support.
-- IT infrastructure support.
-- Junior Linux system administration.
-
-The section demonstrates practical familiarity with remote Linux access, TCP connectivity investigation, SSH service diagnostics, session verification, and remote log observation.
-
-These competencies were developed within a controlled homelab environment rather than through production infrastructure administration.
+See [Guided Practice Scenarios](../04-troubleshooting/guided-practice/README.md) and [Troubleshooting Overview](../04-troubleshooting/README.md) for the complete troubleshooting portfolio.
 
 ---
 
-## 13. Documentation, Evidence & Section Status
+## 11. Representative Diagnostic Commands
 
-### 13.1 Primary Documentation Source
+### Windows-Side Remote Administration
 
-| Attribute | Details |
+| Command | Purpose |
 |---|---|
-| Source | Lab-1 Primary Lab Document |
-| Environment | Controlled Ubuntu Server homelab |
-| Documentation scope | SSH connectivity, remote administration, troubleshooting, and verification |
-| Technical documents | 1 |
-| Evidence type | Documented commands, reported observations, and verification results |
+| `ssh -p 2222 labadmin@127.0.0.1` | Establish the remote SSH connection |
+| `ssh -v` | Enable verbose SSH client diagnostics |
+| `Test-NetConnection` | Test connectivity to a specified TCP endpoint |
 
-### 13.2 Supporting Documentation Sources
+### Linux Network and Listener Diagnostics
 
-The remote administration documentation is additionally supported by:
+| Command | Purpose |
+|---|---|
+| `ip addr` | Inspect interface addressing |
+| `ip link` | Inspect interface state |
+| `ip route` | Inspect routing information |
+| `ss -ltnp` | Inspect listening TCP sockets and processes |
+| `ss -tn` | Inspect non-listening TCP sockets |
+| `ping` | Test applicable IP reachability |
+
+### SSH Service and Socket Diagnostics
+
+| Command | Purpose |
+|---|---|
+| `systemctl status ssh` | Inspect SSH service status |
+| `systemctl status ssh.socket` | Inspect SSH socket status |
+| `systemctl is-active` | Inspect runtime unit state |
+| `systemctl is-enabled` | Inspect unit enablement |
+| `pgrep -a sshd` | Identify matching SSH daemon processes |
+| `sudo sshd -t` | Validate SSH daemon configuration |
+| `journalctl -u ssh` | Inspect SSH service journal entries |
+| `journalctl -u ssh.socket` | Inspect SSH socket journal entries |
+
+### Remote Session Verification
+
+| Command | Purpose |
+|---|---|
+| `hostname` | Identify the remote system |
+| `whoami` | Identify the current account |
+| `who` | Inspect recorded login sessions |
+| `id` | Inspect user and group identities |
+| `echo $SSH_CONNECTION` | Inspect SSH connection endpoints |
+| `echo $SSH_CLIENT` | Inspect SSH client connection information |
+
+### Logging and Permission Diagnostics
+
+| Command | Purpose |
+|---|---|
+| `tail -f` | Observe newly appended log entries |
+| `grep` | Filter relevant text |
+| `cat` | Inspect file contents |
+| `ls -l` | Inspect file ownership and permissions |
+| `chmod` | Modify filesystem permission bits |
+| `getent group` | Inspect group information |
+
+These commands summarize relevant diagnostic capabilities.
+
+Some entries represent general command syntax or supplementary diagnostic options rather than exact commands retained from every original exercise.
+
+See [Linux Command Reference](../documentation/command-reference.md) for additional command documentation.
+
+---
+
+## 12. Security & Operational Considerations
+
+SSH provides encrypted remote communication and supports secure administrative access when appropriately configured.
+
+The practical activities reinforce the importance of evaluating remote access across confidentiality, integrity, and availability.
+
+### Confidentiality
+
+- Use encrypted protocols for remote administration.
+- Protect administrative credentials.
+- Verify the identity of the remote SSH server.
+- Restrict remote access to intended network endpoints.
+- Avoid exposing unnecessary connection and authentication information.
+- Review diagnostic output before public disclosure.
+
+### Integrity
+
+- Validate SSH configuration before applicable changes.
+- Apply targeted permission corrections.
+- Preserve appropriate file ownership.
+- Verify the identity of the account performing an operation.
+- Confirm that corrective actions restore the intended functionality.
+- Avoid unnecessary unrestricted permission changes.
+
+### Availability
+
+- Inspect both service and socket activation states.
+- Verify TCP listener availability.
+- Evaluate dependencies before interrupting administrative services.
+- Maintain an alternative management path where practical.
+- Retest remote access after service recovery.
+- Distinguish current service recovery from persistent startup configuration.
+
+These considerations represent applicable operational principles and lessons.
+
+They are not represented as a comprehensive production security hardening or compliance implementation.
+
+### Practical Implementation Boundaries
+
+| Capability | Homelab 1 Classification |
+|---|---|
+| SSH remote administration | Completed |
+| NAT port forwarding | Completed |
+| SSH connectivity troubleshooting | Completed |
+| SSH service and socket diagnostics | Completed |
+| Remote session verification | Completed |
+| Simultaneous SSH sessions | Completed |
+| SSH key-based authentication | Practical completion not established |
+| SCP file transfers | Practical completion not established |
+| SFTP file transfers | Practical completion not established |
+| rsync synchronization | Practical completion not established |
+| Comprehensive SSH hardening | Practical completion not established |
+| Multifactor authentication | Practical completion not established |
+
+These classifications apply specifically to the retained Homelab 1 remote administration documentation.
+
+They do not establish the completion status of related technologies demonstrated in separate homelab projects.
+
+---
+
+## 13. Technical Skills Demonstrated
+
+### Remote Linux Administration
+
+- OpenSSH client operation.
+- Remote Linux shell administration.
+- Remote system identification.
+- Remote account verification.
+- SSH connection endpoint inspection.
+- Simultaneous remote session management.
+
+### Networking and Connectivity
+
+- VirtualBox NAT networking.
+- NAT port-forwarding configuration.
+- Host and guest endpoint interpretation.
+- TCP connectivity testing.
+- TCP listener inspection.
+- Layered network and service diagnostics.
+
+### Linux Service Administration
+
+- SSH service-state inspection.
+- SSH socket-state inspection.
+- Systemd service and socket administration.
+- Runtime state and startup configuration interpretation.
+- SSH daemon process inspection.
+- SSH configuration validation.
+- Service recovery verification.
+
+### Logging and Monitoring
+
+- Remote application log inspection.
+- Live file-based log monitoring.
+- Simultaneous event generation and observation.
+- System journal investigation.
+- Diagnostic evidence correlation.
+
+### Structured Troubleshooting
+
+- SSH connection failure investigation.
+- Client-side and server-side fault isolation.
+- Multi-fault investigation.
+- Targeted corrective actions.
+- User-specific functional verification.
+- Filesystem permission troubleshooting.
+- Technical documentation.
+- Evidence limitation assessment.
+
+---
+
+## 14. Professional Relevance
+
+The completed activities demonstrate foundational competencies relevant to:
+
+- Network Operations Center (NOC) Technician or Analyst.
+- Linux Support Engineer.
+- Technical Support Engineer.
+- Application Support Analyst.
+- IT Infrastructure Support.
+- Junior Linux System Administrator.
+
+Relevant operational responsibilities include:
+
+- Investigating failed remote administration connections.
+- Verifying network and service availability.
+- Diagnosing SSH connectivity and authentication problems.
+- Inspecting Linux services and listening ports.
+- Supporting user access and filesystem permissions.
+- Monitoring application logs remotely.
+- Restoring affected services.
+- Verifying corrective actions.
+- Documenting technical troubleshooting tickets.
+
+The independently completed INC-004 ticket demonstrates the application of multiple technical domains within a single troubleshooting investigation.
+
+It also demonstrates the importance of maintaining separate diagnostic paths when multiple symptoms are reported.
+
+---
+
+## 15. Documentation & Evidence
+
+The remote administration documentation is based on the original written Homelab 1 records.
+
+### Primary Sources
+
+- Lab-1 Primary Lab Document.
+- Lab-1 Troubleshooting Scenarios Portfolio.
+
+### Supporting Sources
 
 - Lab-1 Linux Command Reference.
 - Lab-1 Linux Concepts, Command Understanding & Extensions.
 - Lab-1 Guided Practice Scenarios.
-- (DailyReview)Lab-1 Troubleshooting-Scenarios-Portfolio-REVISED.
-- (DailyReview)Lab-1 Linux Troubleshooting Quick reference & Decision Guide.
+- Lab-1 Linux Troubleshooting Quick Reference & Decision Guide.
 
-The Primary Lab Document establishes the foundational remote administration activities.
+The supporting technical Markdown documents consolidate relevant procedures, recorded observations, corrective actions, verification results, and technical explanations.
 
-The supporting documents provide command explanations, conceptual knowledge, guided troubleshooting procedures, independent troubleshooting tickets, and structured diagnostic workflows.
+### Evidence Classification
 
-### 13.3 Evidence Classification
-
-The technical documentation distinguishes:
-
-- Documented command execution.
-- Reported command output.
-- Reported observations.
-- Approximate connection information.
-- Derived technical findings.
-- Reconstructed command examples.
-- Supplementary diagnostic recommendations.
-- Expected results.
-- Verification limitations.
-
-Architecture diagrams and troubleshooting workflows are explanatory representations rather than original terminal captures or packet captures.
-
-The documentation does not claim the availability of a complete screenshot collection, original shell-history export, or raw terminal transcript.
-
-### 13.4 Source Consistency
-
-The host operating system is identified as Windows 10, consistent with the original primary lab environment documentation.
-
-Ubuntu Server is identified as version 24.04 LTS because the exact point release is not consistently established in the original documentation.
-
-The guest IPv4 address represents the observed DHCP assignment.
-
-Permanent DHCP reservation status is not established.
-
-The SSH_CONNECTION values are presented as approximate documented observations rather than exact retained network traffic records.
-
-### 13.5 Scope & Limitations
-
-The remote administration activities do not independently establish:
-
-- Production remote infrastructure administration.
-- Enterprise remote access management.
-- Internet-facing SSH deployment.
-- Comprehensive SSH hardening.
-- SSH key-based authentication implementation.
-- Completed SCP or rsync workflows.
-- Multi-factor authentication implementation.
-- Centralized identity management.
-- Continuous infrastructure monitoring.
-- Deployment of an enterprise monitoring platform.
-- Complete root-cause certainty for every connection failure.
-- Successful authentication for every local account.
-- Execution of every supplementary diagnostic command.
-- Implementation of every recommended operational safeguard.
-
-The documented activities establish foundational remote Linux administration and SSH troubleshooting experience within a controlled homelab environment.
-
-### 13.6 Section Status
-
-| Component | Status |
+| Content | Evidence Basis |
 |---|---|
-| VirtualBox NAT port forwarding | Completed |
-| Host-side SSH connectivity configuration | Completed |
-| Initial SSH connection-refusal investigation | Completed |
-| Host-side TCP connectivity testing | Verified |
-| Guest SSH service inspection | Completed |
-| Guest SSH listener inspection | Completed |
-| Verbose SSH connection diagnostics | Completed |
-| Remote authentication as labadmin | Verified |
-| Remote system identification | Verified |
-| Remote execution identity | Verified |
-| Local and remote session identification | Completed |
-| SSH connection variable inspection | Completed |
-| TCP socket inspection | Completed |
-| Simultaneous SSH sessions | Demonstrated |
-| Remote application log monitoring | Completed |
-| Controlled application log entry observation | Verified |
-| Technical documentation | Prepared |
+| NAT port forwarding | Documented configuration |
+| Initial SSH connection refusal | Documented symptom |
+| Windows TCP connectivity | Documented test result |
+| Guest SSH service and listener | Documented observations |
+| Successful SSH connection | Documented remote session |
+| Remote hostname and account | Documented command results |
+| SSH connection endpoints | Approximate recorded observation |
+| Simultaneous SSH sessions | Documented practical activity |
+| Live application log monitoring | Documented event observation |
+| INC-004 corrective actions | Independent troubleshooting ticket |
+| INC-004 remote access recovery | Documented functional verification |
+| INC-004 shared-file recovery | Documented user-specific verification |
+| Derived permission modes | Interpretation of documented commands |
+| Architecture diagrams | Reconstructed technical representations |
+| Supplementary commands | Additional diagnostic guidance |
 
-The foundational remote administration activities establish the practical SSH connectivity and troubleshooting knowledge supporting subsequent Linux administration, guided troubleshooting practice, and independently completed troubleshooting tickets.
+Homelab 1 does not contain a dedicated screenshot or packet capture portfolio.
 
-**Classification: Foundational Linux Remote Administration & SSH Troubleshooting.**
+The documentation relies primarily on written technical records, recorded command results, configuration information, troubleshooting observations, and verification outcomes.
+
+Approximate observations, reconstructed diagrams, derived configuration states, and supplementary commands are identified accordingly.
 
 ---
 
-## Repository Navigation
+## 16. Project Status
 
-### Remote Administration Documentation
+| Component | Status |
+|---|---|
+| Ubuntu Server remote administration | Operational |
+| VirtualBox NAT port forwarding | Configured |
+| Windows-to-Ubuntu SSH connectivity | Verified |
+| Remote authentication as `labadmin` | Verified |
+| Remote system identification | Verified |
+| Remote account identification | Verified |
+| SSH connection endpoint inspection | Completed |
+| Foundational SSH service administration | Completed |
+| SSH socket troubleshooting | Completed |
+| Simultaneous SSH sessions | Verified |
+| Live application log monitoring | Verified |
+| Independent INC-004 investigation | Completed |
+| INC-004 SSH recovery | Verified as `labadmin` |
+| INC-004 shared-file recovery | Verified as `junior1` |
+| Supporting technical documentation | Completed |
+| Independent troubleshooting tickets | 6 of 6 completed |
+
+The completed remote administration activities established a functional SSH management environment and provided practical experience investigating Linux service availability, remote connectivity, and user access problems.
+
+---
+
+## Scope & Limitations
+
+This project represents practical remote Linux administration within a controlled virtualized homelab.
+
+It does not represent professional production infrastructure administration.
+
+The exact underlying cause of the initial SSH connection refusal was not conclusively established.
+
+The successful verbose SSH retry does not independently establish that verbose mode corrected the original problem.
+
+The approximate SSH connection endpoint observation is not presented as a complete packet capture or exact traffic record.
+
+The exact SSH socket state during the initial foundational connection refusal was not retained.
+
+The foundational SSH service interruption does not independently establish a complete listener outage.
+
+The simulated application error used during remote log monitoring does not establish an actual application failure.
+
+INC-004 established successful remote SSH access as `labadmin` and successful shared-file modification as `junior1`.
+
+A separate successful remote SSH login as `junior1` was not established.
+
+The final shared-file permission mode is derived from the documented initial state and corrective commands rather than separately retained metadata output.
+
+A corrective SSH enablement change and post-reboot SSH verification were not documented for INC-004.
+
+SSH key authentication, SCP, SFTP, rsync, multifactor authentication, and comprehensive SSH hardening are not represented as verified practical implementations within this section.
+
+Dedicated screenshots, packet captures, and complete raw terminal histories are not retained for this foundational lab.
+
+Technical findings are presented within the scope of the original written records and documented verification results.
+
+---
+
+## Related Documentation
 
 - [SSH Configuration & Troubleshooting](ssh-configuration-and-troubleshooting.md)
-
-### Additional Repository Sections
-
-- [Main Repository](../README.md)
-- [Server Deployment](../01-server-deployment/)
-- [System Administration](../02-system-administration/)
-- [Troubleshooting](../04-troubleshooting/)
-- [Guided Troubleshooting Practice](../04-troubleshooting/guided-practice/)
-- [Independently Completed Troubleshooting Tickets](../04-troubleshooting/completed-incidents/)
+- [Server Deployment & Configuration](../01-server-deployment/README.md)
+- [Network Configuration](../01-server-deployment/network-configuration.md)
+- [System Administration](../02-system-administration/README.md)
+- [Process & Service Management](../02-system-administration/process-and-service-management.md)
+- [Users, Groups & Permissions](../02-system-administration/users-groups-and-permissions.md)
+- [Logging & Log Analysis](../02-system-administration/logging-and-log-analysis.md)
+- [Guided Practice Scenarios](../04-troubleshooting/guided-practice/README.md)
+- [Troubleshooting Overview](../04-troubleshooting/README.md)
+- [INC-004 — SSH & Shared File Failure](../04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md)
 - [Linux Command Reference](../documentation/command-reference.md)
 - [Troubleshooting Methodology](../documentation/troubleshooting-methodology.md)
+- [Main Repository README](../README.md)
