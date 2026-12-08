@@ -8,7 +8,9 @@ The project uses Ubuntu Server running in Oracle VirtualBox to develop practical
 
 The primary focus is understanding system behavior, collecting diagnostic evidence, isolating technical faults, implementing targeted corrective actions, and verifying functionality.
 
-The project demonstrates practical competencies relevant to Network Operations Center (NOC), Linux technical support, application support, infrastructure operations, and junior Linux system administration roles.
+This project demonstrates practical competencies relevant to Network Operations Center (NOC), Linux technical support, application support, infrastructure operations, and junior Linux system administration roles.
+
+---
 
 ## Project Highlights
 
@@ -21,39 +23,65 @@ The project demonstrates practical competencies relevant to Network Operations C
 | Foundational troubleshooting | 6 documented troubleshooting incidents |
 | Guided troubleshooting | 6 scenarios comprising 21 individual exercises |
 | Independent troubleshooting | 6 independently completed troubleshooting tickets |
-| Technical documentation | 25 Markdown documents, including troubleshooting tickets and technical references |
+| Multi-fault troubleshooting | 3 independent investigations involving multiple fault conditions |
+| Technical documentation | 26 Markdown documents, including 7 READMEs |
 | Operational security | Confidentiality, integrity, and availability considerations |
 
 ---
 
-## 1. Independent Troubleshooting Tickets
+## Quick Navigation
+
+| Project Section | Description |
+|---|---|
+| [Independently Completed Troubleshooting Tickets](04-troubleshooting/completed-incidents/README.md) | Six independent technical investigations |
+| [Server Deployment & Configuration](01-server-deployment/README.md) | Virtual machine deployment, networking, and system baseline |
+| [System Administration](02-system-administration/README.md) | Linux services, permissions, storage, packages, scheduling, and logs |
+| [Remote Administration](03-remote-administration/README.md) | SSH configuration, connectivity, and remote diagnostics |
+| [Troubleshooting Portfolio](04-troubleshooting/README.md) | Foundational, guided, and independent troubleshooting |
+| [Guided Troubleshooting Practice](04-troubleshooting/guided-practice/README.md) | Six guided scenarios containing 21 exercises |
+| [Linux Command Reference](documentation/command-reference.md) | Linux administration and diagnostic commands |
+| [Troubleshooting Methodology](documentation/troubleshooting-methodology.md) | Structured investigation and functional verification |
+
+---
+
+## 1. Independent Troubleshooting Portfolio
 
 Six troubleshooting tickets were independently completed between August 31 and September 2, 2026.
 
-Each ticket documents a controlled technical problem involving symptom reproduction, diagnostic investigation, evidence collection, fault isolation, targeted remediation, and functional verification.
+Each ticket documents a controlled technical problem involving diagnostic investigation, evidence collection, fault isolation, targeted remediation, and functional verification.
 
-These investigations represent independently completed homelab activities rather than production support cases.
+These investigations demonstrate the independent application of Linux administration and troubleshooting knowledge.
+
+They represent controlled homelab activities rather than production support cases.
 
 ### Independent Troubleshooting Ticket Index
 
-| Ticket | Technical Investigation | Completed |
-|---|---|---|
-| INC-001 | [External Connectivity Failure](04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md) | August 31, 2026 |
-| INC-002 | [Shared File Permission Failure](04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md) | August 31, 2026 |
-| INC-003 | [Scheduled Task Failure](04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md) | September 1, 2026 |
-| INC-004 | [SSH & Shared File Failure](04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md) | September 1, 2026 |
-| INC-005 | [Scheduled Log Update Failure](04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md) | September 2, 2026 |
-| INC-006 | [Application Logging Failure](04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md) | September 2, 2026 |
+| Ticket | Technical Investigation |
+|---|---|
+| [INC-001 — External Connectivity Failure](04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md) | IPv4 routing and external connectivity |
+| [INC-002 — Shared File Permission Failure](04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md) | Linux permissions and access control |
+| [INC-003 — Scheduled Task Failure](04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md) | Cron service and scheduled execution |
+| [INC-004 — SSH & Shared File Failure](04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md) | SSH availability and filesystem permissions |
+| [INC-005 — Scheduled Log Update Failure](04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md) | Scheduler availability and destination ownership |
+| [INC-006 — Application Logging Failure](04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md) | Inode exhaustion, directory ownership, and scheduling |
+
+[View Complete Independent Troubleshooting Portfolio](04-troubleshooting/completed-incidents/README.md)
+
+---
 
 ### INC-001 — External Connectivity Failure
 
-**Classification:** Independently completed troubleshooting ticket.
+**Completion date:** August 31, 2026.
 
 **Technical focus:** IPv4 routing and external network connectivity.
 
 Investigated an external IPv4 connectivity failure involving a missing default route.
 
-The Ubuntu Server retained its IPv4 address and directly connected subnet route. The VirtualBox NAT gateway remained reachable with 0% packet loss, while external connectivity testing returned `Network is unreachable`.
+The Ubuntu Server retained its IPv4 address and directly connected subnet route. The VirtualBox NAT gateway remained reachable, while external connectivity testing returned:
+
+```text
+Network is unreachable
+```
 
 Restored the missing runtime default route:
 
@@ -61,17 +89,27 @@ Restored the missing runtime default route:
 sudo ip route add default via 10.0.2.2 dev enp0s3
 ```
 
-**Verification:** The routing table was inspected, gateway connectivity was retested, and external IPv4 ICMP connectivity to `8.8.8.8` was restored.
+**Verification:**
 
-**Verification boundary:** DNS functionality, persistent route configuration, post-reboot connectivity, and the underlying reason for the missing route were not independently established.
+- Inspected the resulting routing table.
+- Retested gateway connectivity.
+- Verified external IPv4 ICMP connectivity to `8.8.8.8`.
 
-[View Complete INC-001 Troubleshooting Ticket](04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md)
+**Outcome:** Runtime external IPv4 connectivity restored.
+
+**Skills demonstrated:** Network configuration inspection, routing table interpretation, default gateway troubleshooting, and connectivity verification.
+
+**Verification limitation:** Persistent route configuration, DNS functionality, and post-reboot connectivity were not independently established.
+
+[View Complete INC-001 Ticket](04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md)
+
+---
 
 ### INC-002 — Shared File Permission Failure
 
-**Classification:** Independently completed troubleshooting ticket.
+**Completion date:** August 31, 2026.
 
-**Technical focus:** Linux identity, ownership, and file permissions.
+**Technical focus:** Linux identity, ownership, and filesystem permissions.
 
 Investigated a shared-file modification failure affecting the `junior1` account.
 
@@ -79,12 +117,11 @@ The affected account belonged to the intended `support` group, but the shared fi
 
 | Attribute | Before | After |
 |---|---|---|
-| File | `/tmp/shared-team.txt` | `/tmp/shared-team.txt` |
 | Ownership | `root:support` | `root:support` |
 | Permission mode | `0640` | `0660` |
 | Group write access | Unavailable | Available |
 
-Applied the targeted permission correction:
+Applied a targeted permission correction:
 
 ```bash
 sudo chmod g+w /tmp/shared-team.txt
@@ -92,17 +129,23 @@ sudo chmod g+w /tmp/shared-team.txt
 
 **Verification:** Successfully repeated the original file modification as `junior1` and verified the appended content.
 
+**Outcome:** Shared-file modification restored.
+
+**Skills demonstrated:** User identity verification, group membership analysis, filesystem permissions, and targeted access-control remediation.
+
 The correction preserved the existing ownership and group membership while granting the required write access to eligible members of the owning group.
 
-[View Complete INC-002 Troubleshooting Ticket](04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md)
+[View Complete INC-002 Ticket](04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md)
+
+---
 
 ### INC-003 — Scheduled Task Failure
 
-**Classification:** Independently completed troubleshooting ticket.
+**Completion date:** September 1, 2026.
 
 **Technical focus:** Cron, service availability, and scheduled execution.
 
-Investigated scheduled tasks that were no longer executing.
+Investigated a scheduled task that was no longer generating its expected output.
 
 The investigation identified:
 
@@ -118,17 +161,28 @@ sudo systemctl start cron
 sudo systemctl enable cron
 ```
 
-**Verification:** Cron activity, process availability, and enablement were verified. The original documentation also reports automatically generated timestamps during a scheduled test.
+**Verification:**
 
-**Verification boundary:** The retained crontab example contains a leading comment marker. The exact installed active entry and post-reboot execution were not established.
+- Verified active cron service.
+- Verified process availability.
+- Verified startup enablement.
+- Observed scheduled timestamps as reported in the original documentation.
 
-[View Complete INC-003 Troubleshooting Ticket](04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md)
+**Outcome:** Scheduler restored, with automatic scheduled output reported.
+
+**Skills demonstrated:** Systemd service administration, process inspection, cron troubleshooting, journal investigation, and scheduled output verification.
+
+**Verification limitation:** The exact installed active crontab entry and post-reboot execution were not established. The retained crontab example contains a leading comment marker.
+
+[View Complete INC-003 Ticket](04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md)
+
+---
 
 ### INC-004 — SSH & Shared File Failure
 
-**Classification:** Independently completed troubleshooting ticket.
+**Completion date:** September 1, 2026.
 
-**Technical focus:** SSH availability and Linux file authorization.
+**Technical focus:** SSH availability, Linux file authorization, and multi-fault troubleshooting.
 
 Investigated two separately affected operations:
 
@@ -137,14 +191,14 @@ Investigated two separately affected operations:
 
 The investigation identified inactive SSH service and socket conditions, together with insufficient group permissions on `/tmp/shared-team.txt`.
 
-Restored the SSH components:
+Restored SSH socket and service operation:
 
 ```bash
 sudo systemctl start ssh.socket
 sudo systemctl start ssh
 ```
 
-Restored the required shared-file permissions:
+Restored the required shared-file group permissions:
 
 ```bash
 sudo chmod g+r /tmp/shared-team.txt
@@ -153,7 +207,7 @@ sudo chmod g+w /tmp/shared-team.txt
 
 The permission changes correspond to a derived progression from `0600` to `0640` and then `0660`.
 
-**Verification:**
+### Functional Verification
 
 | Affected Operation | Verification Result |
 |---|---|
@@ -163,105 +217,203 @@ The permission changes correspond to a derived progression from `0600` to `0640`
 | Remote SSH login as `labadmin` | Successful |
 | Shared-file modification as `junior1` | Successful |
 
-**Verification boundary:** SSH authentication as `junior1` was not established. Startup configuration was inspected, but a corrective SSH enablement change and post-reboot verification were not documented.
+**Outcome:** SSH access and shared-file modification restored within the tested scope.
 
-[View Complete INC-004 Troubleshooting Ticket](04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md)
+**Skills demonstrated:** Independent multi-fault investigation, SSH service and socket administration, TCP listener diagnostics, remote access verification, and Linux permissions.
+
+**Verification limitation:** SSH authentication as `junior1` was not separately established. A corrective SSH enablement change and post-reboot verification were not documented.
+
+[View Complete INC-004 Ticket](04-troubleshooting/completed-incidents/INC-004-ssh-and-shared-file-failure.md)
+
+---
 
 ### INC-005 — Scheduled Log Update Failure
 
-**Classification:** Independently completed troubleshooting ticket.
+**Completion date:** September 2, 2026.
 
-**Technical focus:** Scheduler availability and destination-file ownership.
+**Technical focus:** Scheduler availability, destination ownership, and multi-component troubleshooting.
 
 Investigated a scheduled logging workflow that was no longer updating its destination.
 
-The investigation identified two contributing conditions:
+The investigation identified:
 
-- Inactive and disabled cron service.
+- Inactive cron service.
+- Disabled cron startup configuration.
 - Incorrect ownership of the destination log file.
 
 Restoring cron did not independently resolve the destination-access problem, requiring further investigation.
 
-Corrected the scheduler state and destination ownership:
+Restored scheduler operation:
 
 ```bash
 sudo systemctl start cron
 sudo systemctl enable cron
-sudo chown labadmin:labadmin /home/labadmin/support-lab/cron-test.log
-sudo chmod 644 /home/labadmin/support-lab/cron-test.log
+```
+
+Corrected destination ownership and established the intended permission mode:
+
+```bash
+sudo chown labadmin:labadmin \
+  /home/labadmin/support-lab/cron-test.log
+
+sudo chmod 644 \
+  /home/labadmin/support-lab/cron-test.log
 ```
 
 The ownership correction restored the intended owner's write access. The permission mode remained `0644`.
 
-**Verification:** Cron was active and enabled, destination ownership was corrected, and a manual append successfully generated new verification content.
+**Verification:**
 
-**Verification boundary:** The documented manual append establishes destination write functionality. Automatic scheduled execution following remediation was not independently established.
+- Verified active cron service.
+- Verified startup enablement.
+- Corrected destination ownership.
+- Successfully appended verification content manually.
+- Inspected the resulting log contents.
 
-[View Complete INC-005 Troubleshooting Ticket](04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md)
+**Outcome:** Scheduler recovery and manual destination writing verified.
+
+**Skills demonstrated:** Multi-component troubleshooting, cron administration, service enablement, ownership analysis, permission interpretation, and log output verification.
+
+**Verification limitation:** Automatic scheduled execution following remediation was not independently established. Successful manual log writing does not establish successful automatic scheduled execution.
+
+[View Complete INC-005 Ticket](04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md)
+
+---
 
 ### INC-006 — Application Logging Failure
 
-**Classification:** Independently completed troubleshooting ticket.
+**Completion date:** September 2, 2026.
 
-**Technical focus:** Directory ownership, inode exhaustion, and scheduled application logging.
+**Technical focus:** Directory ownership, inode exhaustion, scheduled application logging, and multi-fault troubleshooting.
 
-Investigated a scheduled application logging failure involving multiple contributing technical conditions within `/mnt/ticket006`.
+Investigated a scheduled application logging failure involving multiple contributing technical conditions within:
 
-The investigation identified:
+`/mnt/ticket006`
+
+The investigation identified three separate fault conditions.
 
 | Fault Condition | Corrective Action |
 |---|---|
 | Incorrect directory ownership | Corrected directory owner |
-| Inode exhaustion | Removed disposable excessive files |
-| Inactive cron service | Restored scheduler activity |
+| Filesystem inode exhaustion | Removed disposable excessive files |
+| Inactive cron service | Restored scheduler operation |
 
-Filesystem diagnostics established that the filesystem retained available block capacity but had exhausted its available inodes.
+Attempts to create additional files returned:
 
-| Filesystem Measurement | Documented Result |
+```text
+No space left on device
+```
+
+Filesystem diagnostics included:
+
+```bash
+df -h /mnt/ticket006
+df -i /mnt/ticket006
+```
+
+### Documented Filesystem Measurements
+
+| Measurement | Reported Result |
 |---|---|
 | Filesystem capacity | Approximately 16M |
 | Available capacity | Approximately 15M |
-| Block utilization | Approximately 1% |
+| Data-block utilization | Approximately 1% |
 | Initial free inodes | 0 |
 | Initial inode utilization | 100% |
-| Post-cleanup inode utilization | Approximately 5% |
+| Inode utilization after cleanup | Approximately 5% |
 
-The investigation continued after each correction rather than assuming that recovery of one component restored the entire workflow.
+The filesystem retained available data-block capacity but had exhausted its available inodes.
 
-**Verification:** The original documentation reports restored directory access, recovered inode availability, restored cron activity, scheduled application output, application log growth, new log entries, and verified cron enablement.
+This established inode exhaustion as the cause of the documented new-file creation failure rather than ordinary data-block exhaustion.
 
-**Verification boundary:** A separate successful repetition of the original file-creation command was not retained. The exact filesystem implementation, scheduled command, and executing crontab account were not established. Cron enablement was verified rather than corrected.
+### Multi-Fault Troubleshooting Progression
 
-Inode exhaustion explains the documented new-file creation failure but does not necessarily prevent appending to an existing regular file.
+```mermaid
+flowchart TD
+    A["Application Logging Failure"]
+    B["Investigate Directory Ownership"]
+    C["Correct Directory Ownership"]
+    D["File Creation Still Fails"]
+    E["Inspect Blocks and Inodes"]
+    F["Identify Inode Exhaustion"]
+    G["Recover Available Inodes"]
+    H["Investigate Scheduled Execution"]
+    I["Identify Inactive Cron"]
+    J["Restore Cron Operation"]
+    K["Verify Application Log Output"]
 
-[View Complete INC-006 Troubleshooting Ticket](04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md)
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+```
 
-### Independent Troubleshooting Competencies
+**Verification:**
 
-| Ticket | Principal Competency |
-|---|---|
-| INC-001 | Layered network diagnostics and routing remediation |
-| INC-002 | Affected-user investigation and targeted permission correction |
-| INC-003 | Service recovery and scheduled task investigation |
-| INC-004 | Independent verification of separate technical faults |
-| INC-005 | Continued investigation after partial workflow recovery |
-| INC-006 | Multi-fault storage, permissions, and scheduler troubleshooting |
+- Directory access reported restored.
+- Inode availability recovered.
+- Cron service and process activity verified.
+- Cron startup enablement verified.
+- New scheduled application log output reported.
 
-### Scheduled Task Verification Comparison
+**Outcome:** Multi-fault recovery completed, with scheduled application output reported restored.
 
-| Ticket | Scheduler Recovery | Functional Output Evidence |
-|---|---|---|
-| INC-003 | Active and enabled | Automatic test timestamps reported |
-| INC-005 | Active and enabled | Successful manual append |
-| INC-006 | Active; enablement verified | Scheduled application output and log growth reported |
+**Skills demonstrated:** Independent multi-fault investigation, filesystem ownership, storage diagnostics, inode analysis, controlled cleanup, cron troubleshooting, and application log verification.
 
-These distinctions demonstrate the importance of verifying actual workload functionality rather than relying exclusively on service state.
+**Verification limitations:**
 
-[View Complete Troubleshooting Portfolio](04-troubleshooting/)
+- A separate successful repetition of the original file-creation test was not retained.
+- The exact scheduled command and executing account were not retained.
+- The underlying filesystem implementation was not established.
+- Cron enablement was verified rather than corrected.
+- Post-reboot execution was not established.
+
+Inode exhaustion prevents allocation of additional inodes. It does not necessarily prevent appending to an existing file when sufficient data-block capacity and applicable write permissions remain available.
+
+[View Complete INC-006 Ticket](04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md)
 
 ---
 
-## 2. Lab Environment & Infrastructure
+## 2. Independent Troubleshooting Outcomes
+
+| Ticket | Principal Verification Outcome |
+|---|---|
+| INC-001 | External IPv4 connectivity restored |
+| INC-002 | Shared-file modification verified |
+| INC-003 | Scheduler restored; automatic output reported |
+| INC-004 | SSH and file modification restored within tested scope |
+| INC-005 | Scheduler recovery and manual log writing verified |
+| INC-006 | Multi-fault recovery and scheduled output reported |
+
+### Technical Competency Matrix
+
+| Competency | Applicable Tickets |
+|---|---|
+| IPv4 networking and routing | INC-001 |
+| Network connectivity diagnostics | INC-001, INC-004 |
+| User and group identity inspection | INC-002, INC-004 |
+| Ownership and permission troubleshooting | INC-002, INC-004, INC-005, INC-006 |
+| Systemd service administration | INC-003, INC-004, INC-005, INC-006 |
+| SSH service and socket administration | INC-004 |
+| Cron and scheduled task administration | INC-003, INC-005, INC-006 |
+| Filesystem capacity and inode analysis | INC-006 |
+| Application logging | INC-005, INC-006 |
+| Multi-fault troubleshooting | INC-004, INC-005, INC-006 |
+| Structured technical documentation | All six tickets |
+
+**Independent troubleshooting completion: 6 of 6 tickets.**
+
+Independent completion describes how the investigations were performed. It does not imply that every possible functional, account-specific, or persistence verification was completed.
+
+---
+
+## 3. Lab Environment
 
 ### Host Environment
 
@@ -270,9 +422,9 @@ These distinctions demonstrate the importance of verifying actual workload funct
 | Host operating system | Windows 10 |
 | Virtualization platform | Oracle VirtualBox 7.2.14 |
 | Administrative interface | Windows PowerShell |
-| Remote access client | OpenSSH client |
+| Remote access client | OpenSSH |
 
-### Ubuntu Server Environment
+### Guest Environment
 
 | Component | Configuration |
 |---|---|
@@ -280,22 +432,18 @@ These distinctions demonstrate the importance of verifying actual workload funct
 | Guest hostname | `ubuntu-server01` |
 | Operating system | Ubuntu Server 24.04 LTS |
 | Virtual CPU allocation | 2 vCPUs |
-| Allocated memory | 3 GB |
+| Allocated memory | 3 GB RAM |
 | Virtual disk capacity | 30 GB |
 | Storage configuration | LVM |
-| Network mode | NAT |
+| Network mode | VirtualBox NAT |
 | Network interface | `enp0s3` |
 | Observed IPv4 address | `10.0.2.15/24` |
-| IPv4 assignment | DHCP |
+| IPv4 address assignment | DHCP |
 | Observed default gateway | `10.0.2.2` |
+| Guest SSH port | TCP 22 |
 | Host SSH forwarding endpoint | `127.0.0.1:2222` |
-| Guest SSH endpoint | `10.0.2.15:22` |
 
-The guest IPv4 address represents the observed DHCP assignment within the controlled homelab environment.
-
-The retained documentation does not establish whether a permanent DHCP reservation existed.
-
-Ubuntu Server is identified as version 24.04 LTS because the exact point release is not consistently established in the original documentation.
+The guest IPv4 address represents the observed DHCP assignment rather than a manually configured static address.
 
 ### Infrastructure Architecture
 
@@ -305,12 +453,11 @@ flowchart TD
     B["Oracle VirtualBox"]
     C["VirtualBox NAT Network"]
     D["Ubuntu Server 24.04 LTS"]
-    E["Linux Administration"]
+    E["enp0s3 - DHCP IPv4"]
     F["OpenSSH Server"]
-    G["System Services and Cron"]
-    H["LVM and Filesystems"]
-    I["Windows PowerShell"]
-    J["Host Loopback TCP 2222"]
+    G["Linux System Services"]
+    H["Cron and Application Logs"]
+    I["LVM and Filesystem Storage"]
 
     A --> B
     B --> C
@@ -319,332 +466,350 @@ flowchart TD
     D --> F
     D --> G
     D --> H
-    A --> I
-    I --> J
-    J -->|"NAT Port Forwarding"| C
+    D --> I
 ```
+
+The diagram represents the documented foundational lab architecture.
 
 ### Administrative Accounts & Groups
 
 | Account or Group | Purpose |
 |---|---|
 | `labadmin` | Primary administrative account |
-| `junior1` | Testing account used in permission-related exercises |
-| `linuxsupport` | Foundational shared-directory practice group |
-| `support` | Guided and independent permission-related practice group |
+| `junior1` | Permission-testing account |
+| `linuxsupport` | Foundational shared-directory administration |
+| `support` | Guided and independent permission exercises |
 
-The linuxsupport and support groups represent distinct exercise contexts.
+The `linuxsupport` and `support` groups represent distinct practical exercise contexts.
 
 ---
 
-## 3. Technologies & Technical Skills
+## 4. Technologies & Tools
 
-### Technologies & Tools
+### Operating Systems and Virtualization
 
 | Technology | Application |
 |---|---|
-| Ubuntu Server | Linux infrastructure and system administration |
-| Oracle VirtualBox | Virtual machine deployment and troubleshooting |
-| Windows PowerShell | Host-side administration and connectivity testing |
-| OpenSSH | Remote Linux administration |
-| Netplan | Persistent network configuration |
-| systemd | Service, socket, and enablement administration |
-| APT and dpkg | Package management and verification |
-| LVM | Logical storage inspection |
-| cron | Scheduled task administration |
-| systemd journal | Service and system log investigation |
-| Linux CLI | Configuration, diagnostics, and administrative operations |
+| Ubuntu Server | Linux infrastructure administration |
+| Windows 10 | Host operating system |
+| Oracle VirtualBox | Virtual machine deployment |
+| VirtualBox NAT | Guest network connectivity |
+| NAT port forwarding | Host-to-guest SSH access |
 
-### Practical Technical Competencies
+### Networking and Remote Administration
 
-| Technical Domain | Demonstrated Competencies |
+| Technology | Application |
 |---|---|
-| Linux deployment | Ubuntu Server installation and configuration |
-| Virtualization | Virtual machine configuration and startup troubleshooting |
-| Networking | IPv4, DHCP, routing, gateway, and DNS diagnostics |
-| Remote administration | SSH connectivity and NAT port forwarding |
-| Process management | Process inspection, job control, and signals |
-| Service management | Runtime state, service restoration, and enablement |
-| Access control | Users, groups, ownership, permissions, and setgid inheritance |
-| Storage inspection | Filesystem capacity, block devices, and LVM inspection |
-| Package management | Package installation, verification, removal, and dependency-cleanup preview |
-| File management | File creation, copying, moving, and controlled removal |
-| Log investigation | Journal inspection, filtering, and live log observation |
-| Scheduled tasks | Cron configuration, scheduled output, and service troubleshooting |
-| Independent troubleshooting | Evidence collection, fault isolation, targeted remediation, and verification |
-| Technical documentation | Structured troubleshooting tickets and technical references |
+| IPv4 | Network addressing and connectivity |
+| DHCP | Automatic IPv4 configuration |
+| DNS | Hostname resolution |
+| Netplan | Persistent Linux network configuration |
+| ICMP | IP reachability testing |
+| TCP | Transport-layer connectivity |
+| OpenSSH | Secure remote administration |
+| Windows PowerShell | Host-side administration and diagnostics |
 
-### Storage Troubleshooting Competencies
+### Linux System Administration
 
-| Competency | Documented Context |
+| Technology | Application |
 |---|---|
-| Filesystem and LVM inspection | Foundational administration |
-| Block-capacity exhaustion | Guided troubleshooting |
-| Mount-state investigation | Guided troubleshooting |
-| Inode exhaustion | Guided and independent troubleshooting |
-| Multi-fault storage and scheduler recovery | Independent INC-006 |
+| Linux CLI | Command-line administration |
+| systemd | Service and socket administration |
+| journald | System and service log investigation |
+| APT | Package management |
+| LVM | Logical storage management |
+| ext4 | Guided filesystem troubleshooting |
+| cron | Scheduled task execution |
+| Bash | Shell commands and command redirection |
 
-The project distinguishes completed practical activities from guided procedures, supporting technical knowledge, and supplementary recommendations.
-
-### Professional Relevance
-
-The documented competencies are relevant to:
-
-- Network Operations Center (NOC) Technician.
-- Technical Support Engineer.
-- Linux Support Engineer.
-- Application Support Analyst.
-- Linux Web Hosting Support.
-- IT Infrastructure Support.
-- Junior Linux System Administrator.
-
-These competencies were developed through controlled homelab activities rather than production infrastructure employment.
+The guided ext4 storage environment is separate from the storage environment used in independent INC-006.
 
 ---
 
-## 4. Server Deployment & Configuration
+## 5. Server Deployment & Configuration
 
-The foundational deployment activities established the Ubuntu Server infrastructure used throughout the project.
+The foundational infrastructure activities established an operational Ubuntu Server virtual machine for subsequent administration and troubleshooting exercises.
 
-### Technical Documentation
+### Virtual Machine Deployment
 
-| Document | Technical Focus |
-|---|---|
-| [Virtual Machine Deployment](01-server-deployment/virtual-machine-deployment.md) | Ubuntu Server installation and virtual machine configuration |
-| [Virtualization Troubleshooting](01-server-deployment/virtualization-troubleshooting.md) | Multi-vCPU boot failure and host virtualization investigation |
-| [Network Configuration](01-server-deployment/network-configuration.md) | DHCP, Netplan, IPv4 routing, and connectivity verification |
-| [System Baseline](01-server-deployment/system-baseline.md) | CPU, memory, process, filesystem, and LVM inspection |
+- Ubuntu Server installation.
+- Virtual machine resource allocation.
+- Virtual disk configuration.
+- LVM storage configuration.
+- VirtualBox NAT networking.
+- Guest operating system verification.
+- System baseline documentation.
 
-### Deployment & Configuration Activities
+### Virtualization Troubleshooting
 
-- Ubuntu Server installation using an offline installation workaround.
-- VirtualBox virtual machine configuration.
-- Multi-vCPU startup troubleshooting.
-- Separate VirtualBox Extension Pack mismatch investigation.
-- Investigation of host virtualization settings and their interaction with WSL2.
-- Restoration of successful two-vCPU operation.
-- Network interface and IPv4 configuration.
-- Persistent DHCP-based Netplan configuration.
-- Routing and gateway verification.
-- External IPv4 connectivity and DNS investigation.
-- System resource and storage baseline inspection.
+The deployment activities included investigation of:
 
-Successful external HTTPS access was also reported.
+- Ubuntu installer and package retrieval failures.
+- VirtualBox multi-vCPU startup failures.
+- Host virtualization configuration dependencies.
+- VirtualBox Extension Pack compatibility.
 
-The exact original HTTPS command and response details were not retained.
+The virtual machine was ultimately operational with two virtual CPUs.
 
-The offline installation workaround does not establish the definitive cause of the original installer or package mirror failure.
+The exact underlying cause of every historical virtualization failure was not conclusively established.
 
-The virtualization investigation established successful guest recovery but did not independently establish the exact final virtualization backend or every modified host setting.
+### Linux Network Configuration
 
-### Storage Baseline
+The networking activities included:
 
-| Component | Approximate Observed Configuration |
-|---|---|
-| Virtual disk | 30 GB |
-| LVM physical volume partition | 28 GB |
-| Volume group | `ubuntu-vg` |
-| Logical volume | `ubuntu-lv` |
-| Logical volume capacity | 14 GB |
-| Unallocated volume group capacity | 14 GB |
+- Interface-state inspection.
+- IPv4 addressing verification.
+- DHCP configuration.
+- Default gateway inspection.
+- Routing table analysis.
+- DNS resolution testing.
+- Persistent Netplan configuration.
+- Connectivity verification.
 
-The reported values represent approximate documented storage observations.
+Representative diagnostic commands:
 
-Unallocated volume group capacity is distinct from available capacity within the mounted filesystem.
+```bash
+ip addr
+ip link
+ip route
+resolvectl status
+```
 
-The LVM configuration was created during installation and subsequently inspected. Manual LVM provisioning or logical volume expansion was not established.
+Netplan configuration was used to establish persistent network settings.
 
-### Baseline Verification
+Runtime network changes and persistent network configuration were treated as separate verification requirements.
 
-The system baseline included inspection of:
+### System Baseline
 
-- CPU allocation and utilization.
-- Available memory.
-- Swap usage.
-- System load averages.
-- Process states.
-- CPU- and memory-consuming processes.
-- Block devices.
-- Mounted filesystem capacity.
-- LVM physical volumes, volume groups, and logical volumes.
+The system baseline activities documented:
 
-These activities represent system baseline inspection rather than formal performance benchmarking.
+- Operating system and hostname.
+- CPU and memory allocation.
+- Virtual disk and filesystem configuration.
+- Network interface and addressing.
+- Routing information.
+- System resource availability.
 
-[View Server Deployment & Configuration](01-server-deployment/)
+### Supporting Documentation
+
+- [Server Deployment Overview](01-server-deployment/README.md)
+- [Virtual Machine Deployment](01-server-deployment/virtual-machine-deployment.md)
+- [Virtualization Troubleshooting](01-server-deployment/virtualization-troubleshooting.md)
+- [Network Configuration](01-server-deployment/network-configuration.md)
+- [System Baseline](01-server-deployment/system-baseline.md)
 
 ---
 
-## 5. Linux System Administration
+## 6. Linux System Administration
 
-The foundational administration activities developed practical Linux command-line, service management, access-control, storage, logging, and scheduling competencies.
-
-### Technical Documentation
-
-| Document | Technical Focus |
-|---|---|
-| [Process & Service Management](02-system-administration/process-and-service-management.md) | Process inspection, job control, signals, and systemd |
-| [Users, Groups & Permissions](02-system-administration/users-groups-and-permissions.md) | Identity, ownership, permission classes, and setgid |
-| [Storage & Filesystem Management](02-system-administration/storage-and-filesystem-management.md) | Filesystem capacity, block devices, and LVM inspection |
-| [Package & File Management](02-system-administration/package-and-file-management.md) | APT, package verification, and file operations |
-| [Logging & Log Analysis](02-system-administration/logging-and-log-analysis.md) | Journal investigation, filtering, and live log observation |
-| [Scheduled Task Administration](02-system-administration/scheduled-task-administration.md) | Cron configuration, execution verification, and cleanup |
+The foundational system administration activities established practical knowledge of Linux operating system behavior and administrative workflows.
 
 ### Process & Service Management
 
-Practical activities included:
-
-- Process identification using `ps` and `pgrep`.
-- Resource inspection using `top`.
-- Foreground and background job management.
-- Controlled process termination using SIGTERM and SIGKILL in separate exercises.
-- Service-state and process inspection.
-- Controlled SSH service interruption and restoration.
-- Service restart verification.
-- Unit enablement inspection.
+- Running process inspection.
+- Process identification.
+- System resource monitoring.
+- Systemd service-state inspection.
+- Controlled service interruption and restoration.
+- Service restart and startup configuration.
 - Service journal investigation.
+- SSH service and socket diagnostics.
 
-Runtime service activity, process availability, listener availability, and unit enablement represent distinct administrative conditions.
+Representative commands:
+
+```bash
+ps aux
+pgrep -a sshd
+systemctl status ssh
+systemctl is-active ssh
+systemctl is-enabled ssh
+journalctl -u ssh
+```
+
+Runtime service activity and startup enablement were evaluated as separate properties.
 
 ### Users, Groups & Permissions
 
-The foundational permission exercise used:
+- User account administration.
+- Group administration.
+- Supplementary group membership.
+- File and directory ownership.
+- Symbolic and numerical permissions.
+- Shared-directory access.
+- Permission-denied investigation.
+- User-specific functional verification.
 
-- Administrative account: `labadmin`.
-- Testing account: `junior1`.
-- Shared group: `linuxsupport`.
-- Shared directory: `/srv/linuxsupport`.
+Representative commands:
 
-The investigation demonstrated that correcting group ownership alone did not restore the required write access.
+```bash
+id
+getent group
+ls -l
+ls -ld
+chmod
+chown
+chgrp
+```
 
-The group write permission was subsequently corrected, and setgid inheritance was demonstrated through newly created files.
-
-This foundational exercise is distinct from the independent shared-file investigations involving the `support` group and `/tmp/shared-team.txt`.
+The activities reinforce targeted permission changes rather than unnecessary unrestricted access.
 
 ### Storage & Filesystem Management
 
-The foundational storage activities included:
+- Block device inspection.
+- Filesystem capacity analysis.
+- Directory storage consumption.
+- LVM storage interpretation.
+- Filesystem mount inspection.
+- Inode utilization analysis.
+- Controlled storage troubleshooting.
 
-- Block-device inspection.
-- Mounted filesystem capacity inspection.
-- LVM physical volume inspection.
-- Volume group inspection.
-- Logical volume inspection.
-- Interpretation of unallocated volume group capacity.
+Representative commands:
 
-Guided and independent troubleshooting activities subsequently introduced filesystem capacity, inode exhaustion, and mount-state investigation.
+```bash
+lsblk
+df -h
+df -i
+du -sh
+findmnt
+```
+
+Filesystem data-block capacity and inode availability represent separate resource measurements.
 
 ### Package & File Management
 
-The package-management exercise used the `tree` utility to demonstrate:
+- APT package management.
+- Package information inspection.
+- Package installation and updates.
+- File and directory operations.
+- File copying and movement.
+- File searching.
+- Text filtering.
+- Shell redirection.
 
-- Package discovery.
-- Package installation.
-- Package database verification.
-- Executable and functional verification.
-- Package removal.
-- Dependency-cleanup preview.
-
-The dependency-cleanup operation used:
+Representative commands:
 
 ```bash
-sudo apt autoremove --dry-run
+apt
+dpkg
+cp
+mv
+mkdir
+find
+grep
 ```
-
-This preview did not establish actual dependency removal.
-
-File-management activities included directory creation, file creation, copying, moving, backup-copy creation, and controlled removal.
-
-Creation of a backup copy does not independently establish successful backup restoration or a complete recovery workflow.
 
 ### Logging & Log Analysis
 
-The logging activities included:
+- System journal inspection.
+- Service-specific journal investigation.
+- Current and historical event analysis.
+- Application log inspection.
+- Text-based log filtering.
+- Live log monitoring.
+- Controlled application event generation.
 
-- System and service journal inspection.
-- Historical error investigation.
-- Text filtering and file navigation.
-- Recent log inspection.
-- Live application log observation.
-- Controlled generation of a simulated application error.
+Representative commands:
 
-The simulated application log message was:
-
-```text
-ERROR Web service health check failed
+```bash
+journalctl
+journalctl -b
+journalctl -u ssh
+grep
+tail
+tail -f
 ```
 
-This message was intentionally generated for the exercise rather than observed during an actual web-service outage.
+Text matching and journal priority filtering represent different log investigation methods.
 
 ### Scheduled Task Administration
 
-The foundational cron exercise included an active scheduled test:
+- Cron service administration.
+- User crontab inspection.
+- Scheduled command configuration.
+- Scheduler process verification.
+- Scheduled output investigation.
+- Startup enablement inspection.
+- Destination ownership and permission troubleshooting.
 
-```cron
-* * * * * date >> /home/labadmin/support-lab/cron-test.log
+Representative commands:
+
+```bash
+crontab -l
+crontab -e
+systemctl status cron
+systemctl is-enabled cron
+journalctl -u cron
 ```
 
-The original documentation reports:
+Scheduler availability, destination write access, and successful automatic execution must be verified separately.
 
-- Cron service activity and enablement inspection.
-- Scheduled test configuration.
-- Automatically generated timestamps.
-- Removal of the scheduled test entry.
-- Verification that the existing log remained.
-- No additional timestamps during the subsequent observation period.
+### Supporting Documentation
 
-This foundational exercise is separate from the verification evidence retained in INC-003, INC-005, and INC-006.
-
-[View Linux System Administration](02-system-administration/)
+- [System Administration Overview](02-system-administration/README.md)
+- [Process & Service Management](02-system-administration/process-and-service-management.md)
+- [Users, Groups & Permissions](02-system-administration/users-groups-and-permissions.md)
+- [Storage & Filesystem Management](02-system-administration/storage-and-filesystem-management.md)
+- [Package & File Management](02-system-administration/package-and-file-management.md)
+- [Logging & Log Analysis](02-system-administration/logging-and-log-analysis.md)
+- [Scheduled Task Administration](02-system-administration/scheduled-task-administration.md)
 
 ---
 
-## 6. Remote Administration
+## 7. Remote Administration
 
-The remote administration activities established and investigated SSH connectivity between the Windows host and Ubuntu Server.
+Remote Linux administration was established from the Windows host using OpenSSH and VirtualBox NAT port forwarding.
 
 ### SSH Connectivity Architecture
 
 ```mermaid
-flowchart TD
-    A["Windows PowerShell"]
-    B["OpenSSH Client"]
-    C["127.0.0.1:2222"]
-    D["VirtualBox NAT Port Forwarding"]
-    E["10.0.2.15:22"]
-    F["OpenSSH Server"]
-    G["Remote Session as labadmin"]
+flowchart LR
+    A["Windows OpenSSH Client"]
+    B["127.0.0.1:2222"]
+    C["VirtualBox NAT Forwarding"]
+    D["10.0.2.15:22"]
+    E["Ubuntu OpenSSH Server"]
 
     A --> B
     B --> C
     C --> D
     D --> E
-    E --> F
-    F --> G
 ```
 
-### SSH Port Forwarding
+### NAT Port Forwarding
 
 | Configuration | Value |
 |---|---|
 | Protocol | TCP |
-| Host forwarding address | `127.0.0.1` |
-| Host forwarding port | `2222` |
-| Guest IPv4 address | `10.0.2.15` |
-| Guest SSH port | `22` |
+| Host address | `127.0.0.1` |
+| Host forwarding port | 2222 |
+| Guest address | `10.0.2.15` |
+| Guest SSH port | 22 |
 
-The host forwarding port is distinct from the guest SSH service port.
+The host-side forwarding port differs from the guest SSH listening port.
 
-The documented loopback forwarding configuration represents host-local access rather than an intentionally internet-facing SSH deployment.
+TCP 2222 was used on the Windows host. The Ubuntu SSH endpoint continued using TCP 22.
 
-### Remote Access Investigation
+### Remote SSH Connection
 
-The foundational SSH investigation encountered an initial connection refusal.
+```powershell
+ssh -p 2222 labadmin@127.0.0.1
+```
 
-The investigation included:
+### SSH Connectivity Troubleshooting
+
+The initial SSH connection attempt returned:
+
+```text
+Connection refused
+```
+
+Host-side TCP connectivity was investigated using:
 
 ```powershell
 Test-NetConnection 127.0.0.1 -Port 2222
 ```
+
+Guest-side SSH service and listener diagnostics included:
 
 ```bash
 systemctl is-active ssh
@@ -659,40 +824,79 @@ ssh -v -p 2222 labadmin@127.0.0.1
 
 The original documentation reports successful TCP connectivity, an active SSH service, an available guest SSH listener, and successful remote authentication during the retry.
 
-The definitive cause of the initial connection refusal and a specific corrective action responsible for recovery were not established.
+The exact underlying cause of the initial connection refusal was not conclusively established.
+
+Verbose SSH provided diagnostic visibility rather than a demonstrated corrective action.
 
 ### Remote Administration Competencies
 
 - Host-side TCP connectivity testing.
 - Guest-side SSH service inspection.
+- SSH socket activation diagnostics.
 - TCP listener investigation.
 - Verbose SSH diagnostics.
-- Remote hostname and execution identity verification.
-- Local and remote session identification.
+- Remote hostname verification.
+- Authenticated account verification.
 - SSH connection-variable inspection.
-- TCP connection inspection.
-- Simultaneous SSH sessions.
-- Remote application log observation.
+- Simultaneous remote SSH sessions.
+- Remote application log monitoring.
 
-The remote logging exercise used one SSH session to observe a log file while another appended a simulated application error.
+### Simultaneous Remote Log Monitoring
 
-The newly appended message was observed in the monitoring session.
+Two SSH sessions were used to demonstrate remote application log observation.
 
-The documented activities establish practical SSH connectivity and remote administration experience.
+One session monitored the application log:
 
-SSH key-based authentication implementation, completed SCP or rsync workflows, and comprehensive SSH security hardening were not independently established.
+```bash
+tail -f logs/application.log
+```
 
-[View Remote Administration](03-remote-administration/)
+A second session generated a controlled application event:
 
-[View SSH Configuration & Troubleshooting](03-remote-administration/ssh-configuration-and-troubleshooting.md)
+```bash
+echo "ERROR Web service health check failed" >> logs/application.log
+```
+
+The newly appended event was observed in the monitoring session.
+
+The message represented a simulated application error rather than an independently established web service failure.
+
+### Remote Administration Scope
+
+The retained documentation establishes practical SSH connectivity, remote administration, service troubleshooting, and remote log monitoring experience.
+
+SSH key-based authentication implementation, completed SCP, SFTP or rsync workflows, and comprehensive SSH hardening were not independently established within Homelab 1.
+
+### Supporting Documentation
+
+- [Remote Administration Overview](03-remote-administration/README.md)
+- [SSH Configuration & Troubleshooting](03-remote-administration/ssh-configuration-and-troubleshooting.md)
 
 ---
 
-## 7. Guided Troubleshooting Practice
+## 8. Foundational & Guided Troubleshooting
 
-The project contains foundational troubleshooting activities, guided troubleshooting practice, and independently completed troubleshooting tickets.
+The project contains three distinct troubleshooting classifications.
 
-These classifications represent distinct practical learning and investigation contexts.
+```mermaid
+flowchart TD
+    A["Linux Troubleshooting Portfolio"]
+    B["Foundational Activities"]
+    C["Guided Practice"]
+    D["Independent Troubleshooting"]
+    E["6 Foundational Incidents"]
+    F["6 Guided Scenarios"]
+    G["21 Individual Guided Exercises"]
+    H["6 Independent Tickets"]
+
+    A --> B
+    A --> C
+    A --> D
+    B --> E
+    C --> F
+    F --> G
+    D --> H
+```
 
 ### Foundational Troubleshooting Incidents
 
@@ -707,52 +911,78 @@ The original primary lab documentation identifies six foundational troubleshooti
 | SSH Connection Refused | Remote connectivity and SSH diagnostics |
 | Permission Denied — Two-Stage Root Cause | Group ownership and write permissions |
 
-These incidents are embedded within the original deployment and administration activities.
+These incidents were embedded within the original deployment and administration activities.
 
 They are not additional independently completed troubleshooting tickets.
 
-### Guided Practice Inventory
+The controlled SSH service interruption does not independently establish a complete SSH listener outage because the socket state was not separately established.
+
+### Guided Troubleshooting Practice
 
 | Guided Scenario | Individual Exercises |
 |---|---:|
 | SSH troubleshooting | 3 |
 | Network connectivity troubleshooting | 5 |
-| Services, processes, and systemd troubleshooting | 4 |
-| Users, groups, and permissions troubleshooting | 3 |
+| Services, processes, and systemd | 4 |
+| Users, groups, and permissions | 3 |
 | Storage and filesystem troubleshooting | 3 |
 | Logs and incident investigation | 3 |
 | **Total** | **21** |
 
-The guided collection contains six scenarios comprising 21 individual troubleshooting exercises.
-
 ### Guided Exercise Coverage
 
-| Scenario | Exercises |
-|---|---|
-| SSH | Inactive service/socket, incorrect destination port, authentication failure |
-| Networking | Interface down, missing IPv4 address, missing default route, DNS failure, NOC-style network investigation |
-| Services and processes | Stopped service, disabled service, invalid service configuration, excessive CPU consumption |
-| Permissions | Incorrect ownership, incorrect permissions, missing group membership |
-| Storage | Block-capacity exhaustion, inode exhaustion, missing filesystem mount |
-| Logs | Failed SSH authentication, historical service failure, system-wide log investigation |
+#### Scenario 1 — SSH Troubleshooting
+
+- Inactive SSH service and socket.
+- Incorrect SSH destination port.
+- Authentication failure.
+
+#### Scenario 2 — Network Connectivity
+
+- Network interface down.
+- Missing IPv4 address.
+- Missing default route.
+- DNS resolution failure.
+- NOC-style network incident investigation.
+
+#### Scenario 3 — Services, Processes & systemd
+
+- Stopped service.
+- Service disabled at boot.
+- Invalid service configuration.
+- Excessive CPU utilization.
+
+#### Scenario 4 — Users, Groups & Permissions
+
+- Incorrect file ownership.
+- Incorrect file permissions.
+- Missing required group membership.
+
+#### Scenario 5 — Storage & Filesystems
+
+- Filesystem data-block exhaustion.
+- Inode exhaustion.
+- Missing filesystem mount.
+
+#### Scenario 6 — Logs & Incident Investigation
+
+- Failed SSH authentication investigation.
+- Historical service failure investigation.
+- System-wide log investigation.
 
 ### Guided Storage Environment
 
-The guided storage exercises use a disposable file-backed filesystem.
-
 | Component | Configuration |
 |---|---|
-| Backing file | `/tmp/storage-lab.img` |
-| Backing file size | 100 MiB |
+| Backing image | `/tmp/storage-lab.img` |
+| Image capacity | 100 MiB |
 | Filesystem type | ext4 |
-| Mount location | `/mnt/storage-lab` |
 | Storage implementation | File-backed loop device |
+| Mount point | `/mnt/storage-lab` |
 
-This environment is distinct from `/mnt/ticket006`, which was used during independent ticket INC-006.
+The guided storage environment is separate from `/mnt/ticket006`, which was used during independent INC-006.
 
-The exact filesystem type and storage implementation of INC-006 were not established.
-
-Recommended storage-operation safeguards include verifying the intended mountpoint, confirming disposable file targets, reviewing deletion patterns, and preventing unintended modifications to the underlying filesystem.
+The exact filesystem type and underlying storage implementation of INC-006 were not established.
 
 ### Guided Practice Scope
 
@@ -762,11 +992,15 @@ It is not presented as a complete raw execution transcript establishing every do
 
 The six guided scenarios and their 21 exercises are not counted as additional independent troubleshooting tickets.
 
-[View Guided Troubleshooting Practice](04-troubleshooting/guided-practice/)
+### Supporting Documentation
+
+- [Troubleshooting Portfolio Overview](04-troubleshooting/README.md)
+- [Guided Troubleshooting Practice](04-troubleshooting/guided-practice/README.md)
+- [Independently Completed Troubleshooting Tickets](04-troubleshooting/completed-incidents/README.md)
 
 ---
 
-## 8. Structured Troubleshooting Methodology
+## 9. Structured Troubleshooting Methodology
 
 The project emphasizes evidence-driven troubleshooting rather than immediate restarts, broad configuration changes, or unsupported assumptions.
 
@@ -774,77 +1008,52 @@ The project emphasizes evidence-driven troubleshooting rather than immediate res
 
 ### Core Troubleshooting Standard
 
-1. Reproduce the reported problem.
-2. Capture the exact observed symptom.
-3. Collect relevant diagnostic evidence.
-4. Isolate the affected technical layer.
-5. Implement the minimum required corrective action.
-6. Retest the original affected operation.
-7. Verify functionality and persistence where required.
-
-Technical findings and verification limitations are subsequently documented.
+1. Identify the reported problem and affected operation.
+2. Establish expected system behavior.
+3. Reproduce the failure when safe and appropriate.
+4. Collect relevant diagnostic evidence.
+5. Isolate the affected technical layer.
+6. Identify supported fault conditions.
+7. Implement the minimum justified corrective action.
+8. Retest the original affected operation.
+9. Investigate remaining symptoms.
+10. Verify functionality and persistence where required.
+11. Document technical findings and limitations.
 
 ### General Troubleshooting Workflow
 
 ```mermaid
 flowchart TD
-    A["Identify Reported Symptom and Scope"]
-    B["Reproduce Failure When Safe and Appropriate"]
-    C["Collect Relevant Diagnostic Evidence"]
-    D["Isolate Affected Technical Layer"]
-    E{"Supported Fault Identified?"}
-    F["Apply Smallest Justified Correction"]
+    A["Identify Reported Problem"]
+    B["Reproduce Failure"]
+    C["Collect Diagnostic Evidence"]
+    D["Isolate Affected Component"]
+    E["Identify Supported Fault Conditions"]
+    F["Apply Targeted Correction"]
     G["Retest Original Operation"]
-    H{"Required Functionality Restored?"}
-    I["Verify Resulting System State"]
-    J{"Persistence Verification Required?"}
-    K["Perform Safe Persistence Testing"]
-    L{"Persistence Result"}
-    M["Document Results and Limitations"]
-    N{"Further Investigation Feasible?"}
-    O["Escalate with Collected Evidence"]
-    P["Document Deferred Persistence Verification"]
+    H{"Functionality Restored?"}
+    I["Investigate Remaining Faults"]
+    J["Verify Resulting State"]
+    K["Evaluate Persistence Requirements"]
+    L["Document Findings and Limitations"]
 
     A --> B
     B --> C
     C --> D
     D --> E
-    E -->|"Yes"| F
-    E -->|"No"| N
+    E --> F
     F --> G
     G --> H
-    H -->|"Yes"| I
-    H -->|"No"| N
-    I --> J
-    J -->|"No"| M
-    J -->|"Yes"| K
+    H -->|No| I
+    I --> C
+    H -->|Yes| J
+    J --> K
     K --> L
-    L -->|"Verified"| M
-    L -->|"Failed"| N
-    L -->|"Not Performed or Inconclusive"| P
-    P --> M
-    N -->|"Yes"| C
-    N -->|"No"| O
-    O --> M
 ```
 
 The workflow represents general troubleshooting guidance rather than a verbatim execution sequence for every ticket.
 
-### Core Troubleshooting Principles
-
-- Verify the affected system, account, resource, and operation.
-- Collect evidence before modifying the environment.
-- Investigate technical dependencies in a logical order.
-- Distinguish observed symptoms from supported fault conditions.
-- Apply the smallest justified corrective action.
-- Retest using the appropriate execution identity.
-- Distinguish component activity from complete functional recovery.
-- Distinguish manual output from automatic scheduled execution.
-- Continue investigating when additional faults remain.
-- Verify persistence when required and safe.
-- Document unresolved conditions and escalate when necessary.
-
-### Functional Verification Examples
+### Functional Verification Principles
 
 | Technical Condition | Functional Verification |
 |---|---|
@@ -852,32 +1061,47 @@ The workflow represents general troubleshooting guidance rather than a verbatim 
 | File permission failure | Repeat the affected operation as the intended user |
 | SSH availability failure | Establish the intended remote SSH session |
 | Scheduled task failure | Observe actual scheduled output |
-| Inode exhaustion | Verify recovered inode availability and required file creation |
+| Inode exhaustion | Verify available inodes and required file creation |
 | Application logging failure | Inspect newly generated application output |
 
 A successful administrative command does not independently establish successful functional recovery.
 
 The individual troubleshooting tickets identify the verification steps actually documented.
 
-[View Linux Troubleshooting Methodology](documentation/troubleshooting-methodology.md)
+### Multi-Fault Troubleshooting
+
+INC-004, INC-005, and INC-006 demonstrate the importance of continuing an investigation when an initial corrective action does not resolve every reported symptom.
+
+Restoring one infrastructure component does not necessarily restore the entire affected workflow.
+
+### Runtime vs. Persistent Recovery
+
+Runtime recovery establishes that the affected component is operational at the time of verification.
+
+Persistent recovery requires appropriate configuration and applicable restart or reboot verification.
+
+The documentation distinguishes these verification levels rather than assuming persistence from runtime success.
+
+[View Complete Troubleshooting Methodology](documentation/troubleshooting-methodology.md)
 
 ---
 
-## 9. Confidentiality, Integrity & Availability
+## 10. Confidentiality, Integrity & Availability
 
 The project reinforces security-aware operational practices relevant to Linux administration and infrastructure troubleshooting.
 
 | Security Principle | Operational Considerations |
 |---|---|
-| Confidentiality | Protect credentials and authentication material, restrict unauthorized access, apply appropriate permissions, and review diagnostic information before publication |
-| Integrity | Verify administrative targets, preserve relevant evidence, validate configuration changes, and apply targeted corrective actions |
-| Availability | Maintain appropriate recovery access, avoid unnecessary disruption, investigate resource availability, and verify required functionality |
+| Confidentiality | Protect credentials, restrict unauthorized access, and apply appropriate permissions |
+| Integrity | Verify administrative targets, validate configurations, and apply targeted corrective actions |
+| Availability | Maintain recovery access, investigate resource availability, and verify restored functionality |
 
 ### Practical Security-Aware Administration
 
 Relevant examples from the documented activities include:
 
 - Host-local SSH port forwarding.
+- Encrypted remote administration.
 - Targeted group permission restoration.
 - File and directory ownership investigation.
 - Avoidance of unnecessary permission expansion.
@@ -886,15 +1110,16 @@ Relevant examples from the documented activities include:
 - Controlled filesystem resource recovery.
 - Functional verification following corrective actions.
 
-### Recommended Operational Safeguards
+### Operational Safety Considerations
 
-- Verify the intended SSH server identity.
-- Protect administrative credentials and private authentication material.
+- Verify the intended system before modifying configuration.
+- Protect administrative credentials and authentication material.
 - Preserve appropriate configuration backups.
+- Maintain alternative administrative access where practical.
 - Verify storage targets before destructive operations.
-- Review log and diagnostic content before external publication.
+- Review diagnostic output before public disclosure.
 - Consider the effect of service changes on existing remote sessions.
-- Document observed results and evidence limitations accurately.
+- Document observed results and verification limitations accurately.
 
 These safeguards represent supporting operational security principles and supplementary recommendations unless their implementation is specifically documented.
 
@@ -902,14 +1127,104 @@ The project is not presented as a comprehensive Linux security-hardening, enterp
 
 ---
 
-## 10. Documentation, Evidence & Project Status
+## 11. Core Technical Competencies
 
-### Supporting Documentation
+### Linux Infrastructure Administration
 
-| Reference | Purpose |
+- Ubuntu Server deployment.
+- Virtual machine configuration.
+- Linux command-line administration.
+- System resource inspection.
+- Package and file management.
+- LVM and filesystem administration.
+
+### Networking & Connectivity
+
+- IPv4 addressing.
+- DHCP configuration.
+- Netplan configuration.
+- Routing table interpretation.
+- Default gateway troubleshooting.
+- DNS diagnostics.
+- ICMP and TCP connectivity verification.
+- VirtualBox NAT networking.
+
+### Service & Remote Administration
+
+- Systemd service administration.
+- Service and socket activation.
+- Process inspection.
+- SSH remote administration.
+- NAT port forwarding.
+- TCP listener diagnostics.
+- Remote session verification.
+
+### Identity & Access Control
+
+- User and group administration.
+- Supplementary group membership.
+- Filesystem ownership.
+- Linux permission interpretation.
+- Targeted access-control remediation.
+- User-specific functional verification.
+
+### Storage, Scheduling & Logging
+
+- Filesystem data-block analysis.
+- Inode utilization analysis.
+- Filesystem mount inspection.
+- Cron administration.
+- Scheduled task investigation.
+- System journal analysis.
+- Application log inspection.
+- Live log monitoring.
+
+### Independent Technical Troubleshooting
+
+- Symptom reproduction.
+- Diagnostic evidence collection.
+- Technical fault isolation.
+- Root cause investigation.
+- Multi-fault troubleshooting.
+- Targeted remediation.
+- Functional verification.
+- Technical documentation.
+- Evidence limitation assessment.
+
+---
+
+## 12. Professional Relevance
+
+This project demonstrates foundational practical competencies relevant to the following IT infrastructure and technical support roles.
+
+| Professional Role | Relevant Competencies |
 |---|---|
-| [Linux Command Reference](documentation/command-reference.md) | Linux administration and diagnostic command syntax |
-| [Linux Troubleshooting Methodology](documentation/troubleshooting-methodology.md) | Structured investigation, fault isolation, and functional verification |
+| NOC Technician or Analyst | Network connectivity, service availability, and troubleshooting |
+| Technical Support Engineer | Fault isolation, remediation, and functional verification |
+| Linux Support Engineer | Linux services, permissions, storage, and remote administration |
+| Application Support Analyst | Application dependencies, scheduled execution, and log analysis |
+| Linux Web Hosting Support | SSH, filesystem permissions, services, and Linux diagnostics |
+| IT Infrastructure Support | Virtualization, system configuration, and service recovery |
+| Junior Linux System Administrator | Linux deployment, administration, and troubleshooting |
+
+The six independently completed troubleshooting tickets demonstrate practical application of technical knowledge rather than reliance solely on theoretical explanations or memorized commands.
+
+### Certification Knowledge Application
+
+| Certification Knowledge | Practical Application |
+|---|---|
+| CompTIA A+ | System administration and structured troubleshooting |
+| CompTIA Network+ | IPv4 addressing, routing, DNS, TCP, and connectivity |
+| CompTIA Security+ | Access control, secure administration, integrity, and availability |
+| CompTIA CySA+ | Diagnostic evidence analysis, log investigation, and structured technical assessment |
+
+The homelab reinforces knowledge relevant to these certification areas.
+
+It is not represented as an official vendor-issued practical assessment.
+
+---
+
+## 13. Documentation & Evidence
 
 ### Original Documentation Sources
 
@@ -926,52 +1241,38 @@ The primary lab document establishes the foundational deployment and administrat
 
 The supporting documents provide technical explanations, command references, guided troubleshooting procedures, independent troubleshooting tickets, and structured diagnostic guidance.
 
-### Evidence & Scope
+### Evidence Classification
 
-The principal evidence consists of documented commands, reported observations, and verification results.
-
-The documentation distinguishes:
+The repository distinguishes between:
 
 - Documented command execution.
-- Reported observations and results.
+- Reported diagnostic observations.
+- Reported functional verification results.
 - Independently completed troubleshooting tickets.
 - Guided procedures and expected results.
 - Derived technical findings.
-- Reconstructed command examples.
+- Reconstructed architecture diagrams.
 - Supplementary diagnostic recommendations.
 - Verification limitations.
 
+The principal evidence consists of documented commands, reported observations, corrective actions, and verification results.
+
+Homelab 1 does not contain a dedicated screenshot or packet capture portfolio.
+
 Architecture diagrams and troubleshooting workflows are explanatory representations rather than original terminal captures.
 
-The portfolio relies on documented practical observations and troubleshooting ticket documentation rather than a dedicated screenshot evidence collection.
+The individual technical documents identify applicable evidence limitations.
 
-Individual technical documents identify applicable limitations, including incomplete historical root-cause attribution, unverified persistence, and distinctions between manual and automatic workload execution.
+### Supporting Technical References
 
-The project represents controlled homelab experience rather than professional production infrastructure administration.
-
-### Project Status
-
-| Project Component | Status |
+| Document | Purpose |
 |---|---|
-| Ubuntu Server deployment and configuration | Completed |
-| Foundational Linux system administration | Completed |
-| SSH remote administration | Completed |
-| Foundational troubleshooting incidents | 6 documented |
-| Guided troubleshooting scenarios | 6 documented |
-| Individual guided troubleshooting exercises | 21 documented |
-| Independent troubleshooting tickets | 6 independently completed |
-| Independent troubleshooting ticket documentation | Prepared |
-| Supporting technical references | Prepared |
-| Repository Markdown documentation | 25 documents prepared |
-| Final repository verification | Pending |
-
-**Project classification:** Foundational Linux Infrastructure Administration, Guided Troubleshooting Practice, and Independently Completed Troubleshooting Tickets.
+| [Linux Command Reference](documentation/command-reference.md) | Linux administration and diagnostic command syntax |
+| [Troubleshooting Methodology](documentation/troubleshooting-methodology.md) | Structured investigation, fault isolation, and functional verification |
 
 ---
 
-## 11. Repository Structure & Navigation
-
-### Repository Structure
+## 14. Repository Structure
 
 ```text
 linux-system-administration/
@@ -1002,6 +1303,7 @@ linux-system-administration/
 │   ├── guided-practice/
 │   │   └── README.md
 │   └── completed-incidents/
+│       ├── README.md
 │       ├── INC-001-external-connectivity-failure.md
 │       ├── INC-002-shared-file-permission-failure.md
 │       ├── INC-003-scheduled-task-failure.md
@@ -1014,34 +1316,91 @@ linux-system-administration/
     └── troubleshooting-methodology.md
 ```
 
-### Server Deployment
+### Documentation Inventory
 
-- [Server Deployment Overview](01-server-deployment/)
-- [Virtual Machine Deployment](01-server-deployment/virtual-machine-deployment.md)
-- [Virtualization Troubleshooting](01-server-deployment/virtualization-troubleshooting.md)
-- [Network Configuration](01-server-deployment/network-configuration.md)
-- [System Baseline](01-server-deployment/system-baseline.md)
+| Repository Component | Markdown Documents |
+|---|---:|
+| Main repository README | 1 |
+| Server deployment | 5 |
+| System administration | 7 |
+| Remote administration | 2 |
+| Troubleshooting portfolio README | 1 |
+| Guided practice README | 1 |
+| Completed incidents README | 1 |
+| Independent troubleshooting tickets | 6 |
+| Supporting technical references | 2 |
+| **Total** | **26** |
 
-### System Administration
+The repository contains seven READMEs, six independent troubleshooting ticket documents, and thirteen additional technical documents and references.
 
-- [System Administration Overview](02-system-administration/)
-- [Process & Service Management](02-system-administration/process-and-service-management.md)
-- [Users, Groups & Permissions](02-system-administration/users-groups-and-permissions.md)
-- [Storage & Filesystem Management](02-system-administration/storage-and-filesystem-management.md)
-- [Package & File Management](02-system-administration/package-and-file-management.md)
-- [Logging & Log Analysis](02-system-administration/logging-and-log-analysis.md)
-- [Scheduled Task Administration](02-system-administration/scheduled-task-administration.md)
+---
 
-### Remote Administration
+## 15. Project Status
 
-- [Remote Administration Overview](03-remote-administration/)
-- [SSH Configuration & Troubleshooting](03-remote-administration/ssh-configuration-and-troubleshooting.md)
+| Project Component | Status |
+|---|---|
+| Ubuntu Server deployment and configuration | Completed |
+| Foundational Linux system administration | Completed |
+| SSH remote administration | Completed |
+| Foundational troubleshooting incidents | 6 documented |
+| Guided troubleshooting scenarios | 6 documented |
+| Individual guided troubleshooting exercises | 21 documented |
+| Independent troubleshooting tickets | 6 of 6 independently completed |
+| Independent ticket documentation | Completed |
+| Supporting technical references | Completed |
+| Repository README documentation | 7 READMEs |
+| Repository Markdown documentation | 26 documents |
 
-### Troubleshooting
+**Project classification:** Foundational Linux Infrastructure Administration, Guided Troubleshooting Practice, and Independently Completed Troubleshooting Tickets.
 
-- [Troubleshooting Portfolio Overview](04-troubleshooting/)
-- [Guided Troubleshooting Practice](04-troubleshooting/guided-practice/)
-- [Independently Completed Troubleshooting Tickets](04-troubleshooting/completed-incidents/)
+The completed practical activities establish a foundation for subsequent network infrastructure, Active Directory, infrastructure monitoring, and security operations homelab projects.
+
+---
+
+## Scope & Limitations
+
+This project represents practical Linux infrastructure administration and troubleshooting within a controlled virtualized homelab.
+
+It does not represent professional production infrastructure administration, enterprise NOC employment, or production security incident response experience.
+
+The six foundational troubleshooting incidents, six guided scenarios containing 21 exercises, and six independent troubleshooting tickets represent distinct activity classifications.
+
+All six independent troubleshooting tickets were completed independently.
+
+Expected guided exercise outcomes are not represented as independently retained execution evidence.
+
+Runtime recovery does not independently establish persistent configuration recovery.
+
+Service availability does not independently establish complete application functionality.
+
+Manual log writing does not independently establish automatic scheduled execution.
+
+Where exact historical causes, complete command output, account-specific verification, or post-reboot results were not retained, those limitations remain documented.
+
+Dedicated screenshots, packet captures, and complete raw terminal transcripts are not retained for every practical activity.
+
+SSH key-based authentication, completed SCP, SFTP and rsync workflows, comprehensive Linux security hardening, and enterprise monitoring are not represented as verified practical implementations within Homelab 1.
+
+Technical findings are presented within the scope of the original written records and documented verification results.
+
+---
+
+## Repository Navigation
+
+### Infrastructure Administration
+
+- [Server Deployment & Configuration](01-server-deployment/README.md)
+- [System Administration](02-system-administration/README.md)
+- [Remote Administration](03-remote-administration/README.md)
+
+### Troubleshooting Portfolio
+
+- [Troubleshooting Overview](04-troubleshooting/README.md)
+- [Guided Troubleshooting Practice](04-troubleshooting/guided-practice/README.md)
+- [Independently Completed Troubleshooting Tickets](04-troubleshooting/completed-incidents/README.md)
+
+### Independent Troubleshooting Tickets
+
 - [INC-001 — External Connectivity Failure](04-troubleshooting/completed-incidents/INC-001-external-connectivity-failure.md)
 - [INC-002 — Shared File Permission Failure](04-troubleshooting/completed-incidents/INC-002-shared-file-permission-failure.md)
 - [INC-003 — Scheduled Task Failure](04-troubleshooting/completed-incidents/INC-003-scheduled-task-failure.md)
@@ -1049,7 +1408,7 @@ linux-system-administration/
 - [INC-005 — Scheduled Log Update Failure](04-troubleshooting/completed-incidents/INC-005-scheduled-log-update-failure.md)
 - [INC-006 — Application Logging Failure](04-troubleshooting/completed-incidents/INC-006-application-logging-failure.md)
 
-### Supporting Documentation
+### Technical References
 
 - [Linux Command Reference](documentation/command-reference.md)
-- [Linux Troubleshooting Methodology](documentation/troubleshooting-methodology.md)
+- [Troubleshooting Methodology](documentation/troubleshooting-methodology.md)
